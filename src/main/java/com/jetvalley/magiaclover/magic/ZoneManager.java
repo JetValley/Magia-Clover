@@ -32,13 +32,19 @@ public final class ZoneManager {
 
     private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
     private static final List<Zone> ZONES = new ArrayList<>();
+    /** Zonas creadas mientras se recorre la lista (un efecto que lanza otro): entran al siguiente tick. */
+    private static final List<Zone> PENDING = new ArrayList<>();
 
     /** Si la posición devuelve null, la zona termina. */
     public static void add(ServerLevel level, Supplier<Vec3> position, int duration, ZoneTick action) {
-        ZONES.add(new Zone(level, position, duration, action));
+        PENDING.add(new Zone(level, position, duration, action));
     }
 
     public static void tick() {
+        if (!PENDING.isEmpty()) {
+            ZONES.addAll(PENDING);
+            PENDING.clear();
+        }
         Iterator<Zone> iterator = ZONES.iterator();
         while (iterator.hasNext()) {
             Zone zone = iterator.next();
@@ -60,6 +66,7 @@ public final class ZoneManager {
 
     public static void clear() {
         ZONES.clear();
+        PENDING.clear();
     }
 
     private ZoneManager() {

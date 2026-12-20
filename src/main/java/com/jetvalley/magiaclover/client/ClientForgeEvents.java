@@ -32,6 +32,7 @@ public final class ClientForgeEvents {
         com.jetvalley.magiaclover.client.render.SunflowerFx.tick();
         com.jetvalley.magiaclover.client.render.SpellFx.tick();
         com.jetvalley.magiaclover.client.render.PlayerAnims.tick();
+        com.jetvalley.magiaclover.client.UltimateTitle.tick();
         if (mc.player == null) {
             return;
         }
@@ -53,18 +54,45 @@ public final class ClientForgeEvents {
             ClientBooks.startFlip(mc.player.getUUID(), before == null ? null : before.id);
             announceSelected(mc);
         }
-        while (ClientModEvents.CAST.consumeClick()) {
+        while (ClientModEvents.DRAW.consumeClick()) {
             if (mc.screen == null) {
-                SpellDef selected = ClientMagic.selected();
-                if (selected != null) {
-                    ModNetwork.CHANNEL.sendToServer(new CastPacket(selected.id));
-                } else {
-                    mc.player.displayClientMessage(
-                            Component.literal("No tienes hechizos listos. Abre tu grimorio con G."), true);
+                ModNetwork.CHANNEL.sendToServer(new com.jetvalley.magiaclover.network.DrawPacket());
+            }
+        }
+        SpellDef sel = ClientMagic.selected();
+        boolean chargeable = sel != null && com.jetvalley.magiaclover.magic.MagicManager.chargeable(sel.id);
+        if (chargeable && mc.screen == null) {
+            // R mantenida: carga hasta 30 ticks; al soltar se lanza con esa carga
+            while (ClientModEvents.CAST.consumeClick()) {
+                holdTicks = Math.max(holdTicks, 1);
+            }
+            if (ClientModEvents.CAST.isDown() && holdTicks > 0) {
+                holdTicks = Math.min(HOLD_MAX, holdTicks + 1);
+                int n = Math.round(10f * holdTicks / HOLD_MAX);
+                mc.player.displayClientMessage(Component.literal("Carga  " + "\u25AE".repeat(n) + "\u25AF".repeat(10 - n)
+                        + (holdTicks >= HOLD_MAX ? "  \u00A1MAX!" : "")), true);
+            } else if (holdTicks > 0) {
+                int charge = holdTicks <= 4 ? 0 : Math.round(100f * holdTicks / HOLD_MAX);
+                ModNetwork.CHANNEL.sendToServer(new CastPacket(sel.id, charge));
+                holdTicks = 0;
+            }
+        } else {
+            holdTicks = 0;
+            while (ClientModEvents.CAST.consumeClick()) {
+                if (mc.screen == null) {
+                    if (sel != null) {
+                        ModNetwork.CHANNEL.sendToServer(new CastPacket(sel.id));
+                    } else {
+                        mc.player.displayClientMessage(
+                                Component.literal("No tienes hechizos listos. Abre tu grimorio con G."), true);
+                    }
                 }
             }
         }
     }
+
+    private static int holdTicks;
+    private static final int HOLD_MAX = 30;
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -76,17 +104,29 @@ public final class ClientForgeEvents {
     }
 
     @SubscribeEvent
+    public static void onCameraAngles(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        float sh = com.jetvalley.magiaclover.client.render.SunflowerFx.shake(event.getCamera().getPosition());
+        if (sh > 0.01f) {
+            java.util.Random r = new java.util.Random();
+            event.setYaw(event.getYaw() + (r.nextFloat() - 0.5f) * sh * 2f);
+            event.setPitch(event.getPitch() + (r.nextFloat() - 0.5f) * sh * 2f);
+            event.setRoll(event.getRoll() + (r.nextFloat() - 0.5f) * sh * 1.5f);
+        }
+    }
+
+    @SubscribeEvent
     public static void onRenderFx(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             com.jetvalley.magiaclover.client.render.MagicCircles.render(event.getPoseStack(),
-                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
             com.jetvalley.magiaclover.client.render.SpellFx.render(event.getPoseStack(),
-                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
             com.jetvalley.magiaclover.client.render.SunflowerFx.render(event.getPoseStack(),
-                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE.endBatch();
         }
     }
 

@@ -129,6 +129,9 @@ public final class MagicManager {
     }
 
     public static boolean hasGrimoire(ServerPlayer player) {
+        if (GrimoireSlot.isEquipped(player)) {
+            return true;
+        }
         for (ItemStack stack : player.getInventory().items) {
             if (stack.is(ModItems.GRIMOIRE.get())) {
                 return true;
@@ -157,6 +160,9 @@ public final class MagicManager {
     }
 
     private static void giveItem(ServerPlayer player, ItemStack stack) {
+        if (stack.is(ModItems.GRIMOIRE.get()) && GrimoireSlot.equip(player, stack)) {
+            return;
+        }
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
@@ -242,7 +248,24 @@ public final class MagicManager {
         player.server.getPlayerList().broadcastSystemMessage(message, false);
     }
 
+    /** Hechizos que se pueden cargar manteniendo R: más daño y alcance a cambio de más maná. */
+    public static boolean chargeable(String id) {
+        return switch (id) {
+            case "canon_flor", "latigo_vides", "plumas_afiladas", "bandada_fugaz" -> true;
+            default -> false;
+        };
+    }
+
+    /** Multiplicador de poder: 4 hojas hacen los hechizos más grandes y fuertes; la carga de R suma. */
+    public static float power(PlayerMagic magic) {
+        return (magic.leaves >= 4 ? 1.35f : 1.0f) * (1.0f + 0.8f * magic.charge);
+    }
+
     public static void tryCast(ServerPlayer player, String spellId) {
+        tryCast(player, spellId, 0f);
+    }
+
+    public static void tryCast(ServerPlayer player, String spellId, float charge) {
         PlayerMagic magic = MagicCapability.of(player);
         SpellDef def = Spells.get(spellId);
         if (def == null || !magic.hasBook() || def.book.id != magic.book || !magic.unlocked.contains(def.id)) {
@@ -252,8 +275,13 @@ public final class MagicManager {
             player.displayClientMessage(Component.literal("Este hechizo todavía está en desarrollo."), true);
             return;
         }
-        if (!hasGrimoire(player)) {
-            player.displayClientMessage(Component.literal("Necesitas tu grimorio en el inventario."), true);
+        if (!GrimoireSlot.isEquipped(player)) {
+            player.displayClientMessage(Component.literal("Equipa tu grimorio en su ranura (inventario, pestaña de Curios)."), true);
+            return;
+        }
+
+        if (!magic.drawn) {
+            player.displayClientMessage(Component.literal("Saca tu grimorio primero (tecla C)."), true);
             return;
         }
 
@@ -278,13 +306,15 @@ public final class MagicManager {
             }
         }
 
-        int cost = ultimate ? 0 : def.costFor(player, magic);
+        magic.charge = (!ultimate && chargeable(def.id)) ? charge : 0f;
+        int cost = ultimate ? 0 : Math.round(def.costFor(player, magic) * (1f + 0.6f * magic.charge));
         if (magic.mana < cost) {
             player.displayClientMessage(Component.literal("No tienes suficiente maná."), true);
             return;
         }
 
         int cooldown = def.caster.cast(player, magic, def);
+        magic.charge = 0f;
         if (cooldown < 0) {
             return;
         }
@@ -296,6 +326,9 @@ public final class MagicManager {
         BookVisuals.markCast(player);
         CircleStyles.send(player, def);
         com.jetvalley.magiaclover.network.SpellAnimPacket.send(player, def.id);
+        if (ultimate) {
+            com.jetvalley.magiaclover.network.SpellAnimPacket.send(player, "title:" + def.id);
+        }
         addXp(player, magic, 4);
         sync(player);
     }

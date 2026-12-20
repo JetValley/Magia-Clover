@@ -26,6 +26,9 @@ public final class CircleStyles {
             Map.entry("torbellino_cuervos", CircleFxPacket.GROUND),
             Map.entry("doctor_cuervo", CircleFxPacket.GROUND));
 
+    private static final java.util.Set<String> FOLLOW = java.util.Set.of("torbellino_cuervos", "remedio_doctor",
+            "tunica_princesa", "doctor_cuervo", "cortina_flores", "poste_flores");
+
     public static void send(ServerPlayer player, SpellDef def) {
         int style = def.kind == SpellKind.ULTIMATE ? CircleFxPacket.ULTIMATE
                 : STYLE.getOrDefault(def.id, CircleFxPacket.FRONT);
@@ -33,7 +36,7 @@ public final class CircleStyles {
         ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
                         player.getX(), player.getY(), player.getZ(), 80, player.level().dimension())),
                 new CircleFxPacket(def.book.id, style, player.getX(), player.getY(), player.getZ(),
-                        player.getEyeHeight(), (float) look.x, (float) look.y, (float) look.z));
+                        player.getEyeHeight(), (float) look.x, (float) look.y, (float) look.z, FOLLOW.contains(def.id)));
     }
 
     private CircleStyles() {

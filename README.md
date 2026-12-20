@@ -21,6 +21,14 @@ Incluye:
   - Girasol: planta gigante de 28 bloques, carga, rayo con cráter (respeta `mobGriefing`) y luego pétalos que curan.
   - Noche de Mil Alas: 12 s de noche con cuervos, tajos continuos y un tajo final.
 
+### Novedades de la v0.4.0
+- **Requiere Curios API** (mod aparte, Forge 1.20.1, 5.14+): el grimorio se equipa en su propia ranura "Grimorio" (inventario, pestaña de Curios). Todos los jugadores deben tener Curios y el mismo `.jar`.
+- **Tecla C**: saca o guarda el grimorio. Solo puedes lanzar hechizos con el grimorio equipado y abierto.
+- **Mantén R** con Cañón, Látigo, Plumas y Bandada: más daño y alcance a cambio de más maná.
+- **4 hojas**: los hechizos hacen más daño y son más grandes.
+- **Girasol** gigante con rayo de barrido, temblor de cámara, ceguera y terreno devastado; **Noche de Mil Alas** con cuervo gigante que se estrella.
+- Título épico en pantalla al lanzar un ultimate, barra de maná en gemas, Cesta de Flores rediseñada, Dionea que gira y muerde.
+
 ### Novedades de la v0.3.0
 - **Altar animado**: los libros salen de los estantes, giran y bajan hasta ti mostrando hojas, color y tipo.
 - **Grimorio 3D equipable**: flota a tu lado al usarlo y se guarda en una funda en la cadera. Se abre como libro real, pasa varias páginas al cambiar de hechizo y muestra el hechizo en la página. El trébol de la tapa indica 3 o 4 hojas.

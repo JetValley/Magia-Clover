@@ -16,8 +16,14 @@ public class SpellFxPacket {
     public final String id;
     public final double ax, ay, az, bx, by, bz;
     public final int life;
+    public final int followId;
 
     public SpellFxPacket(String id, Vec3 a, Vec3 b, int life) {
+        this(id, a, b, life, -1);
+    }
+
+    public SpellFxPacket(String id, Vec3 a, Vec3 b, int life, int followId) {
+        this.followId = followId;
         this.id = id;
         this.ax = a.x;
         this.ay = a.y;
@@ -37,6 +43,7 @@ public class SpellFxPacket {
         this.by = buf.readDouble();
         this.bz = buf.readDouble();
         this.life = buf.readVarInt();
+        this.followId = buf.readVarInt();
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -48,10 +55,17 @@ public class SpellFxPacket {
         buf.writeDouble(by);
         buf.writeDouble(bz);
         buf.writeVarInt(life);
+        buf.writeVarInt(followId);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.spellFx(this));
+    }
+
+    /** Igual, pero el efecto sigue a una entidad (por ejemplo un enemigo marcado). */
+    public static void sendFollow(ServerLevel level, String id, Vec3 a, Vec3 b, int life, int entityId) {
+        ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                a.x, a.y, a.z, 96, level.dimension())), new SpellFxPacket(id, a, b, life, entityId));
     }
 
     /** Envía el efecto a todos los jugadores cercanos. */

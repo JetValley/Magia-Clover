@@ -32,6 +32,8 @@ public final class MagicCircles {
         int age;
         float spin;          // sentido y velocidad relativa
         boolean ground;
+        net.minecraft.world.entity.Entity follow;
+        Vec3 off = Vec3.ZERO;
         float roll;          // giro inicial
     }
 
@@ -53,6 +55,7 @@ public final class MagicCircles {
         Vec3 eye = new Vec3(p.x, p.y + p.eyeHeight, p.z);
         Vec3 feet = new Vec3(p.x, p.y + 0.06, p.z);
         Vec3 up = new Vec3(0, 1, 0);
+        int before = CIRCLES.size();
         switch (p.style) {
             case CircleFxPacket.TUNNEL -> {
                 for (int i = 0; i < 3; i++) {
@@ -76,6 +79,23 @@ public final class MagicCircles {
                 }
             }
             default -> add(p.book, eye.add(look.scale(1.9)).add(0, -0.1, 0), look.scale(-1), 1.15f, 0, 24, 1, false);
+        }
+        if (p.follow && Minecraft.getInstance().level != null) {
+            net.minecraft.world.entity.Entity who = null;
+            double best = 4;
+            for (net.minecraft.world.entity.Entity e : Minecraft.getInstance().level.players()) {
+                double dd = e.position().distanceToSqr(p.x, p.y, p.z);
+                if (dd < best) {
+                    best = dd;
+                    who = e;
+                }
+            }
+            if (who != null) {
+                for (int i = before; i < CIRCLES.size(); i++) {
+                    CIRCLES.get(i).follow = who;
+                    CIRCLES.get(i).off = CIRCLES.get(i).pos.subtract(who.position());
+                }
+            }
         }
     }
 
@@ -104,6 +124,11 @@ public final class MagicCircles {
 
     public static void tick() {
         ClientLevel level = Minecraft.getInstance().level;
+        for (Circle c : CIRCLES) {
+            if (c.follow != null && c.follow.isAlive()) {
+                c.pos = c.follow.position().add(c.off);
+            }
+        }
         Iterator<Circle> it = CIRCLES.iterator();
         while (it.hasNext()) {
             Circle c = it.next();
@@ -178,7 +203,8 @@ public final class MagicCircles {
             Vec3[] b = new Vec3[2];
             basis(c.normal, b);
             ps.pushPose();
-            ps.translate(c.pos.x - cam.x, c.pos.y - cam.y, c.pos.z - cam.z);
+            Vec3 cp = c.follow != null && c.follow.isAlive() ? c.follow.getPosition(partial).add(c.off) : c.pos;
+            ps.translate(cp.x - cam.x, cp.y - cam.y, cp.z - cam.z);
             Matrix4f m = ps.last().pose();
             float dir = c.spin;
             // capa: textura, giro (rad/tick), escala relativa, alpha, aditivo

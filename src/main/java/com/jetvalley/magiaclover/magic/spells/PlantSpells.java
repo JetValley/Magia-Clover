@@ -33,7 +33,8 @@ public final class PlantSpells {
         ServerLevel level = player.serverLevel();
         Vec3 look = player.getLookAngle();
         Vec3 start = player.getEyePosition().add(look.scale(1.5)).add(0, -0.3, 0);
-        Vec3 end = MagicUtil.trace(player, look, 30).end();
+        final float pw = MagicManager.power(magic);
+        Vec3 end = MagicUtil.trace(player, look, 30 * (0.8 + 0.4 * pw)).end();
         Vec3 delta = end.subtract(start);
         double length = Math.max(delta.length(), 0.5);
         Vec3 dir = delta.normalize();
@@ -48,12 +49,12 @@ public final class PlantSpells {
             if (((int) (t * 2)) % 3 == 0) {
                 level.sendParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0.05, 0.05, 0.05, 0.0);
             }
-            hit.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(q, q).inflate(0.8),
+            hit.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(q, q).inflate(0.8 * Math.min(1.8, 0.7 + 0.3 * pw)),
                     e -> MagicUtil.canHurt(e, player)));
         }
         for (LivingEntity target : hit) {
             target.invulnerableTime = 0;
-            target.hurt(level.damageSources().indirectMagic(player, player), 10.0f);
+            target.hurt(level.damageSources().indirectMagic(player, player), 10.0f * pw);
         }
         com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "canon_flor", start, end, 16);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
@@ -63,7 +64,8 @@ public final class PlantSpells {
 
     /** Látigo de Enredaderas: daño directo y jala al enemigo hacia ti. */
     public static int latigo(ServerPlayer player, PlayerMagic magic, SpellDef def) {
-        LivingEntity target = MagicUtil.targetEntity(player, 14);
+        final float pw = MagicManager.power(magic);
+        LivingEntity target = MagicUtil.targetEntity(player, 14 * (0.8 + 0.4 * pw));
         if (target == null) {
             MagicUtil.msg(player, "Sin objetivo a la vista.");
             return -1;
@@ -73,10 +75,27 @@ public final class PlantSpells {
         com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "latigo_vides", hand, MagicUtil.mid(target), 15);
 
         target.invulnerableTime = 0;
-        target.hurt(level.damageSources().indirectMagic(player, player), 5.0f);
-        Vec3 pull = player.position().subtract(target.position());
-        pull = new Vec3(pull.x, 0, pull.z).normalize().scale(0.9);
-        target.setDeltaMovement(pull.x, 0.3, pull.z);
+        target.hurt(level.damageSources().indirectMagic(player, player), 5.0f * pw);
+        // la enredadera se engancha al enemigo y lo arrastra hacia ti durante 12 ticks; luego lo suelta
+        final LivingEntity hooked = target;
+        ZoneManager.add(level, () -> hooked.position(), 13, (lv, pos, age) -> {
+            if (!hooked.isAlive() || !player.isAlive()) {
+                return;
+            }
+            if (age < 12) {
+                Vec3 pull = player.position().subtract(hooked.position());
+                double dist = pull.length();
+                if (dist > 2.2) {
+                    pull = new Vec3(pull.x, 0, pull.z).normalize().scale(0.55);
+                    hooked.setDeltaMovement(pull.x, hooked.getDeltaMovement().y, pull.z);
+                    hooked.hurtMarked = true;
+                }
+                if (age >= 3 && age % 3 == 0) {
+                    Vec3 h = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0, -0.4, 0);
+                    com.jetvalley.magiaclover.network.SpellFxPacket.send(lv, "latigo_vides", h, MagicUtil.mid(hooked), 5);
+                }
+            }
+        });
         target.hurtMarked = true;
 
         level.playSound(null, player.blockPosition(), SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
@@ -87,15 +106,19 @@ public final class PlantSpells {
     public static int dionea(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
         Vec3 look = player.getLookAngle();
-        Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
-        Vec3 base = player.position().add(flat.scale(3.0));
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+        // trampa: brota donde apuntas (hasta 14 bloques) y espera
+        Vec3 end = MagicUtil.trace(player, look, 14).end();
+        final Vec3 base = end;
+        final Vec3 faceDir = flat;
 
-        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "dionea_voraz", base, base.add(flat), 160);
-        ZoneManager.add(level, () -> base, 160, (lv, pos, age) -> {
-            if (age % 20 == 10) {
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "dionea_voraz", base, base.add(faceDir), 260);
+        ZoneManager.add(level, () -> base, 260, (lv, pos, age) -> {
+            if (age >= 12 && age % 20 == 12) {
                 LivingEntity best = null;
                 double bestDist = Double.MAX_VALUE;
-                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(5.0),
+                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(6.0, 3.0, 6.0),
                         x -> MagicUtil.canHurt(x, player))) {
                     double dist = e.position().distanceToSqr(pos);
                     if (dist < bestDist) {
@@ -104,16 +127,30 @@ public final class PlantSpells {
                     }
                 }
                 if (best != null) {
-                    best.invulnerableTime = 0;
-                    best.hurt(lv.damageSources().indirectMagic(player, player), 4.0f);
-                    lv.sendParticles(ParticleTypes.CRIT, best.getX(), best.getY() + 1.0, best.getZ(),
-                            10, 0.3, 0.3, 0.3, 0.1);
-                    lv.playSound(null, best.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT,
-                            SoundSource.PLAYERS, 0.8f, 0.6f);
-                    for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(8.0))) {
+                    com.jetvalley.magiaclover.network.SpellFxPacket.send(lv, "dionea_bite", pos, best.position(), 40);
+                    com.jetvalley.magiaclover.network.SpellFxPacket.send(lv, "dionea_root", pos, player.position(), 24);
+                    // la planta gira, muerde y retiene a la presa en su boca
+                    final LivingEntity prey = best;
+                    for (int k = 0; k < 4; k++) {
+                        final int delay = 5 + k * 6;
+                        com.jetvalley.magiaclover.magic.ZoneManager.add(lv, () -> prey.position(), delay + 1, (lv2, p2, a2) -> {
+                            if (a2 == delay && prey.isAlive()) {
+                                prey.invulnerableTime = 0;
+                                prey.hurt(lv2.damageSources().indirectMagic(player, player), 2.0f);
+                                Vec3 mouth = pos.add(0, 1.0, 0);
+                                Vec3 pull = mouth.subtract(prey.position()).scale(0.35);
+                                prey.setDeltaMovement(pull.x, Math.max(0.05, pull.y), pull.z);
+                                prey.hurtMarked = true;
+                                lv2.sendParticles(ParticleTypes.CRIT, prey.getX(), prey.getY() + 1.0, prey.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+                                lv2.playSound(null, prey.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8f, 0.6f);
+                                lv2.playSound(null, prey.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 1.0f, 0.6f);
+                            }
+                        });
+                    }
+                    best.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 5));
+                    for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(40.0))) {
                         MagicManager.healAlly(player, ally, 1.0f, true);
-                        lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(),
-                                1, 0.2, 0.1, 0.2, 0.0);
+                        lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
                     }
                 }
             }
@@ -131,7 +168,7 @@ public final class PlantSpells {
             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0));
             level.sendParticles(PINK, e.getX(), e.getY() + e.getBbHeight() + 0.3, e.getZ(), 6, 0.2, 0.2, 0.2, 0.0);
             count++;
-            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "poste_flores", e.position(), e.position().add(0, e.getBbHeight(), 0), 70);
+            com.jetvalley.magiaclover.network.SpellFxPacket.sendFollow(level, "poste_flores", e.position(), e.position().add(0, e.getBbHeight(), 0), 70, e.getId());
         }
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(),
                 25, 1.5, 0.8, 1.5, 0.0);
@@ -143,8 +180,8 @@ public final class PlantSpells {
     public static int cortina(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
         for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(8.0))) {
-            ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 1));
-            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "cortina_flores", ally.position(), ally.position(), 50);
+            ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 2));
+            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "cortina_flores", ally.position(), ally.position(), 600);
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8.0;
                 level.sendParticles(PINK, ally.getX() + Math.cos(a) * 1.0, ally.getY() + 0.2 + (i % 4) * 0.5,

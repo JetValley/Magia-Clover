@@ -9,6 +9,10 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 public class PlayerMagic {
+    /** Grimorio sacado y abierto (no se guarda: al entrar vuelve a la funda). */
+    public boolean drawn;
+    /** Carga mantenida de R en este lanzamiento (0..1), no se guarda. */
+    public float charge;
     public int book;
     public int leaves;
     public int level = 1;

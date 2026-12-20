@@ -24,8 +24,14 @@ public class CircleFxPacket {
     public final float lx;
     public final float ly;
     public final float lz;
+    public final boolean follow;
 
     public CircleFxPacket(int book, int style, double x, double y, double z, float eyeHeight, float lx, float ly, float lz) {
+        this(book, style, x, y, z, eyeHeight, lx, ly, lz, false);
+    }
+
+    public CircleFxPacket(int book, int style, double x, double y, double z, float eyeHeight, float lx, float ly, float lz, boolean follow) {
+        this.follow = follow;
         this.book = book;
         this.style = style;
         this.x = x;
@@ -39,7 +45,7 @@ public class CircleFxPacket {
 
     public CircleFxPacket(FriendlyByteBuf buf) {
         this(buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
-                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
+                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readBoolean());
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -52,6 +58,7 @@ public class CircleFxPacket {
         buf.writeFloat(lx);
         buf.writeFloat(ly);
         buf.writeFloat(lz);
+        buf.writeBoolean(follow);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {

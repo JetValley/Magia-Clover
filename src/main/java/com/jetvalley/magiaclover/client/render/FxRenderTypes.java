@@ -2,7 +2,9 @@ package com.jetvalley.magiaclover.client.render;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -12,6 +14,9 @@ import java.util.Map;
 
 /** RenderTypes de efectos: brillo aditivo y translúcido, sin escribir profundidad y sin culling. */
 public final class FxRenderTypes extends RenderType {
+    /** Cada RenderType de efectos tiene su propio BufferBuilder fijo: así pedir otro buffer no cierra (y pierde) los anteriores. */
+    private static final Map<RenderType, BufferBuilder> FIXED = new java.util.LinkedHashMap<>();
+    public static final MultiBufferSource.BufferSource SOURCE = MultiBufferSource.immediateWithBuffers(FIXED, new BufferBuilder(256));
     private static final Map<ResourceLocation, RenderType> ADD = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> TRANS = new HashMap<>();
 
@@ -20,7 +25,7 @@ public final class FxRenderTypes extends RenderType {
     }
 
     private static RenderType make(String name, ResourceLocation tex, RenderStateShard.TransparencyStateShard transparency, boolean depth) {
-        return RenderType.create(name, DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 1536, false, true,
+        RenderType rt = RenderType.create(name, DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 1536, false, true,
                 RenderType.CompositeState.builder()
                         .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorTexShader))
                         .setTextureState(new RenderStateShard.TextureStateShard(tex, true, false))
@@ -29,6 +34,8 @@ public final class FxRenderTypes extends RenderType {
                         .setDepthTestState(LEQUAL_DEPTH_TEST)
                         .setWriteMaskState(depth ? COLOR_DEPTH_WRITE : COLOR_WRITE)
                         .createCompositeState(false));
+        FIXED.put(rt, new BufferBuilder(262144));
+        return rt;
     }
 
     public static RenderType additive(ResourceLocation tex) {

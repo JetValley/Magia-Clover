@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "9";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MagiaClover.MODID, "main"),
@@ -22,6 +22,11 @@ public final class ModNetwork {
                 .add();
         CHANNEL.messageBuilder(CastPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .decoder(buf -> new CastPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(DrawPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(buf -> new DrawPacket(buf))
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();
@@ -47,6 +52,11 @@ public final class ModNetwork {
                 .add();
         CHANNEL.messageBuilder(SunflowerFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(buf -> new SunflowerFxPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(SunflowerAimPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new SunflowerAimPacket(buf))
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();

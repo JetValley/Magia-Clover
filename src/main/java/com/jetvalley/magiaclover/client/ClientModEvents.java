@@ -25,6 +25,8 @@ public final class ClientModEvents {
 
     public static final KeyMapping OPEN = new KeyMapping("key.magiaclover.open",
             InputConstants.KEY_G, CATEGORY);
+    public static final KeyMapping DRAW = new KeyMapping("key.magiaclover.draw",
+            InputConstants.KEY_C, CATEGORY);
     public static final KeyMapping CAST = new KeyMapping("key.magiaclover.cast",
             InputConstants.KEY_R, CATEGORY);
     public static final KeyMapping NEXT = new KeyMapping("key.magiaclover.next",
@@ -35,6 +37,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN);
+        event.register(DRAW);
         event.register(CAST);
         event.register(NEXT);
         event.register(PREV);
@@ -44,6 +47,8 @@ public final class ClientModEvents {
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("magia_mana", (gui, graphics, partialTick, width, height) ->
                 ManaOverlay.render(graphics, width, height));
+        event.registerAboveAll("magia_title", (gui, graphics, partialTick, width, height) ->
+                UltimateTitle.render(graphics, partialTick, width, height));
     }
 
     @SubscribeEvent

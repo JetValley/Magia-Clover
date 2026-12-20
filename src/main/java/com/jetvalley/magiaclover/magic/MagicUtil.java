@@ -28,7 +28,7 @@ public final class MagicUtil {
         return entity != caster && entity.isAlive() && !(entity instanceof Player) && !(entity instanceof ArmorStand);
     }
 
-    /** Se puede dañar con hechizos de área: solo hostiles o quien ya te persigue. */
+    /** Se puede dañar con hechizos: hostiles y animales (no mascotas domadas ni aldeanos). */
     public static boolean canHurt(LivingEntity entity, ServerPlayer caster) {
         if (!canTarget(entity, caster)) {
             return false;
@@ -36,7 +36,16 @@ public final class MagicUtil {
         if (entity instanceof Enemy) {
             return true;
         }
-        return entity instanceof Mob mob && mob.getTarget() == caster;
+        if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame()) {
+            return false;
+        }
+        if (entity instanceof net.minecraft.world.entity.npc.AbstractVillager) {
+            return false;
+        }
+        if (entity instanceof net.minecraft.world.entity.animal.IronGolem golem && golem.isPlayerCreated()) {
+            return false;
+        }
+        return entity instanceof Mob;
     }
 
     public static Hit trace(ServerPlayer player, Vec3 dir, double range) {

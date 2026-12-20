@@ -1,6 +1,8 @@
 package com.jetvalley.magiaclover.client.render;
 
 import com.jetvalley.magiaclover.MagiaClover;
+import com.jetvalley.magiaclover.magic.SunflowerPath;
+import com.jetvalley.magiaclover.network.SunflowerAimPacket;
 import com.jetvalley.magiaclover.network.SunflowerFxPacket;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -32,10 +34,18 @@ public final class SunflowerFx {
         float fx;
         float fz;
         int age;
+        boolean locked;
+        Vec3 lockAim;
+        /** objetivo actual del rayo (absoluto, suavizado) */
+        Vec3 cur;
     }
 
-    private static final float H = 28.0f;
-    private static final int LIFE = 292;
+    private static final float H = (float) SunflowerPath.HEIGHT;
+    /** Factor de tamaño respecto al diseño original de 28 bloques. */
+    private static final float K = H / 28.0f;
+    private static final int LIFE = SunflowerPath.LIFE;
+    private static final int B0 = SunflowerPath.BEAM0;
+    private static final int B1 = SunflowerPath.BEAM1;
     private static final List<Inst> LIST = new ArrayList<>();
     private static final Map<String, ResourceLocation> TEX = new HashMap<>();
 
@@ -49,9 +59,45 @@ public final class SunflowerFx {
         i.aim = new Vec3(p.ax, p.ay, p.az);
         i.fx = p.fx;
         i.fz = p.fz;
+        i.cur = i.aim;
         LIST.add(i);
-        MagicCircles.groundCircle(1, i.base.add(0, 0.06, 0), 7.5f, 78);
-        MagicCircles.groundCircle(1, i.aim.add(0, 0.08, 0), 9.0f, 60, 138);
+        MagicCircles.groundCircle(1, i.base.add(0, 0.06, 0), 16f, 140);
+    }
+
+    /** El servidor informa hacia dónde apunta el lanzador; al "fijar" el rayo deja de seguir la mirada. */
+    public static void aim(SunflowerAimPacket p) {
+        for (Inst in : LIST) {
+            if (in.base.distanceToSqr(p.bx, p.by, p.bz) < 1.0 && !in.locked) {
+                in.aim = new Vec3(p.ax, p.ay, p.az);
+                if (p.lock) {
+                    in.locked = true;
+                    in.lockAim = in.aim;
+                }
+            }
+        }
+    }
+
+    /** Intensidad de temblor de cámara (grados) para quien mira desde la posición dada. */
+    public static float shake(Vec3 cam) {
+        float best = 0;
+        for (Inst in : LIST) {
+            float t = in.age;
+            float beam = beamAmt(t);
+            if (beam > 0 && in.cur != null) {
+                float d = (float) in.cur.distanceTo(cam);
+                best = Math.max(best, beam * Mth.clamp(1.0f - d / 90f, 0, 1) * 1.6f);
+            }
+            float ch = t < SunflowerPath.CHARGE0 ? 0 : t < B0 ? (t - SunflowerPath.CHARGE0) / (B0 - SunflowerPath.CHARGE0) : 0;
+            if (ch > 0) {
+                float d = (float) in.base.distanceTo(cam);
+                best = Math.max(best, ch * Mth.clamp(1.0f - d / 70f, 0, 1) * 0.35f);
+            }
+        }
+        return best;
+    }
+
+    private static float beamAmt(float t) {
+        return t < B0 ? 0 : t < B0 + 6 ? (t - B0) / 6f : t < B1 - 15 ? 1 : t < B1 ? (B1 - t) / 15f : 0;
     }
 
     public static void clear() {
@@ -90,20 +136,46 @@ public final class SunflowerFx {
         State s = new State();
         s.t = in.age + partial;
         float t = s.t;
-        float g = cl(t / 72f);
+        float g = cl(t / SunflowerPath.GROW);
         s.growth = 1 - (1 - g) * (1 - g);
-        s.bloom = ss((t - 54) / 42f);
-        s.dissolve = t > 255 ? cl(1 - (t - 255) / 35f) : 1;
-        s.headScale = (0.3f + 0.7f * ss((t - 52) / 48f));
-        s.charge = t < 100 ? 0 : t < 140 ? (t - 100) / 40f : t < 165 ? 1 : cl(1 - (t - 165) / 20f);
-        s.beam = t < 140 ? 0 : t < 144 ? (t - 140) / 4f : t < 160 ? 1 : t < 168 ? (168 - t) / 8f : 0;
-        Vec3 a = in.aim.subtract(in.base);
+        s.bloom = ss((t - 80) / 50f);
+        s.dissolve = t > 385 ? cl(1 - (t - 385) / 35f) : 1;
+        s.headScale = (0.3f + 0.7f * ss((t - 78) / 55f));
+        s.charge = t < SunflowerPath.CHARGE0 ? 0 : t < B0 ? (t - SunflowerPath.CHARGE0) / (float) (B0 - SunflowerPath.CHARGE0)
+                : t < B1 ? 1 : cl(1 - (t - B1) / 25f);
+        s.beam = beamAmt(t);
+        Vec3 target = curAim(in, t);
+        Vec3 a = target.subtract(in.base);
         s.aim.set((float) a.x, (float) a.y, (float) a.z);
-        Vector3f dFinal = new Vector3f(s.aim.x, s.aim.y - H, s.aim.z).normalize();
+        Vector3f hz = new Vector3f(s.aim.x, 0, s.aim.z);
+        if (hz.lengthSquared() < 1e-3f) {
+            hz.set(in.fx, 0, in.fz);
+        }
+        hz.normalize();
+        // la cabeza se inclina hacia delante (hacia el objetivo) y el rayo sale por la cara, sin cruzar el modelo
+        Vector3f dFinal = new Vector3f(hz.x * 0.85f, -0.28f, hz.z * 0.85f).normalize();
         Vector3f dInit = new Vector3f(in.fx * 0.55f, 0.8f, in.fz * 0.55f).normalize();
-        lerp3(dInit, dFinal, ss((t - 28) / 42f), s.d);
+        lerp3(dInit, dFinal, ss((t - 50) / 60f), s.d);
         s.d.normalize();
         return s;
+    }
+
+    /** Objetivo del rayo en el instante t: sigue la mirada hasta fijarse y luego barre en línea. */
+    private static Vec3 curAim(Inst in, float t) {
+        if (t < B0 || in.lockAim == null) {
+            return in.aim;
+        }
+        Vec3 sw = SunflowerPath.sweep(in.lockAim, in.fx, in.fz, t);
+        double y = in.lockAim.y;
+        ClientLevel lv = Minecraft.getInstance().level;
+        if (lv != null) {
+            int hy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(sw.x), Mth.floor(sw.z));
+            y = hy;
+        }
+        if (in.cur != null && t >= B0) {
+            y = in.cur.y + (y - in.cur.y) * 0.25;
+        }
+        return new Vec3(sw.x, y, sw.z);
     }
 
     private static void bez(State st, float s, Vector3f out) {
@@ -137,41 +209,49 @@ public final class SunflowerFx {
                 continue;
             }
             State st = state(in, 0);
+            in.cur = curAim(in, in.age);
             Vector3f tip = new Vector3f();
             bez(st, Math.min(1, st.growth), tip);
             double hx = in.base.x + tip.x;
             double hy = in.base.y + tip.y;
             double hz = in.base.z + tip.z;
-            if (st.bloom > 0.3f && in.age < 255) {
-                for (int i = 0; i < 2; i++) {
+            if (st.bloom > 0.3f && in.age < 385) {
+                for (int i = 0; i < 3; i++) {
                     double a = Math.random() * Math.PI * 2;
-                    double r = 2 + Math.random() * 5 * st.headScale;
-                    level.addParticle(new DustParticleOptions(new Vector3f(1.0f, 0.85f, 0.2f), 1.1f),
-                            hx + Math.cos(a) * r, hy + (Math.random() - 0.5) * 2, hz + Math.sin(a) * r,
-                            0, -0.04 - Math.random() * 0.04, 0);
+                    double r = (2 + Math.random() * 5 * st.headScale) * K;
+                    level.addParticle(new DustParticleOptions(new Vector3f(1.0f, 0.85f, 0.2f), 1.6f),
+                            hx + Math.cos(a) * r, hy + (Math.random() - 0.5) * 3, hz + Math.sin(a) * r,
+                            0, -0.06 - Math.random() * 0.06, 0);
                 }
                 if (in.age % 3 == 0) {
-                    level.addParticle(ParticleTypes.END_ROD, hx + (Math.random() - 0.5) * 8, hy + (Math.random() - 0.5) * 8,
-                            hz + (Math.random() - 0.5) * 8, 0, -0.02, 0);
+                    level.addParticle(ParticleTypes.END_ROD, hx + (Math.random() - 0.5) * 18, hy + (Math.random() - 0.5) * 18,
+                            hz + (Math.random() - 0.5) * 18, 0, -0.03, 0);
                 }
             }
             if (st.beam > 0.2f) {
                 Vec3 head = new Vec3(hx, hy, hz);
-                Vec3 end = in.aim;
-                for (int i = 0; i < 14; i++) {
+                Vec3 end = in.cur;
+                for (int i = 0; i < 24; i++) {
                     double f = Math.random();
                     Vec3 p = head.add(end.subtract(head).scale(f));
-                    level.addParticle(ParticleTypes.END_ROD, p.x + (Math.random() - 0.5) * 2, p.y + (Math.random() - 0.5) * 2,
-                            p.z + (Math.random() - 0.5) * 2, 0, 0, 0);
+                    level.addParticle(ParticleTypes.END_ROD, p.x + (Math.random() - 0.5) * 5, p.y + (Math.random() - 0.5) * 5,
+                            p.z + (Math.random() - 0.5) * 5, 0, 0, 0);
                 }
-                for (int i = 0; i < 10; i++) {
+                for (int i = 0; i < 22; i++) {
                     double a = Math.random() * Math.PI * 2;
-                    double sp = 0.4 + Math.random() * 0.9;
-                    level.addParticle(ParticleTypes.FLAME, end.x, end.y + 0.5, end.z, Math.cos(a) * sp, 0.3 + Math.random() * 0.6, Math.sin(a) * sp);
+                    double sp = 0.6 + Math.random() * 1.6;
+                    level.addParticle(ParticleTypes.FLAME, end.x, end.y + 0.5, end.z, Math.cos(a) * sp, 0.4 + Math.random() * 0.9, Math.sin(a) * sp);
+                }
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.random() * Math.PI * 2;
+                    double r = Math.random() * 10;
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, end.x + Math.cos(a) * r, end.y + 1, end.z + Math.sin(a) * r, 0, 0.25 + Math.random() * 0.3, 0);
                 }
             }
-            if (in.age > 165 && in.age < 255 && in.age % 2 == 0) {
-                level.addParticle(ParticleTypes.CHERRY_LEAVES, hx + (Math.random() - 0.5) * 12, hy - 2, hz + (Math.random() - 0.5) * 12, 0, -0.05, 0);
+            if (in.age > B1 && in.age < 385 && in.age % 2 == 0) {
+                for (int i = 0; i < 2; i++) {
+                    level.addParticle(ParticleTypes.CHERRY_LEAVES, hx + (Math.random() - 0.5) * 30, hy - 3, hz + (Math.random() - 0.5) * 30, 0, -0.06, 0);
+                }
             }
         }
     }
@@ -190,12 +270,6 @@ public final class SunflowerFx {
             drawSolid(buffers, m, st);
             drawGlow(buffers, m, st, camL);
             ps.popPose();
-        }
-        for (String n : new String[]{"sf_stem", "sf_leaf", "sf_bract", "sf_disc", "sf_petal", "sf_petal2"}) {
-            buffers.endBatch(FxRenderTypes.solid(tex(n)));
-        }
-        for (String n : new String[]{"sf_glow", "sf_ray", "sf_beam", "sf_ring"}) {
-            buffers.endBatch(FxRenderTypes.additive(tex(n)));
         }
     }
 
@@ -218,7 +292,7 @@ public final class SunflowerFx {
             Vector3f ref = Math.abs(tg.x) > 0.9f ? new Vector3f(0, 0, 1) : new Vector3f(1, 0, 0);
             Vector3f n1 = new Vector3f(tg).cross(ref).normalize();
             Vector3f n2 = new Vector3f(tg).cross(n1);
-            float thick = 2.3f * (1 - 0.30f * s) + 0.7f * ss((s - 0.86f) / 0.14f);
+            float thick = K * (2.3f * (1 - 0.30f * s) + 0.7f * ss((s - 0.86f) / 0.14f));
             float r;
             float cx = 0;
             float cy = 0;
@@ -227,8 +301,8 @@ public final class SunflowerFx {
             } else {
                 float front = (1 - ss((gi - s) / 0.30f)) * (1 - ss((st.t - 66f) / 22f));
                 float roots = (float) Math.pow(Math.max(0, 1 - s / 0.09f), 2);
-                float rh = thick * 0.72f * (1 + 2.2f * front) + 5.0f * roots;
-                float ph = phase0 + s * 3.0f * (float) Math.PI * 2 + (1 - st.growth) * 1.5f
+                float rh = thick * 0.72f * (1 + 2.2f * front) + 5.0f * K * roots;
+                float ph = phase0 + s * 4.0f * (float) Math.PI * 2 + (1 - st.growth) * 1.5f
                         + 0.25f * front * (float) Math.sin(t * 0.08f + idx);
                 cx = (float) Math.cos(ph) * rh;
                 cy = (float) Math.sin(ph) * rh;
@@ -239,7 +313,7 @@ public final class SunflowerFx {
             if (!core && s < 0.09f) {
                 out.y -= 0.2f * (1 - s / 0.09f) * (1 - s / 0.09f) * 0 + 0;
             }
-        }, 10, core ? 40 : 90, 0, (float) (Math.PI * 2), 0, end, 0, 2, 0, end * 9, 1, 1, 1, alpha, emis);
+        }, 10, core ? 40 : 90, 0, (float) (Math.PI * 2), 0, end, 0, 2, 0, end * 9 * K, 1, 1, 1, alpha, emis);
     }
 
     private static void drawSolid(MultiBufferSource.BufferSource buffers, Matrix4f m, State st) {
@@ -262,13 +336,13 @@ public final class SunflowerFx {
         }
         // ---- hojas ----
         VertexConsumer lvc = buffers.getBuffer(FxRenderTypes.solid(tex("sf_leaf")));
-        for (int k = 0; k < 6; k++) {
-            final float sA = 0.10f + 0.125f * k;
+        for (int k = 0; k < 9; k++) {
+            final float sA = 0.08f + 0.09f * k;
             float appear = ss((g - sA) * 6f);
             if (appear < 0.02f) {
                 continue;
             }
-            final float ll = (8.4f - 0.6f * k) * appear;
+            final float ll = (8.4f - 0.45f * k) * K * appear;
             final float lw = 0.42f * ll;
             final float yaw = k * 2.399f;
             final Vector3f at = new Vector3f();
@@ -293,7 +367,7 @@ public final class SunflowerFx {
         }
         Vector3f tip = new Vector3f();
         bez(st, Math.min(1, g), tip);
-        float hs = st.headScale * (1 + 0.05f * (float) Math.sin(t * 0.5f) * st.charge) * (1 + 0.06f * st.beam);
+        float hs = K * st.headScale * (1 + 0.05f * (float) Math.sin(t * 0.5f) * st.charge) * (1 + 0.06f * st.beam);
         final Vector3f d = new Vector3f(st.d);
         final Vector3f c = new Vector3f(tip).add(new Vector3f(d).mul(1.2f * hs));
         final Vector3f u = new Vector3f(d).cross(new Vector3f(0, 1, 0));
@@ -386,7 +460,7 @@ public final class SunflowerFx {
         float g = st.growth;
         Vector3f tip = new Vector3f();
         bez(st, Math.min(1, g), tip);
-        Vector3f c = new Vector3f(tip).add(new Vector3f(st.d).mul(1.2f * st.headScale));
+        Vector3f c = new Vector3f(tip).add(new Vector3f(st.d).mul(1.2f * st.headScale * K));
         if (g < 0.08f) {
             return;
         }
@@ -396,13 +470,13 @@ public final class SunflowerFx {
         float glowA = Math.max(cg * 0.9f, st.beam);
         VertexConsumer gv = buffers.getBuffer(FxRenderTypes.additive(tex("sf_glow")));
         if (glowA > 0.01f) {
-            billboard(gv, m, c, camL, (1.5f + 5.5f * cg) * pulse + 4 * st.beam, 0, 255, 215, 110, (int) (190 * glowA));
-            billboard(gv, m, c, camL, (3.0f + 11.0f * cg) * pulse + 7 * st.beam, 0, 255, 160, 50, (int) (70 * glowA));
+            billboard(gv, m, c, camL, K * ((1.5f + 5.5f * cg) * pulse + 4 * st.beam), 0, 255, 215, 110, (int) (190 * glowA));
+            billboard(gv, m, c, camL, K * ((3.0f + 11.0f * cg) * pulse + 7 * st.beam), 0, 255, 160, 50, (int) (70 * glowA));
         }
         // aura suave de la flor abierta
         float aura = st.bloom * st.dissolve * 0.35f;
         if (aura > 0.01f) {
-            billboard(gv, m, c, camL, 11f * st.headScale, 0, 255, 190, 70, (int) (160 * aura));
+            billboard(gv, m, c, camL, 11f * K * st.headScale, 0, 255, 190, 70, (int) (160 * aura));
         }
         // rayos de luz que giran
         if (cg > 0.02f) {
@@ -416,44 +490,54 @@ public final class SunflowerFx {
             Vector3f up2 = new Vector3f(f).cross(right).normalize();
             for (int i = 0; i < 14; i++) {
                 float ang = (float) (i * Math.PI * 2 / 14 + t * 0.013f * (i % 2 == 0 ? 1 : -1));
-                float len = (8 + 22 * cg) * (0.75f + 0.25f * (float) Math.sin(t * 0.2f + i * 2.1f));
+                float len = K * (8 + 22 * cg) * (0.75f + 0.25f * (float) Math.sin(t * 0.2f + i * 2.1f));
                 Vector3f dir = new Vector3f(right).mul((float) Math.cos(ang)).add(new Vector3f(up2).mul((float) Math.sin(ang)));
                 Vector3f perp = new Vector3f(right).mul(-(float) Math.sin(ang)).add(new Vector3f(up2).mul((float) Math.cos(ang)));
                 quad(rv, m, c, new Vector3f(dir).mul(len), perp.mul(0.55f + 0.35f * cg), 255, 220, 120, (int) (120 * cg * st.dissolve));
             }
         }
+        // ---- círculo mágico de apuntado: sigue tu mirada mientras cargas y se queda fijo al disparar ----
+        {
+            float ca = t < 100 ? 0 : t < SunflowerPath.CHARGE0 ? (t - 100) / (SunflowerPath.CHARGE0 - 100f) : t < B1 ? 1 : cl(1 - (t - B1) / 25f);
+            if (ca > 0.01f) {
+                Vector3f ctr = new Vector3f(st.aim).add(0, 0.2f, 0);
+                float rot = t * 0.02f;
+                float rr = 13f * (0.85f + 0.15f * ss((t - 100) / 40f));
+                Vector3f ax = new Vector3f((float) Math.cos(rot) * rr, 0, (float) Math.sin(rot) * rr);
+                Vector3f az = new Vector3f(-(float) Math.sin(rot) * rr, 0, (float) Math.cos(rot) * rr);
+                VertexConsumer cv = buffers.getBuffer(FxRenderTypes.additive(tex("circle_plantas_star")));
+                quadCentered(cv, m, ctr, ax, az, 255, 225, 120, (int) (230 * ca));
+                VertexConsumer cr2 = buffers.getBuffer(FxRenderTypes.additive(tex("sf_ring")));
+                quadCentered(cr2, m, ctr.add(0, 0.05f, 0, new Vector3f()), new Vector3f(ax).mul(1.25f), new Vector3f(az).mul(1.25f), 255, 200, 90, (int) (150 * ca));
+            }
+        }
         // ---- rayo ----
         if (st.beam > 0.01f) {
-            Vector3f cb = new Vector3f(c).add(new Vector3f(st.d).mul(1.2f));
+            Vector3f cb = new Vector3f(c).add(new Vector3f(st.d).mul(2.4f * K * st.headScale + 1.0f));
             Vector3f dir = new Vector3f(st.aim).sub(cb);
             float len = dir.length();
             dir.normalize();
             VertexConsumer bv = buffers.getBuffer(FxRenderTypes.additive(tex("sf_beam")));
-            float[][] layers = {{2.0f, 0.60f, 1f, 0.95f, 0.75f}, {3.8f, 0.42f, 1f, 0.78f, 0.30f}, {6.2f, 0.26f, 1f, 0.55f, 0.12f}, {9.0f, 0.12f, 1f, 0.40f, 0.06f}};
+            float flick = 1 + 0.08f * (float) Math.sin(t * 1.9f) + 0.05f * (float) Math.sin(t * 4.3f);
+            float[][] layers = {{3.2f, 0.60f, 1f, 0.95f, 0.75f}, {6.0f, 0.42f, 1f, 0.78f, 0.30f}, {9.5f, 0.26f, 1f, 0.55f, 0.12f}, {14.0f, 0.12f, 1f, 0.40f, 0.06f}};
             for (float[] l : layers) {
-                prism(bv, m, cb, dir, len, l[0] * st.beam * (1 + 0.1f * (float) Math.sin(t * 1.7f)), l[1] * st.beam, l[2], l[3], l[4], t);
+                prism(bv, m, cb, dir, len, l[0] * st.beam * flick, l[1] * st.beam, l[2], l[3], l[4], t);
             }
-            // pilar de luz y onda de choque en el impacto
+            // pilar de luz y brillo en el impacto
             Vector3f aimP = new Vector3f(st.aim);
-            for (float[] l : new float[][]{{3.0f, 0.28f, 1f, 0.75f, 0.3f}, {6.0f, 0.12f, 1f, 0.5f, 0.12f}}) {
-                prism(bv, m, aimP, new Vector3f(0, 1, 0), 46, l[0] * st.beam, l[1] * st.beam, l[2], l[3], l[4], t);
+            for (float[] l : new float[][]{{5.0f, 0.30f, 1f, 0.75f, 0.3f}, {10.0f, 0.12f, 1f, 0.5f, 0.12f}}) {
+                prism(bv, m, aimP, new Vector3f(0, 1, 0), 90, l[0] * st.beam, l[1] * st.beam, l[2], l[3], l[4], t);
             }
-            billboard(gv, m, aimP.add(0, 1.0f, 0, new Vector3f()), camL, 6 * st.beam, 0, 255, 170, 70, (int) (70 * st.beam));
-        }
-        float ts = t - 140;
-        if (ts > 0 && ts < 40) {
+            billboard(gv, m, aimP.add(0, 1.5f, 0, new Vector3f()), camL, 14 * st.beam, 0, 255, 170, 70, (int) (90 * st.beam));
+            billboard(gv, m, aimP.add(0, 3.0f, 0, new Vector3f()), camL, 26 * st.beam, 0, 255, 140, 50, (int) (40 * st.beam));
+            // ondas de choque continuas sobre el terreno
             VertexConsumer rg = buffers.getBuffer(FxRenderTypes.additive(tex("sf_ring")));
-            for (int k = 0; k < 2; k++) {
-                float tk = ts - k * 7;
-                if (tk <= 0) {
-                    continue;
-                }
-                float rr = 2 + 20 * ss(tk / 30f);
-                int al = (int) (255 * (1 - ss(tk / 32f)));
-                Vector3f ctr = new Vector3f(st.aim).add(0, 0.15f, 0);
-                Vector3f ax = new Vector3f(rr, 0, 0);
-                Vector3f az = new Vector3f(0, 0, rr);
-                quadCentered(rg, m, ctr, ax, az, 255, 225, 130, al);
+            for (int k = 0; k < 3; k++) {
+                float ph = (((t - B0) / 54f) + k / 3f) % 1f;
+                float rr = 4 + 30 * ss(ph);
+                int al = (int) (255 * (1 - ph) * st.beam);
+                Vector3f ctr = new Vector3f(st.aim).add(0, 0.3f, 0);
+                quadCentered(rg, m, ctr, new Vector3f(rr, 0, 0), new Vector3f(0, 0, rr), 255, 225, 130, al);
             }
         }
     }

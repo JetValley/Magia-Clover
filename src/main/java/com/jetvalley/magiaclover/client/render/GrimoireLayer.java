@@ -51,9 +51,9 @@ public class GrimoireLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             // Sale de la cadera hacia arriba durante medio segundo
             float rise = Mth.clamp((entry.age + partialTick) / 10.0f, 0.0f, 1.0f);
             rise = rise * rise * (3.0f - 2.0f * rise);
-            float x = Mth.lerp(rise, 0.34f, 0.70f);
+            float x = Mth.lerp(rise, -0.34f, -0.72f);
             float y = Mth.lerp(rise, 0.66f, 0.30f) + bob;
-            ps.translate(x, y, -0.05f);
+            ps.translate(x, y, -0.6f);
             ps.scale(-1.0f, -1.0f, 1.0f);
             float[] T = com.jetvalley.magiaclover.magic.DebugTune.V;
             ps.mulPose(Axis.YP.rotationDegrees(T[10] + sway));
@@ -70,8 +70,8 @@ public class GrimoireLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             BookRenderer.render(ps, buffers, LightTexture.FULL_BRIGHT, entry.book, entry.leaves,
                     ClientBooks.openAmount(entry, partialTick), fl, ageInTicks, spell);
         } else {
-            ps.translate(0.33f, 0.68f, 0.02f);
-            ps.mulPose(Axis.YP.rotationDegrees(90.0f));
+            ps.translate(-0.33f, 0.68f, 0.02f);
+            ps.mulPose(Axis.YP.rotationDegrees(-90.0f));
             ps.mulPose(Axis.ZP.rotationDegrees(180.0f));
             ps.scale(0.5f, 0.5f, 0.5f);
             // libro dentro de la funda: se asoma por arriba

@@ -30,6 +30,17 @@ public final class SpellFx {
         int life;
         float seed;
         Entity follow;
+        Vec3 off = Vec3.ZERO;
+        float yawFrom;
+        float yawTo;
+        float turnT = -99;
+        float biteT = -99;
+    }
+
+    private static float yawNow(Inst in, float t) {
+        float k = ss((t - in.turnT) / 6f);
+        float d = Mth.wrapDegrees((float) Math.toDegrees(in.yawTo - in.yawFrom));
+        return in.yawFrom + (float) Math.toRadians(d) * k;
     }
 
     private interface Path {
@@ -46,7 +57,7 @@ public final class SpellFx {
     private static final Map<String, ResourceLocation> TEX = new HashMap<>();
     private static final String[] SOLID = {"sf_stem", "sf_leaf", "sf_bract", "sf_petal", "sf_petal_pink", "sf_trap", "sf_feather", "sf_disc", "sf_petal2", "sf_white"};
     private static final String[] ADD = {"sf_glow", "sf_beam", "sf_ring", "circle_cuervos_star", "circle_plantas_star"};
-    private static final java.util.Set<String> FOLLOW = java.util.Set.of("cortina_flores", "tunica_princesa", "remedio_doctor", "torbellino_cuervos", "doctor_cuervo", "noche_mil_alas");
+    private static final java.util.Set<String> FOLLOW = java.util.Set.of("cortina_flores", "tunica_princesa", "remedio_doctor", "torbellino_cuervos", "doctor_cuervo");
 
     private static ResourceLocation tex(String n) {
         return TEX.computeIfAbsent(n, k -> new ResourceLocation(MagiaClover.MODID, "textures/fx/" + k + ".png"));
@@ -59,7 +70,26 @@ public final class SpellFx {
         i.b = new Vec3(p.bx, p.by, p.bz);
         i.life = p.life;
         i.seed = (float) (Math.random() * 100);
-        if (FOLLOW.contains(p.id) && Minecraft.getInstance().level != null) {
+        i.yawFrom = i.yawTo = (float) Math.atan2(i.b.z - i.a.z, i.b.x - i.a.x);
+        if (p.id.equals("dionea_bite")) {
+            for (Inst o : LIST) {
+                if (o.id.equals("dionea_voraz") && o.a.distanceToSqr(i.a) < 1.0) {
+                    float cur = yawNow(o, o.age);
+                    o.yawFrom = cur;
+                    o.yawTo = (float) Math.atan2(i.b.z - i.a.z, i.b.x - i.a.x);
+                    o.turnT = o.age;
+                    o.biteT = o.age + 5;
+                }
+            }
+            return;
+        }
+        if (p.followId >= 0 && Minecraft.getInstance().level != null) {
+            Entity e = Minecraft.getInstance().level.getEntity(p.followId);
+            if (e != null) {
+                i.follow = e;
+                i.off = i.a.subtract(e.position());
+            }
+        } else if (FOLLOW.contains(p.id) && Minecraft.getInstance().level != null) {
             double best = 9;
             for (Entity e : Minecraft.getInstance().level.players()) {
                 double dd = e.position().distanceToSqr(i.a);
@@ -72,6 +102,10 @@ public final class SpellFx {
         LIST.add(i);
         if (p.id.equals("cesta_flores")) {
             MagicCircles.groundCircle(1, i.a.add(0, 0.06, 0), 6.4f, 110);
+        }
+        if (p.id.equals("noche_mil_alas")) {
+            MagicCircles.groundCircle(2, i.a.add(0, 85, 0), 46f, 270, 40);
+            MagicCircles.groundCircle(2, i.a.add(0, 0.08, 0), 30f, 230);
         }
         if (p.id.equals("dionea_voraz")) {
             MagicCircles.groundCircle(1, i.a.add(0, 0.06, 0), 2.6f, 30);
@@ -196,7 +230,7 @@ public final class SpellFx {
                 continue;
             }
             float t = in.age + partial;
-            Vec3 o = in.follow != null && in.follow.isAlive() ? in.follow.getPosition(partial) : in.a;
+            Vec3 o = in.follow != null && in.follow.isAlive() ? in.follow.getPosition(partial).add(in.off) : in.a;
             ps.pushPose();
             ps.translate(o.x - cam.x, o.y - cam.y, o.z - cam.z);
             Matrix4f m = ps.last().pose();
@@ -206,6 +240,7 @@ public final class SpellFx {
                 case "canon_flor" -> canon(buffers, m, camL, bl, t, in);
                 case "latigo_vides" -> latigo(buffers, m, camL, bl, t, in);
                 case "dionea_voraz" -> dionea(buffers, m, bl, t, in);
+                case "dionea_root" -> deoRoot(buffers, m, camL, bl, t, in);
                 case "poste_flores" -> poste(buffers, m, camL, bl, t, in);
                 case "cortina_flores" -> cortina(buffers, m, camL, t, in);
                 case "cesta_flores" -> cesta(buffers, m, camL, t, in);
@@ -371,15 +406,23 @@ public final class SpellFx {
         if (g < 0.02f) {
             return;
         }
-        final Vector3f f = new Vector3f(bl.x, 0, bl.z);
-        if (f.lengthSquared() < 1e-4f) {
-            f.set(0, 0, 1);
-        }
-        f.normalize();
+        final float yawD = yawNow(in, t);
+        final Vector3f f = new Vector3f((float) Math.cos(yawD), 0, (float) Math.sin(yawD));
         final Vector3f up = new Vector3f(0, 1, 0);
         final Vector3f sd = new Vector3f(f).cross(up).normalize();
         final float sway = (float) Math.sin(t * 0.09f + in.seed) * 0.12f;
-        final float alpha = jaw(t);
+        final float idle = 0.55f + 0.08f * (float) Math.sin(t * 0.12f);
+        final float since = t - in.biteT;
+        final float alpha;
+        if (since < 0 || since > 36) {
+            alpha = idle;
+        } else if (since < 3) {
+            alpha = idle + (0.05f - idle) * ss(since / 3f);
+        } else if (since < 28) {
+            alpha = 0.05f + 0.22f * Math.max(0f, (float) Math.sin((since - 3) * 0.9f));
+        } else {
+            alpha = 0.05f + (idle - 0.05f) * ss((since - 28) / 8f);
+        }
         // tallo curvado con ligera ondulación
         final Path stem = (s, out) -> {
             float x = 0.55f * s * s + sway * s;
@@ -459,6 +502,39 @@ public final class SpellFx {
         }
     }
 
+    /** Raíz que corre por el suelo desde la planta hasta el lanzador; la energía de cada mordisco viaja por ella. */
+    private static void deoRoot(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, Vector3f bl, float t, Inst in) {
+        final float g = ss(t / 4f) * (1 - ss((t - (in.life - 6)) / 6f));
+        if (g < 0.02f) {
+            return;
+        }
+        final Vector3f d = new Vector3f(bl);
+        final float len = Math.max(0.5f, d.length());
+        final Vector3f side = new Vector3f(d.z, 0, -d.x).normalize();
+        final float ext = ss(t / 5f);
+        final Path path = (sn, out) -> {
+            float w = (float) Math.sin(sn * 9f + in.seed + t * 0.15f) * 0.18f * (float) Math.sin(Math.PI * sn);
+            out.set(d).mul(sn * ext).add(new Vector3f(side).mul(w)).add(0, 0.12f + 0.12f * (float) Math.sin(Math.PI * sn), 0);
+        };
+        VertexConsumer vc = buffers.getBuffer(FxRenderTypes.solid(tex("sf_stem")));
+        tube(vc, m, path, sn -> 0.17f * g * (1 - 0.4f * sn), 22, 8, len * 0.8f, 1f, 1f, 1f, 1f, 0.2f);
+        VertexConsumer lv2 = buffers.getBuffer(FxRenderTypes.solid(tex("sf_leaf")));
+        for (int k = 0; k < 5; k++) {
+            float sn = 0.12f + k * 0.18f;
+            Vector3f at = new Vector3f();
+            path.at(sn, at);
+            Vector3f fw = new Vector3f(side).mul(k % 2 == 0 ? 1 : -1).add(0, 0.5f, 0).normalize();
+            leaf(lv2, m, at, fw, new Vector3f(d).normalize(), 0.5f * g, 0.2f * g, 0.5f, t + k, 1f, 0.1f);
+        }
+        VertexConsumer gv = buffers.getBuffer(FxRenderTypes.additive(tex("sf_glow")));
+        for (int k = 0; k < 3; k++) {
+            float sn = 1f - (((t / 16f) + k / 3f) % 1f);
+            Vector3f at = new Vector3f();
+            path.at(sn, at);
+            SunflowerFx.billboard(gv, m, at, camL, 0.55f * g, 0, 120, 255, 140, (int) (200 * g));
+        }
+    }
+
     // =====================================================================
     //  Modelos reutilizables
     // =====================================================================
@@ -480,12 +556,17 @@ public final class SpellFx {
 
     private static void ellipsoid(VertexConsumer vc, Matrix4f m, Vector3f c, Vector3f f, Vector3f up, Vector3f sd,
                                   float rx, float ry, float rz, float a, float emis) {
+        ellipsoidC(vc, m, c, f, up, sd, rx, ry, rz, a, emis, 1, 1, 1);
+    }
+
+    private static void ellipsoidC(VertexConsumer vc, Matrix4f m, Vector3f c, Vector3f f, Vector3f up, Vector3f sd,
+                                   float rx, float ry, float rz, float a, float emis, float cr, float cg, float cb) {
         ParamMesh.surface(vc, m, (la, lo, out) -> {
             float sl = (float) Math.sin(la);
             out.set(c).add(new Vector3f(f).mul((float) Math.cos(la) * rx))
                     .add(new Vector3f(up).mul(sl * (float) Math.sin(lo) * ry))
                     .add(new Vector3f(sd).mul(sl * (float) Math.cos(lo) * rz));
-        }, LOD ? 5 : 10, LOD ? 7 : 14, 0, (float) Math.PI, 0, (float) (Math.PI * 2), 0, 2, 0, 2, 1, 1, 1, a, emis);
+        }, LOD ? 5 : 10, LOD ? 7 : 14, 0, (float) Math.PI, 0, (float) (Math.PI * 2), 0.06f, 0.4f, 0.15f, 0.85f, cr, cg, cb, a, emis);
     }
 
     /** Cuervo detallado: cuerpo, cabeza, pico, cola en abanico y alas con plumas primarias que aletean. */
@@ -494,9 +575,9 @@ public final class SpellFx {
         if (a < 0.02f || size < 0.01f) {
             return;
         }
-        ellipsoid(vc, m, pos, f, up, sd, 0.42f * size, 0.2f * size, 0.19f * size, a, emis);
+        ellipsoidC(vc, m, pos, f, up, sd, 0.42f * size, 0.2f * size, 0.19f * size, a, emis, 0.9f, 0.9f, 1.0f);
         Vector3f hc = new Vector3f(pos).add(new Vector3f(f).mul(0.5f * size)).add(new Vector3f(up).mul(0.1f * size));
-        ellipsoid(vc, m, hc, f, up, sd, 0.17f * size, 0.14f * size, 0.13f * size, a, emis);
+        ellipsoidC(vc, m, hc, f, up, sd, 0.17f * size, 0.14f * size, 0.13f * size, a, emis, 0.9f, 0.9f, 1.0f);
         // pico
         final Vector3f bb = new Vector3f(hc).add(new Vector3f(f).mul(0.14f * size));
         ParamMesh.surface(vc, m, (th, u, out) -> {
@@ -523,7 +604,7 @@ public final class SpellFx {
                 Vector3f root = new Vector3f(pos).add(new Vector3f(up).mul(0.1f * size))
                         .add(new Vector3f(sd).mul(side * 0.13f * size)).add(new Vector3f(f).mul((0.15f - 0.045f * i) * size));
                 float len = size * (0.5f + 0.55f * (float) Math.sin(Math.PI * (i + 1.5f) / 10.5f));
-                feather(vc, m, root, dir, new Vector3f(f), len, 0.085f * size, 0.18f, a, 1, 1, 1, emis);
+                feather(vc, m, root, dir, new Vector3f(f), len, 0.16f * size, 0.18f, a, 1, 1, 1, emis);
             }
         }
     }
@@ -645,35 +726,85 @@ public final class SpellFx {
         SunflowerFx.billboard(gv, m, new Vector3f(0, 1.0f, 0), camL, 2.0f * g, 0, 255, 180, 230, (int) (45 * g));
     }
 
+    /** Cesta: un cuenco de enredaderas tejidas con borde florido y flores que flotan hacia arriba. */
     private static void cesta(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, float t, Inst in) {
-        float gAll = fade(t, in, 14, 16);
+        float gAll = fade(t, in, 16, 18);
         if (gAll < 0.02f) {
             return;
         }
         VertexConsumer vc = buffers.getBuffer(FxRenderTypes.solid(tex("sf_stem")));
         VertexConsumer lvc = buffers.getBuffer(FxRenderTypes.solid(tex("sf_leaf")));
-        int n = 9;
-        for (int i = 0; i < n; i++) {
-            float ang = i * (float) Math.PI * 2 / n + 0.3f;
-            float R = (i % 2 == 0) ? 5.6f : 4.1f;
-            float hgt = (i % 2 == 0) ? 2.7f : 1.8f;
-            float gi = ss((t - i * 1.2f) / 14f) * gAll;
+        final float grow = ss(t / 16f);
+        final float H = 2.3f;
+        // costillas verticales tejidas (se curvan hacia afuera como un cuenco)
+        int ribs = 18;
+        for (int i = 0; i < ribs; i++) {
+            final float a0 = i * (float) Math.PI * 2 / ribs;
+            final float wv = (i % 2 == 0) ? 1 : -1;
+            tube(vc, m, (u, out) -> {
+                float r = 2.6f + 2.7f * (float) Math.pow(u, 0.75f);
+                float aa = a0 + u * 0.55f * wv;
+                float weave = (float) Math.sin(u * 14f) * 0.09f * wv;
+                out.set((float) Math.cos(aa) * (r + weave), u * H * grow, (float) Math.sin(aa) * (r + weave));
+            }, u -> 0.075f * gAll, 18, 5, 3f, 0.75f, 0.95f, 0.65f, 1f, 0.1f);
+        }
+        // aros horizontales que entran y salen entre las costillas
+        for (int k = 0; k < 4; k++) {
+            final float u = 0.18f + k * 0.24f;
+            final float ph = k * 0.7f;
+            final float r0 = 2.6f + 2.7f * (float) Math.pow(u, 0.75f);
+            tube(vc, m, (s, out) -> {
+                float aa = s * (float) Math.PI * 2;
+                float rr = r0 + (float) Math.sin(aa * ribs + ph * 3) * 0.1f;
+                out.set((float) Math.cos(aa) * rr, u * H * grow, (float) Math.sin(aa) * rr);
+            }, s -> 0.07f * gAll, 96, 5, 14f, 0.7f, 0.9f, 0.6f, 1f, 0.1f);
+        }
+        // borde grueso con flores y hojas
+        final float rimR = 5.3f;
+        tube(vc, m, (s, out) -> {
+            float aa = s * (float) Math.PI * 2;
+            out.set((float) Math.cos(aa) * rimR, H * grow + (float) Math.sin(aa * 6) * 0.06f, (float) Math.sin(aa) * rimR);
+        }, s -> 0.16f * gAll, 120, 6, 18f, 0.8f, 1f, 0.7f, 1f, 0.1f);
+        int nf = 26;
+        for (int i = 0; i < nf; i++) {
+            float ang = i * (float) Math.PI * 2 / nf;
+            float gi = ss((t - i * 0.5f) / 12f) * gAll;
             if (gi < 0.02f) {
                 continue;
             }
-            final float ca = (float) Math.cos(ang);
-            final float sa = (float) Math.sin(ang);
-            Vector3f to = new Vector3f(ca * (R - 0.8f), hgt, sa * (R - 0.8f));
-            stemTo(vc, m, new Vector3f(ca * R, 0, sa * R), to, 0.5f, 0.13f, ss((t - i * 1.2f) / 14f), in.seed);
-            Vector3f inward = new Vector3f(-ca, 0, -sa);
-            leaf(lvc, m, new Vector3f(ca * R, 0.3f, sa * R), new Vector3f(-ca, 0.5f, -sa).normalize(), new Vector3f(-sa, 0, ca), 1.2f * gi, 0.42f * gi, 0.5f, t, 1, 0.1f);
-            leaf(lvc, m, new Vector3f(ca * R, 0.5f, sa * R), new Vector3f(ca * 0.8f, 0.5f, sa * 0.8f).normalize(), new Vector3f(-sa, 0, ca), 1.0f * gi, 0.35f * gi, 0.5f, t + 2, 1, 0.1f);
-            Vector3f c = new Vector3f(to).add(0, 0.05f + (float) Math.sin(t * 0.1f + i) * 0.04f, 0);
-            Vector3f face = new Vector3f(inward).mul(0.7f).add(0, 0.7f, 0).normalize();
-            flower(buffers, m, c, face, (i % 2 == 0) ? 0.2f : 0.15f, ss((t - 8 - i * 1.2f) / 12f), t, in.seed + i * 3, i % 3, gi, 0.25f);
+            float ca = (float) Math.cos(ang);
+            float sa = (float) Math.sin(ang);
+            Vector3f at = new Vector3f(ca * rimR, H * grow + 0.05f, sa * rimR);
+            Vector3f out = new Vector3f(ca, 0.7f, sa).normalize();
+            if (i % 3 == 2) {
+                leaf(lvc, m, at, out, new Vector3f(-sa, 0, ca), 0.8f * gi, 0.3f * gi, 0.5f, t + i, 1, 0.1f);
+            } else {
+                flower(buffers, m, at.add(0, 0.12f, 0), out, 0.13f + 0.05f * (i % 2), ss((t - 6 - i * 0.5f) / 10f), t, in.seed + i * 3, i % 3, gi, 0.25f);
+            }
+        }
+        // asa: arco de enredadera con flores
+        tube(vc, m, (s, out) -> {
+            float aa = s * (float) Math.PI;
+            out.set((float) Math.cos(aa) * rimR, H * grow + (float) Math.sin(aa) * 3.4f * grow, 0);
+        }, s -> 0.13f * gAll, 40, 6, 6f, 0.85f, 1f, 0.7f, 1f, 0.1f);
+        for (int k = 1; k < 7; k++) {
+            float aa = k * (float) Math.PI / 7;
+            Vector3f at = new Vector3f((float) Math.cos(aa) * rimR, H * grow + (float) Math.sin(aa) * 3.4f * grow, 0);
+            flower(buffers, m, at, new Vector3f(0, 0, 1), 0.14f, ss((t - 10 - k) / 10f), t, in.seed + k * 5, k % 3, gAll, 0.25f);
+        }
+        // flores que brotan del centro y suben girando
+        for (int i = 0; i < 14; i++) {
+            float ph = (t * 0.018f + i / 14f) % 1f;
+            float ang = i * 2.4f + t * 0.03f;
+            float rr = 0.4f + 3.6f * (float) Math.abs(Math.sin(i * 1.7f));
+            Vector3f c = new Vector3f((float) Math.cos(ang) * rr, 0.3f + ph * 3.2f, (float) Math.sin(ang) * rr);
+            float gi = ss(ph * 5f) * (1 - ss((ph - 0.75f) * 4f)) * gAll * grow;
+            if (gi > 0.03f) {
+                flower(buffers, m, c, new Vector3f(0, 1, 0.2f).normalize(), 0.08f, 1f, t, in.seed + i, i % 3, gi, 0.35f);
+            }
         }
         VertexConsumer gv = buffers.getBuffer(FxRenderTypes.additive(tex("sf_glow")));
-        SunflowerFx.billboard(gv, m, new Vector3f(0, 0.8f, 0), camL, 4.5f * gAll, 0, 190, 255, 190, (int) (40 * gAll));
+        SunflowerFx.billboard(gv, m, new Vector3f(0, 1.0f, 0), camL, 8f * gAll, 0, 190, 255, 190, (int) (45 * gAll));
     }
 
     private static void tunica(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, float t, Inst in) {
@@ -878,7 +1009,6 @@ public final class SpellFx {
             return;
         }
         VertexConsumer fv = buffers.getBuffer(FxRenderTypes.solid(tex("sf_feather")));
-        VertexConsumer sv = buffers.getBuffer(FxRenderTypes.translucent(tex("sf_glow")));
         for (int i = 0; i < 12; i++) {
             float ang = t * 0.2f + i * (float) Math.PI * 2 / 12 * 1.0f;
             float h = 0.3f + ((i * 0.23f + t * 0.012f) % 1f) * 2.3f;
@@ -887,8 +1017,16 @@ public final class SpellFx {
             Vector3f f = new Vector3f(-(float) Math.sin(ang), 0.08f, (float) Math.cos(ang)).normalize();
             Vector3f sd = new Vector3f(f).cross(0, 1, 0).normalize();
             Vector3f up = new Vector3f(sd).cross(f).normalize();
-            crow(fv, m, p, f, up, sd, 0.55f * g, (float) Math.sin(t * 0.8f + i) * 0.9f, g, 0.1f);
-            SunflowerFx.billboard(sv, m, new Vector3f(p).sub(new Vector3f(f).mul(0.7f)), camL, 0.6f, 0, 40, 15, 70, (int) (110 * g));
+            crow(fv, m, p, f, up, sd, 1.05f * g, (float) Math.sin(t * 0.8f + i) * 0.9f, g, 0.3f);
+        }
+        VertexConsumer sv = buffers.getBuffer(FxRenderTypes.translucent(tex("sf_glow")));
+        for (int i = 0; i < 12; i++) {
+            float ang = t * 0.2f + i * (float) Math.PI * 2 / 12 * 1.0f;
+            float h = 0.3f + ((i * 0.23f + t * 0.012f) % 1f) * 2.3f;
+            float r = 1.5f + 0.9f * (h / 2.6f);
+            Vector3f p = new Vector3f((float) Math.cos(ang) * r, h, (float) Math.sin(ang) * r);
+            Vector3f f = new Vector3f(-(float) Math.sin(ang), 0.08f, (float) Math.cos(ang)).normalize();
+            SunflowerFx.billboard(sv, m, new Vector3f(p).sub(new Vector3f(f).mul(1.0f)), camL, 0.45f, 0, 40, 15, 70, (int) (110 * g));
         }
         for (int i = 0; i < 10; i++) {
             float ang = -t * 0.12f + i * 0.9f;
@@ -949,39 +1087,67 @@ public final class SpellFx {
 
     // ---- Noche de Mil Alas: el lanzador se vuelve una nube de cuervos; al final se dispersan ----
     private static void noche(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, float t, Inst in) {
-        float g = fade(t, in, 12, 16);
+        float g = fade(t, in, 12, 30);
         if (g < 0.02f) {
             return;
         }
-        float scatter = ss((t - (in.life - 14)) / 14f);
-        float gather = ss(t / 14f);
+        float spread = ss((t - 30) / 60f);
         LOD = true;
         VertexConsumer fv = buffers.getBuffer(FxRenderTypes.solid(tex("sf_feather")));
-        VertexConsumer sv = buffers.getBuffer(FxRenderTypes.translucent(tex("sf_glow")));
-        int n = 22;
+        // bandadas por toda el área: empiezan junto al lanzador y se reparten hasta 54 bloques
+        int n = 44;
         for (int i = 0; i < n; i++) {
             float k = i / (float) n;
-            float ang = t * (0.13f + 0.05f * (i % 3)) * (i % 2 == 0 ? 1 : -1) + i * 2.4f;
-            float h = 0.1f + ((k * 7.3f + t * 0.008f * (1 + i % 3)) % 1f) * 2.1f;
-            float body = 0.45f + 0.35f * (float) Math.sin(Math.PI * Math.min(1, h / 2.1f)) ;
-            float r = (body + 0.5f * (1 - gather) + scatter * (4f + i % 5)) ;
-            Vector3f p = new Vector3f((float) Math.cos(ang) * r, h + scatter * 2.0f * (i % 4), (float) Math.sin(ang) * r);
-            Vector3f f = new Vector3f(-(float) Math.sin(ang), 0.12f * (i % 2 == 0 ? 1 : -1), (float) Math.cos(ang)).mul(i % 2 == 0 ? 1 : -1).normalize();
+            float rr = (4f + 50f * (float) Math.sqrt((k * 7.7f) % 1f)) * (0.1f + 0.9f * spread);
+            float ang = t * (0.012f + 0.006f * (i % 3)) * (i % 2 == 0 ? 1 : -1) + i * 2.4f;
+            float h = 5f + ((k * 13.1f) % 1f) * 28f + (float) Math.sin(t * 0.05f + i) * 2f;
+            Vector3f p = new Vector3f((float) Math.cos(ang) * rr, h, (float) Math.sin(ang) * rr);
+            float dirSign = i % 2 == 0 ? 1 : -1;
+            Vector3f f = new Vector3f(-(float) Math.sin(ang) * dirSign, 0.05f, (float) Math.cos(ang) * dirSign).normalize();
             Vector3f sd = new Vector3f(f).cross(0, 1, 0).normalize();
             Vector3f up = new Vector3f(sd).cross(f).normalize();
-            crow(fv, m, p, f, up, sd, 0.7f * g, (float) Math.sin(t * 0.85f + i * 1.3f) * 0.9f, g, 0.1f);
-            if (i % 2 == 0) {
-                SunflowerFx.billboard(sv, m, new Vector3f(p).sub(new Vector3f(f).mul(0.6f)), camL, 0.5f, 0, 35, 12, 60, (int) (90 * g));
-            }
+            crow(fv, m, p, f, up, sd, 1.6f * g, (float) Math.sin(t * 0.8f + i * 1.3f) * 0.9f, g, 0.35f);
         }
         LOD = false;
-        for (int i = 0; i < 8; i++) {
-            float ang = -t * 0.1f + i * 0.8f;
-            float h = 0.15f + i * 0.28f;
-            SunflowerFx.billboard(sv, m, new Vector3f((float) Math.cos(ang) * 0.6f, h, (float) Math.sin(ang) * 0.6f), camL, 1.0f * g, 0, 28, 10, 50, (int) (110 * g * gather));
+        // cuervo colosal de magia: se forma en lo alto y se lanza contra el suelo
+        float form = ss((t - 70) / 90f);
+        float dive = ss((t - 200) / 28f);
+        if (form > 0.02f && t < 245) {
+            float size = 24f * (0.3f + 0.7f * form);
+            float ga = g * form * (1 - ss((t - 232) / 12f));
+            Vector3f c = new Vector3f(0, 80f * (1 - dive) + 10f * dive, 0);
+            Vector3f f = new Vector3f(0.6f, -1.4f * dive, 0.8f).normalize();
+            Vector3f sd = new Vector3f(f).cross(0, 1, 0).normalize();
+            Vector3f up = new Vector3f(sd).cross(f).normalize();
+            float flap = (float) Math.sin(t * 0.18f) * (0.6f * (1 - dive) + 0.2f) + 0.4f * dive;
+            crow(fv, m, c, f, up, sd, size, flap, ga * 0.75f, 0.9f);
+            VertexConsumer gv = buffers.getBuffer(FxRenderTypes.additive(tex("sf_glow")));
+            for (int i = 0; i < 26; i++) {
+                float u = -1f + 2f * i / 25f;
+                Vector3f q = new Vector3f(c).add(new Vector3f(f).mul(u * size * 0.45f))
+                        .add(new Vector3f(sd).mul((float) Math.sin(i * 1.9f + t * 0.1f) * size * 0.5f * (1 - Math.abs(u))))
+                        .add(0, (float) Math.cos(i * 1.3f) * size * 0.12f, 0);
+                SunflowerFx.billboard(gv, m, q, camL, size * 0.22f, 0, 150, 60, 255, (int) (60 * ga));
+            }
+            SunflowerFx.billboard(gv, m, c, camL, size * 1.3f, 0, 140, 50, 230, (int) (80 * ga));
         }
-        VertexConsumer gv = buffers.getBuffer(FxRenderTypes.additive(tex("sf_glow")));
-        SunflowerFx.billboard(gv, m, new Vector3f(0, 1.1f, 0), camL, 2.6f * g, 0, 150, 80, 255, (int) (30 * g));
-        // las siluetas que giran en el suelo ya las dibuja el círculo mágico
+        // onda oscura en el impacto
+        float ti = t - 228;
+        if (ti > 0 && ti < 40) {
+            VertexConsumer rg = buffers.getBuffer(FxRenderTypes.additive(tex("sf_ring")));
+            float rr = 4 + 36 * ss(ti / 34f);
+            SunflowerFx.billboard(rg, m, new Vector3f(0, 0.3f, 0), camL, 0.01f, 0, 0, 0, 0, 0);
+            Vector3f ctr = new Vector3f(0, 0.4f, 0);
+            Vector3f ax = new Vector3f(rr, 0, 0);
+            Vector3f az = new Vector3f(0, 0, rr);
+            quadFlat(rg, m, ctr, ax, az, 160, 80, 255, (int) (230 * (1 - ss(ti / 40f))));
+        }
+    }
+
+    private static void quadFlat(VertexConsumer vc, Matrix4f m, Vector3f c, Vector3f ax, Vector3f ay, int r, int g, int b, int a) {
+        vc.vertex(m, c.x - ax.x - ay.x, c.y, c.z - ax.z - ay.z).color(r, g, b, a).uv(0, 1).endVertex();
+        vc.vertex(m, c.x + ax.x - ay.x, c.y, c.z + ax.z - ay.z).color(r, g, b, a).uv(1, 1).endVertex();
+        vc.vertex(m, c.x + ax.x + ay.x, c.y, c.z + ax.z + ay.z).color(r, g, b, a).uv(1, 0).endVertex();
+        vc.vertex(m, c.x - ax.x + ay.x, c.y, c.z - ax.z + ay.z).color(r, g, b, a).uv(0, 0).endVertex();
     }
 }

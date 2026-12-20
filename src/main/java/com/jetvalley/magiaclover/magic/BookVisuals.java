@@ -28,15 +28,10 @@ public final class BookVisuals {
     }
 
     private static int stateOf(ServerPlayer player, PlayerMagic magic) {
-        if (!magic.hasBook() || !MagicManager.hasGrimoire(player)) {
+        if (!magic.hasBook() || !GrimoireSlot.isEquipped(player)) {
             return NONE;
         }
-        if (player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.GRIMOIRE.get())
-                || player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.GRIMOIRE.get())) {
-            return DRAWN;
-        }
-        Long cast = LAST_CAST.get(player.getUUID());
-        if (cast != null && player.serverLevel().getGameTime() - cast < DRAWN_AFTER_CAST) {
+        if (magic.drawn) {
             return DRAWN;
         }
         return SHEATHED;
@@ -49,6 +44,9 @@ public final class BookVisuals {
     /** Se llama cada pocos ticks: si algo cambió, avisa al jugador y a quienes lo ven. */
     public static void tick(ServerPlayer player) {
         PlayerMagic magic = MagicCapability.of(player);
+        if (magic.drawn && !GrimoireSlot.isEquipped(player)) {
+            magic.drawn = false;
+        }
         int state = stateOf(player, magic);
         int key = key(magic, state);
         Integer last = LAST.get(player.getUUID());

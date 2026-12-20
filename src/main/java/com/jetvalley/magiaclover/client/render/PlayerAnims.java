@@ -43,7 +43,7 @@ public final class PlayerAnims {
             case "tunica_princesa" -> 28;
             case "plumas_afiladas" -> 12;
             case "ojo_mark" -> 22;
-            case "ojo_dive" -> 16;
+            case "ojo_dive" -> 26;
             case "bandada_fugaz" -> 12;
             case "peste_negra" -> 16;
             case "remedio_doctor" -> 34;
@@ -56,6 +56,13 @@ public final class PlayerAnims {
     }
 
     public static void start(int entityId, String name) {
+        if (name.startsWith("title:")) {
+            var pl = net.minecraft.client.Minecraft.getInstance().player;
+            if (pl != null && pl.getId() == entityId) {
+                com.jetvalley.magiaclover.client.UltimateTitle.show(name.substring(6));
+            }
+            return;
+        }
         int d = duration(name);
         if (d > 0) {
             ACTIVE.put(entityId, new Anim(name, d));
@@ -142,10 +149,11 @@ public final class PlayerAnims {
                 lean = -5 * bump(p, 0f, 1f);
             }
             case "ojo_dive" -> {
-                r = ArmPose.CROSSBOW_HOLD;
-                l = ArmPose.CROSSBOW_HOLD;
-                lean = 80 * bump(p, 0f, 0.9f);
-                lift = 0.5f * bump(p, 0f, 0.8f);
+                // sube con los brazos en alto, cae de pie y aterriza en cuclillas
+                r = ArmPose.THROW_SPEAR;
+                l = ArmPose.THROW_SPEAR;
+                lean = -10 * bump(p, 0f, 0.45f) + 12 * bump(p, 0.45f, 0.9f);
+                crouch = 0.8f * bump(p, 0.4f, 1.0f);
             }
             case "bandada_fugaz" -> {
                 lean = 65 * bump(p, 0f, 0.95f);

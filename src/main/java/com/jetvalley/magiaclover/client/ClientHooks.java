@@ -27,6 +27,10 @@ public final class ClientHooks {
         com.jetvalley.magiaclover.client.render.SunflowerFx.spawn(packet);
     }
 
+    public static void sunflowerAim(com.jetvalley.magiaclover.network.SunflowerAimPacket packet) {
+        com.jetvalley.magiaclover.client.render.SunflowerFx.aim(packet);
+    }
+
     public static void openGrimoire() {
         Minecraft.getInstance().setScreen(new GrimoireScreen());
     }

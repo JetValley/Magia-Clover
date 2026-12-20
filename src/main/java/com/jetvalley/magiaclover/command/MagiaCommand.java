@@ -40,6 +40,20 @@ public final class MagiaCommand {
                                         .executes(ctx -> setLevel(ctx.getSource(),
                                                 EntityArgument.getPlayer(ctx, "jugador"),
                                                 IntegerArgumentType.getInteger(ctx, "nivel"))))))
+                .then(Commands.literal("lanzar")
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    var def = com.jetvalley.magiaclover.magic.Spells.get(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id"));
+                                    if (def == null || def.caster == null) {
+                                        return 0;
+                                    }
+                                    def.caster.cast(pl, MagicCapability.of(pl), def);
+                                    if (def.kind == com.jetvalley.magiaclover.magic.SpellKind.ULTIMATE) {
+                                        com.jetvalley.magiaclover.network.SpellAnimPacket.send(pl, "title:" + def.id);
+                                    }
+                                    return 1;
+                                })))
                 .then(Commands.literal("girasolfx")
                         .executes(ctx -> {
                             var pl = ctx.getSource().getPlayerOrException();

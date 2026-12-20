@@ -30,6 +30,16 @@ import net.minecraftforge.fml.common.Mod;
 /** Eventos del bus de Forge (juego). */
 @Mod.EventBusSubscriber(modid = MagiaClover.MODID)
 public final class CommonEvents {
+    /** Un grimorio de 4 hojas potencia los hechizos normales (las ultimates tienen su propio daño). */
+    @SubscribeEvent
+    public static void fourLeafBoost(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        var src = event.getSource();
+        if (src.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC) && src.getEntity() instanceof ServerPlayer sp
+                && event.getAmount() <= 25.0f && MagicCapability.of(sp).leaves >= 4) {
+            event.setAmount(event.getAmount() * 1.2f);
+        }
+    }
+
     @SubscribeEvent
     public static void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof Player) {

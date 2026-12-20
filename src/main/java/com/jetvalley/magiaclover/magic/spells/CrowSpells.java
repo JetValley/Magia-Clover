@@ -94,7 +94,7 @@ public final class CrowSpells {
             com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "plumas_afiladas", start, hit.end(), 14);
             if (hit.entity() != null) {
                 hit.entity().invulnerableTime = 0;
-                hit.entity().hurt(level.damageSources().indirectMagic(player, player), 3.5f);
+                hit.entity().hurt(level.damageSources().indirectMagic(player, player), 3.5f * MagicManager.power(magic));
             }
         }
         if (level.random.nextFloat() < 0.4f) {
@@ -143,7 +143,7 @@ public final class CrowSpells {
         target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0));
         MARKS.put(player.getUUID(), new Mark(target.getUUID(), level.getGameTime() + 160));
         Vec3 top = target.position().add(0, target.getBbHeight() + 0.6, 0);
-        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "ojo_cuervo", top, top, 160);
+        com.jetvalley.magiaclover.network.SpellFxPacket.sendFollow(level, "ojo_cuervo", top, top, 160, target.getId());
         level.sendParticles(PURPLE, top.x, top.y, top.z, 20, 0.3, 0.3, 0.3, 0.0);
         level.sendParticles(ParticleTypes.SMOKE, top.x, top.y, top.z, 10, 0.3, 0.2, 0.3, 0.02);
         level.playSound(null, target.blockPosition(), ModSounds.CROW_CAW.get(), SoundSource.PLAYERS, 1.0f, 0.9f);
@@ -163,19 +163,49 @@ public final class CrowSpells {
         if (away.lengthSqr() < 0.01) {
             away = new Vec3(1, 0, 0);
         }
-        Vec3 dest = targetPos.add(away.normalize().scale(1.8));
-
-        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "bandada_fugaz", player.position().add(0, 1.0, 0), dest.add(0, 1.0, 0), 16);
+        Vec3 dest = targetPos.add(away.normalize().scale(1.2));
+        final Vec3 above = targetPos.add(0, 9.0, 0);
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "bandada_fugaz", player.position().add(0, 1.0, 0), above, 16);
         level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.6, 0.4, 0.05);
 
-        float yaw = (float) Math.toDegrees(Math.atan2(-(targetPos.x - dest.x), targetPos.z - dest.z));
-        player.connection.teleport(dest.x, dest.y, dest.z, yaw, 20.0f);
+        // salta sobre el objetivo y cae de pie sobre él
+        float yaw = (float) Math.toDegrees(Math.atan2(-(targetPos.x - above.x), targetPos.z - above.z));
+        player.connection.teleport(above.x, above.y, above.z, yaw, 30.0f);
         player.fallDistance = 0;
-
-        target.invulnerableTime = 0;
-        target.hurt(level.damageSources().indirectMagic(player, player), 16.0f);
-        level.sendParticles(ParticleTypes.FLASH, targetPos.x, targetPos.y + 1.0, targetPos.z, 1, 0.0, 0.0, 0.0, 0.0);
         level.playSound(null, target.blockPosition(), ModSounds.CROW_OMEN.get(), SoundSource.PLAYERS, 1.2f, 1.1f);
+        final Vec3 landing = targetPos;
+        ZoneManager.add(level, () -> landing, 12, (lv, pos, age) -> {
+            if (!player.isAlive()) {
+                return;
+            }
+            if (age < 7) {
+                player.setDeltaMovement(0, -0.2 - age * 0.25, 0);
+                player.hurtMarked = true;
+                player.fallDistance = 0;
+            } else if (age == 7) {
+                Vec3 land = target.isAlive() ? target.position() : pos;
+                player.connection.teleport(land.x, land.y, land.z, player.getYRot(), 10.0f);
+                player.fallDistance = 0;
+                player.setDeltaMovement(0, 0, 0);
+                player.hurtMarked = true;
+                lv.sendParticles(ParticleTypes.EXPLOSION, land.x, land.y + 0.3, land.z, 3, 1.0, 0.2, 1.0, 0.0);
+                lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, land.x, land.y + 0.3, land.z, 1, 0.0, 0.0, 0.0, 0.0);
+                lv.sendParticles(PURPLE, land.x, land.y + 0.3, land.z, 40, 1.8, 0.2, 1.8, 0.05);
+                lv.playSound(null, net.minecraft.core.BlockPos.containing(land), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.2f, 1.3f);
+                lv.playSound(null, net.minecraft.core.BlockPos.containing(land), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0f, 0.6f);
+                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(land, land).inflate(3.5, 2.0, 3.5),
+                        x -> MagicUtil.canHurt(x, player) || x == target)) {
+                    e.invulnerableTime = 0;
+                    e.hurt(lv.damageSources().indirectMagic(player, player), e == target ? 16.0f : 8.0f);
+                    Vec3 push = e.position().subtract(land).multiply(1, 0, 1);
+                    if (push.lengthSqr() > 1.0E-4) {
+                        push = push.normalize().scale(0.6);
+                    }
+                    e.push(push.x, 0.35, push.z);
+                    e.hurtMarked = true;
+                }
+            }
+        });
 
         Vec3 center = targetPos;
         ZoneManager.add(level, () -> center, 100, (lv, pos, age) -> {
@@ -231,7 +261,7 @@ public final class CrowSpells {
         }
         for (LivingEntity e : hit) {
             e.invulnerableTime = 0;
-            e.hurt(level.damageSources().indirectMagic(player, player), 4.0f);
+            e.hurt(level.damageSources().indirectMagic(player, player), 4.0f * MagicManager.power(magic));
         }
 
         Vec3 dest = to.subtract(0, player.getBbHeight() * 0.5, 0);
@@ -262,7 +292,7 @@ public final class CrowSpells {
         }
         ServerLevel level = player.serverLevel();
         infect(level, target, player);
-        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "peste_negra", MagicUtil.mid(target), MagicUtil.mid(target), 50);
+        com.jetvalley.magiaclover.network.SpellFxPacket.sendFollow(level, "peste_negra", MagicUtil.mid(target), MagicUtil.mid(target), 50, target.getId());
         int spread = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(6.0),
                 x -> x != target && MagicUtil.canHurt(x, player))) {
@@ -270,7 +300,7 @@ public final class CrowSpells {
                 break;
             }
             infect(level, e, player);
-            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "peste_negra", MagicUtil.mid(e), MagicUtil.mid(e), 50);
+            com.jetvalley.magiaclover.network.SpellFxPacket.sendFollow(level, "peste_negra", MagicUtil.mid(e), MagicUtil.mid(e), 50, e.getId());
             spread++;
         }
         level.playSound(null, target.blockPosition(), ModSounds.CROW_OMEN.get(), SoundSource.PLAYERS, 0.9f, 1.3f);

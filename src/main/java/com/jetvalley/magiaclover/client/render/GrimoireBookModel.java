@@ -31,6 +31,14 @@ public class GrimoireBookModel extends Model {
     private final ModelPart rightLid;
     private final ModelPart leftPages;
     private final ModelPart rightPages;
+    /** Tiras encadenadas de tapas y páginas: cada una gira un poco más para curvar el libro. */
+    public static final int CURL = 4;
+    public static final float DOME = 0.07f;
+    public static final float PAGE_CURL = 0.075f;
+    private final ModelPart[] lidL = new ModelPart[CURL];
+    private final ModelPart[] lidR = new ModelPart[CURL];
+    private final ModelPart[] pagL = new ModelPart[CURL];
+    private final ModelPart[] pagR = new ModelPart[CURL];
     public static final int SHEETS = 7;
     public static final int STRIPS = 4;
     private final ModelPart[][] sheets = new ModelPart[SHEETS][STRIPS];
@@ -42,6 +50,10 @@ public class GrimoireBookModel extends Model {
         this.rightLid = root.getChild("right_lid");
         this.leftPages = root.getChild("left_pages");
         this.rightPages = root.getChild("right_pages");
+        chain(leftLid, "ll", lidL);
+        chain(rightLid, "rl", lidR);
+        chain(leftPages, "lp", pagL);
+        chain(rightPages, "rp", pagR);
         for (int i = 0; i < SHEETS; i++) {
             ModelPart part = root.getChild("s" + i + "_0");
             sheets[i][0] = part;
@@ -52,19 +64,41 @@ public class GrimoireBookModel extends Model {
         }
     }
 
+    private static void chain(ModelPart head, String prefix, ModelPart[] out) {
+        ModelPart part = head;
+        out[0] = head;
+        for (int k = 1; k < CURL; k++) {
+            part = part.getChild(prefix + k);
+            out[k] = part;
+        }
+    }
+
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition r = mesh.getRoot();
-        r.addOrReplaceChild("left_lid", CubeListBuilder.create().texOffs(0, 0).addBox(-48, -40, 0, 48, 80, 3),
+        // tapas: 4 tiras de 12 unidades que se encadenan
+        PartDefinition ll = r.addOrReplaceChild("left_lid", CubeListBuilder.create().texOffs(36, 0).addBox(-12, -40, 0, 12, 80, 3),
                 PartPose.offset(0, 0, -8));
-        r.addOrReplaceChild("right_lid", CubeListBuilder.create().texOffs(102, 0).addBox(0, -40, 0, 48, 80, 3),
+        PartDefinition rl = r.addOrReplaceChild("right_lid", CubeListBuilder.create().texOffs(102, 0).addBox(0, -40, 0, 12, 80, 3),
                 PartPose.offset(0, 0, 8));
+        for (int k = 1; k < CURL; k++) {
+            ll = ll.addOrReplaceChild("ll" + k, CubeListBuilder.create().texOffs(36 - 12 * k, 0).addBox(-12, -40, 0, 12, 80, 3),
+                    PartPose.offset(-12, 0, 0));
+            rl = rl.addOrReplaceChild("rl" + k, CubeListBuilder.create().texOffs(102 + 12 * k, 0).addBox(0, -40, 0, 12, 80, 3),
+                    PartPose.offset(12, 0, 0));
+        }
         r.addOrReplaceChild("seam", CubeListBuilder.create().texOffs(204, 0).addBox(-11, -40, -2, 22, 80, 2),
                 PartPose.rotation(0, Mth.HALF_PI, 0));
-        r.addOrReplaceChild("left_pages", CubeListBuilder.create().texOffs(0, 86).addBox(0, -32, -7.92f, 40, 64, 8),
+        PartDefinition lp = r.addOrReplaceChild("left_pages", CubeListBuilder.create().texOffs(0, 86).addBox(0, -32, -7.92f, 10, 64, 8),
                 PartPose.ZERO);
-        r.addOrReplaceChild("right_pages", CubeListBuilder.create().texOffs(96, 86).addBox(0, -32, -0.08f, 40, 64, 8),
+        PartDefinition rp = r.addOrReplaceChild("right_pages", CubeListBuilder.create().texOffs(96, 86).addBox(0, -32, -0.08f, 10, 64, 8),
                 PartPose.ZERO);
+        for (int k = 1; k < CURL; k++) {
+            lp = lp.addOrReplaceChild("lp" + k, CubeListBuilder.create().texOffs(10 * k, 86).addBox(0, -32, -7.92f, 10, 64, 8),
+                    PartPose.offset(10, 0, 0));
+            rp = rp.addOrReplaceChild("rp" + k, CubeListBuilder.create().texOffs(96 + 10 * k, 86).addBox(0, -32, -0.08f, 10, 64, 8),
+                    PartPose.offset(10, 0, 0));
+        }
         for (int i = 0; i < SHEETS; i++) {
             int u = i % 2 == 0 ? 192 : 272;
             PartDefinition part = r.addOrReplaceChild("s" + i + "_0",
@@ -88,8 +122,20 @@ public class GrimoireBookModel extends Model {
         float f = openAngle(time, open);
         leftLid.yRot = (float) Math.PI + f;
         rightLid.yRot = -f;
-        leftPages.yRot = f;
-        rightPages.yRot = -f;
+        // las páginas forman una cúpula suave: el centro (lomo) sube y los bordes bajan
+        float dome = DOME * Mth.clamp(open, 0, 1);
+        leftPages.yRot = f + dome;
+        rightPages.yRot = -f - dome;
+        // curvatura real: cada tira gira un poco más, así las páginas se arquean desde el lomo y los bordes caen
+        float o = Mth.clamp(open, 0, 1);
+        float pc = PAGE_CURL * o;
+        float lc = 0.05f * o;
+        for (int k = 1; k < CURL; k++) {
+            pagL[k].yRot = pc;
+            pagR[k].yRot = -pc;
+            lidL[k].yRot = -lc;
+            lidR[k].yRot = lc;
+        }
         float x = Mth.sin(f) * K;
         leftPages.x = x;
         rightPages.x = x;
@@ -97,7 +143,8 @@ public class GrimoireBookModel extends Model {
             float fl = i < flips.length ? flips[i] : 0.0f;
             float bend = -0.30f * Mth.sin((float) Math.PI * fl) * Mth.clamp(open, 0, 1);
             ModelPart base = sheets[i][0];
-            base.yRot = f - f * 2.0f * fl + bend * 0.5f;
+            float side = fl < 0.5f ? -1f : 1f;
+            base.yRot = f - f * 2.0f * fl + bend * 0.5f + (fl < 0.5f ? 1f : -1f) * 0.07f * Mth.clamp(open, 0, 1) * (1 - 2 * Math.abs(fl - 0.5f) * 0f);
             base.x = x;
             // la hoja se arquea: la punta se queda atrás
             for (int k = 1; k < STRIPS; k++) {

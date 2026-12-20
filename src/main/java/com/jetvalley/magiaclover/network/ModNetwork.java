@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "9";
+    private static final String PROTOCOL = "12";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MagiaClover.MODID, "main"),
@@ -67,6 +67,21 @@ public final class ModNetwork {
                 .add();
         CHANNEL.messageBuilder(SpellFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(buf -> new SpellFxPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(PartySyncPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new PartySyncPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(TowerSyncPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new TowerSyncPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(BroomActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(buf -> new BroomActionPacket(buf))
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();

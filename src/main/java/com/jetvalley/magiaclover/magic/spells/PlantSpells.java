@@ -148,7 +148,7 @@ public final class PlantSpells {
                         });
                     }
                     best.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 5));
-                    for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(40.0))) {
+                    for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(40.0), p -> com.jetvalley.magiaclover.magic.Party.friendly(p, player))) {
                         MagicManager.healAlly(player, ally, 1.0f, true);
                         lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
                     }
@@ -179,7 +179,7 @@ public final class PlantSpells {
     /** Cortina de Flores: escudo de absorción para ti y tus aliados cercanos. */
     public static int cortina(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
-        for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(8.0))) {
+        for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(8.0), p -> com.jetvalley.magiaclover.magic.Party.friendly(p, player))) {
             ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 2));
             com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "cortina_flores", ally.position(), ally.position(), 600);
             for (int i = 0; i < 16; i++) {
@@ -207,7 +207,7 @@ public final class PlantSpells {
                 lv.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.x, pos.y + 1.0, pos.z, 4, 3.0, 0.8, 3.0, 0.0);
             }
             if (age % 20 == 0) {
-                for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(6.0, 3.0, 6.0))) {
+                for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(6.0, 3.0, 6.0), p -> com.jetvalley.magiaclover.magic.Party.friendly(p, player))) {
                     MagicManager.healAlly(player, ally, 2.0f, true);
                     lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(),
                             2, 0.2, 0.1, 0.2, 0.0);
@@ -237,7 +237,7 @@ public final class PlantSpells {
                         pos.z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
             }
             if (age % 20 == 0) {
-                for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(10.0, 4.0, 10.0))) {
+                for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(10.0, 4.0, 10.0), p -> com.jetvalley.magiaclover.magic.Party.friendly(p, player))) {
                     MagicManager.healAlly(player, ally, 2.0f, true);
                     ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0));
                     lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(),

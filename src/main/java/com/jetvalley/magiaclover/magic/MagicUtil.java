@@ -23,9 +23,16 @@ public final class MagicUtil {
     public record Hit(Vec3 end, LivingEntity entity) {
     }
 
-    /** Se puede apuntar directamente (no jugadores). */
+    /** Se puede apuntar: mobs y jugadores que no sean del grupo del lanzador (si el PvP del servidor está activo). */
     public static boolean canTarget(LivingEntity entity, ServerPlayer caster) {
-        return entity != caster && entity.isAlive() && !(entity instanceof Player) && !(entity instanceof ArmorStand);
+        if (entity == caster || !entity.isAlive() || entity instanceof ArmorStand) {
+            return false;
+        }
+        if (entity instanceof Player other) {
+            return caster.getServer().isPvpAllowed() && !other.isCreative() && !other.isSpectator()
+                    && !Party.friendly(other, caster);
+        }
+        return true;
     }
 
     /** Se puede dañar con hechizos: hostiles y animales (no mascotas domadas ni aldeanos). */
@@ -33,7 +40,7 @@ public final class MagicUtil {
         if (!canTarget(entity, caster)) {
             return false;
         }
-        if (entity instanceof Enemy) {
+        if (entity instanceof Enemy || entity instanceof Player) {
             return true;
         }
         if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame()) {

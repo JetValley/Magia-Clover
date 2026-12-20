@@ -20,6 +20,8 @@ public final class ModTabs {
                     .icon(() -> GrimoireItem.make(BookType.PLANTAS, 4))
                     .displayItems((params, output) -> {
                         output.accept(ModItems.ALTAR_ITEM.get());
+                        output.accept(ModItems.MAGIC_SHELF_ITEM.get());
+                        output.accept(ModItems.BROOM.get());
                         for (BookType type : BookType.values()) {
                             output.accept(GrimoireItem.make(type, 3));
                             output.accept(GrimoireItem.make(type, 4));

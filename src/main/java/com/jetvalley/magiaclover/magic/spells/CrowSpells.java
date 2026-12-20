@@ -310,7 +310,7 @@ public final class CrowSpells {
     /** Remedio del Doctor: limpia efectos negativos de los jugadores cercanos y cura un poco. */
     public static int remedio(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
-        for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(6.0))) {
+        for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(6.0), p -> com.jetvalley.magiaclover.magic.Party.friendly(p, player))) {
             List<MobEffectInstance> effects = new ArrayList<>(ally.getActiveEffects());
             for (MobEffectInstance effect : effects) {
                 if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL) {

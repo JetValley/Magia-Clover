@@ -40,6 +40,77 @@ public final class MagiaCommand {
                                         .executes(ctx -> setLevel(ctx.getSource(),
                                                 EntityArgument.getPlayer(ctx, "jugador"),
                                                 IntegerArgumentType.getInteger(ctx, "nivel"))))))
+                .then(Commands.literal("mision")
+                        .then(Commands.argument("etapa", IntegerArgumentType.integer(0, 2))
+                                .executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    var m = com.jetvalley.magiaclover.magic.MagicCapability.of(pl);
+                                    int st = IntegerArgumentType.getInteger(ctx, "etapa");
+                                    if (st == 0) {
+                                        m.questStage = 0;
+                                        m.questA = 0;
+                                        m.questB = 0;
+                                        com.jetvalley.magiaclover.magic.MagicManager.checkQuestStart(pl);
+                                    } else {
+                                        m.questStage = st;
+                                        m.questA = st == 2 ? MagicManager.QUEST_A : 0;
+                                        m.questB = st == 2 ? MagicManager.QUEST_B : 0;
+                                    }
+                                    MagicManager.sync(pl);
+                                    return 1;
+                                })))
+                .then(Commands.literal("torre")
+                        .executes(ctx -> {
+                            var td = com.jetvalley.magiaclover.world.TowerData.get(ctx.getSource().getServer().overworld());
+                            if (!td.built) {
+                                ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal("La Torre del Mago aún no existe."));
+                                return 0;
+                            }
+                            var c = td.center;
+                            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(
+                                    "☘ La Torre del Mago se alza en X " + c.getX() + "  Z " + c.getZ()), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("construir").requires(s -> s.hasPermission(2)).executes(ctx -> {
+                            var ow = ctx.getSource().getServer().overworld();
+                            var pl = ctx.getSource().getPlayerOrException();
+                            var td = com.jetvalley.magiaclover.world.TowerData.get(ow);
+                            com.jetvalley.magiaclover.world.TowerBuilder.build(ow, pl.blockPosition().below(), td);
+                            for (var o : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+                                com.jetvalley.magiaclover.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> o),
+                                        new com.jetvalley.magiaclover.network.TowerSyncPacket(td.built, td.center, td.floorY));
+                            }
+                            return 1;
+                        }))
+                        .then(Commands.literal("ir").requires(s -> s.hasPermission(2)).executes(ctx -> {
+                            var td = com.jetvalley.magiaclover.world.TowerData.get(ctx.getSource().getServer().overworld());
+                            var pl = ctx.getSource().getPlayerOrException();
+                            pl.teleportTo(ctx.getSource().getServer().overworld(), td.center.getX() + 0.5, td.center.getY() + 4, td.center.getZ() + 8.5, 0, 0);
+                            return 1;
+                        })))
+                .then(Commands.literal("escobaanim").executes(ctx -> {
+                    com.jetvalley.magiaclover.client.render.BroomAnims.reload();
+                    return 1;
+                }))
+                .then(Commands.literal("escobafreeze").executes(ctx -> {
+                    com.jetvalley.magiaclover.entity.BroomEntity.DEBUG_FREEZE_YAW ^= true;
+                    return 1;
+                }))
+                .then(Commands.literal("escoba")
+                        .executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            var m = com.jetvalley.magiaclover.magic.MagicCapability.of(pl);
+                            m.broomLearned = true;
+                            m.flightPoints += 10;
+                            m.broomUpg = 31;
+                            m.level = Math.max(m.level, 5);
+                            var stack = new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.BROOM.get());
+                            if (!com.jetvalley.magiaclover.magic.GrimoireSlot.equipIn(pl, "broom", stack)) {
+                                pl.getInventory().add(stack);
+                            }
+                            MagicManager.sync(pl);
+                            return 1;
+                        }))
                 .then(Commands.literal("lanzar")
                         .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .executes(ctx -> {

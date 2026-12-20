@@ -220,6 +220,13 @@ public class GrimoireScreen extends Screen {
         graphics.fill(bx, by, bx + 120, by + 6, 0xFF1A2540);
         graphics.fill(bx, by, bx + (int) (120 * mr), by + 6, 0xFF3FA9F5);
         graphics.drawString(this.font, (int) magic.mana + "/" + magic.maxMana(), bx + 126, by - 1, 0xFF9AD4FF, false);
+        if (magic.questStage == 1 || magic.questStage == 2) {
+            String q = magic.questStage == 2 ? "☘ Misión lista: ve al altar"
+                    : "☘ Misión " + magic.questA + "/" + com.jetvalley.magiaclover.magic.MagicManager.QUEST_A
+                    + " · " + magic.questB + "/" + com.jetvalley.magiaclover.magic.MagicManager.QUEST_B;
+            graphics.drawString(this.font, q, px + PANEL_W - 12 - this.font.width(q), by - 1,
+                    magic.questStage == 2 ? 0xFFFFD34D : 0xFFB6E36B, true);
+        }
 
         // líneas y nodos
         for (SpellDef def : list) {

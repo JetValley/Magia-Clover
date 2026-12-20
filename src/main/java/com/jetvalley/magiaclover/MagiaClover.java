@@ -16,8 +16,12 @@ public class MagiaClover {
 
     public MagiaClover() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        com.jetvalley.magiaclover.registry.ModFluids.init();
         ModBlocks.BLOCKS.register(bus);
+        com.jetvalley.magiaclover.registry.ModFluids.FLUID_TYPES.register(bus);
+        com.jetvalley.magiaclover.registry.ModFluids.FLUIDS.register(bus);
         ModItems.ITEMS.register(bus);
+        com.jetvalley.magiaclover.registry.ModEntities.ENTITIES.register(bus);
         ModTabs.TABS.register(bus);
         ModSounds.SOUNDS.register(bus);
         bus.addListener(this::commonSetup);

@@ -117,6 +117,218 @@ public final class MagicManager {
         }
     }
 
+    // ---------------- Escoba ----------------
+    public static final int BROOM_LEVEL = 5;
+    public static final float FLIGHT_DIST_PER_POINT = 400f;
+    public static final int[] BROOM_COSTS = {1, 1, 2, 2, 3};
+    public static final String[] BROOM_NAMES = {"Velocidad", "Aguante", "Despegue", "Aterrizaje suave", "Pasajero"};
+
+    private static int count(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (ItemStack st : player.getInventory().items) {
+            if (st.is(item)) {
+                n += st.getCount();
+            }
+        }
+        return n;
+    }
+
+    private static void take(ServerPlayer player, net.minecraft.world.item.Item item, int amount) {
+        for (ItemStack st : player.getInventory().items) {
+            if (amount <= 0) {
+                return;
+            }
+            if (st.is(item)) {
+                int t = Math.min(amount, st.getCount());
+                st.shrink(t);
+                amount -= t;
+            }
+        }
+    }
+
+    /** Ritual del altar: con nivel 5 y los materiales, el grimorio te enseña a volar y recibes tu escoba. */
+    private static void broomRitual(ServerPlayer player, BlockPos altar) {
+        var wheat = net.minecraft.world.item.Items.WHEAT;
+        var stick = net.minecraft.world.item.Items.STICK;
+        var feather = net.minecraft.world.item.Items.FEATHER;
+        var string = net.minecraft.world.item.Items.STRING;
+        if (count(player, wheat) < 8 || count(player, stick) < 4 || count(player, feather) < 4 || count(player, string) < 2) {
+            player.sendSystemMessage(Component.literal("☘ El grimorio quiere enseñarte a volar. Trae al altar: 8 de trigo, 4 palos, 4 plumas y 2 hilos.")
+                    .withStyle(ChatFormatting.AQUA));
+            return;
+        }
+        if (!ALTAR_BUSY.add(player.getUUID())) {
+            return;
+        }
+        take(player, wheat, 8);
+        take(player, stick, 4);
+        take(player, feather, 4);
+        take(player, string, 2);
+        ServerLevel level = player.serverLevel();
+        final Vec3 center = Vec3.atCenterOf(altar);
+        level.playSound(null, altar, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.5f, 1.2f);
+        player.sendSystemMessage(Component.literal("El altar teje paja y madera en el aire...").withStyle(ChatFormatting.AQUA));
+        ZoneManager.add(level, () -> center, 75, (lv, pos, age) -> {
+            double t = age / 70.0;
+            for (int i = 0; i < 4; i++) {
+                double a = age * 0.4 + i * Math.PI / 2;
+                lv.sendParticles(ParticleTypes.CLOUD, pos.x + Math.cos(a) * (1.4 - t), pos.y + 0.5 + t * 1.8, pos.z + Math.sin(a) * (1.4 - t), 1, 0, 0, 0, 0);
+            }
+            if (age == 70) {
+                ALTAR_BUSY.remove(player.getUUID());
+                if (!player.isRemoved()) {
+                    PlayerMagic m = MagicCapability.of(player);
+                    m.broomLearned = true;
+                    giveItem(player, new ItemStack(com.jetvalley.magiaclover.registry.ModItems.BROOM.get()));
+                    lv.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.2, player.getZ(), 50, 0.5, 0.8, 0.5, 0.4);
+                    lv.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 1.6f);
+                    player.sendSystemMessage(Component.literal("☘ ¡Aprendiste a volar en escoba! Equípala en su ranura de Curios y pulsa V.")
+                            .withStyle(ChatFormatting.GOLD));
+                    sync(player);
+                }
+            }
+        });
+    }
+
+    public static void buyBroomUpgrade(ServerPlayer player, int idx) {
+        PlayerMagic m = MagicCapability.of(player);
+        if (idx < 0 || idx >= BROOM_COSTS.length || (m.broomUpg & (1 << idx)) != 0) {
+            return;
+        }
+        if (m.flightPoints < BROOM_COSTS[idx]) {
+            player.displayClientMessage(Component.literal("Puntos de vuelo insuficientes (necesitas " + BROOM_COSTS[idx] + ")."), true);
+            return;
+        }
+        m.flightPoints -= BROOM_COSTS[idx];
+        m.broomUpg |= 1 << idx;
+        player.displayClientMessage(Component.literal("Mejora de escoba: " + BROOM_NAMES[idx]).withStyle(ChatFormatting.AQUA), true);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.6f);
+        sync(player);
+    }
+
+    // ---------------- Misión de ascenso 3 -> 4 hojas ----------------
+    public static final int QUEST_A = 40;
+    public static final int QUEST_B = 30;
+
+    public static String questNameA(BookType type) {
+        return type == BookType.PLANTAS ? "Flores sembradas" : "Presas cazadas de noche";
+    }
+
+    public static String questNameB(BookType type) {
+        return "Enemigos vencidos con el grimorio en mano";
+    }
+
+    /** Si el árbol normal está completo y el libro es de 3 hojas, empieza la misión de ascenso. */
+    public static void checkQuestStart(ServerPlayer player) {
+        PlayerMagic magic = MagicCapability.of(player);
+        if (!magic.hasBook() || magic.leaves != 3 || magic.questStage != 0) {
+            return;
+        }
+        for (SpellDef def : Spells.forBook(magic.bookType())) {
+            if (def.kind == SpellKind.NORMAL && !magic.unlocked.contains(def.id)) {
+                return;
+            }
+        }
+        magic.questStage = 1;
+        magic.questA = 0;
+        magic.questB = 0;
+        BookType type = magic.bookType();
+        player.sendSystemMessage(Component.literal("☘ Tu grimorio vibra: has dominado todo su árbol. Misión de ascenso:")
+                .withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.literal(" · " + questNameA(type) + ": 0/" + QUEST_A).withStyle(ChatFormatting.YELLOW));
+        player.sendSystemMessage(Component.literal(" · " + questNameB(type) + ": 0/" + QUEST_B).withStyle(ChatFormatting.YELLOW));
+        player.sendSystemMessage(Component.literal(" Al terminar, vuelve al altar.").withStyle(ChatFormatting.GRAY));
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                SoundSource.PLAYERS, 1.0f, 0.8f);
+        sync(player);
+    }
+
+    /** Suma progreso al objetivo A (0) o B (1) de la misión y avisa al llegar a la meta. */
+    public static void questProgress(ServerPlayer player, int which) {
+        PlayerMagic magic = MagicCapability.of(player);
+        if (magic.questStage != 1) {
+            return;
+        }
+        if (which == 0 && magic.questA < QUEST_A) {
+            magic.questA++;
+        } else if (which == 1 && magic.questB < QUEST_B) {
+            magic.questB++;
+        } else {
+            return;
+        }
+        BookType type = magic.bookType();
+        int cur = which == 0 ? magic.questA : magic.questB;
+        int max = which == 0 ? QUEST_A : QUEST_B;
+        String name = which == 0 ? questNameA(type) : questNameB(type);
+        player.displayClientMessage(Component.literal("☘ " + name + ": " + cur + "/" + max).withStyle(ChatFormatting.YELLOW), true);
+        if (magic.questA >= QUEST_A && magic.questB >= QUEST_B) {
+            magic.questStage = 2;
+            player.sendSystemMessage(Component.literal("☘ ¡Misión cumplida! Vuelve al altar para ascender tu grimorio.")
+                    .withStyle(ChatFormatting.GOLD));
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                    SoundSource.PLAYERS, 1.0f, 1.0f);
+        }
+        sync(player);
+    }
+
+    /** Ritual en el altar: el libro pasa a 4 hojas, vuelve a nivel 1 y conserva sus hechizos y +20 de maná. */
+    private static void startAscension(ServerPlayer player, BlockPos altar) {
+        if (!ALTAR_BUSY.add(player.getUUID())) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        final Vec3 center = Vec3.atCenterOf(altar);
+        level.playSound(null, altar, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.5f, 0.6f);
+        player.sendSystemMessage(Component.literal("El altar despierta... el trébol busca su cuarta hoja.").withStyle(ChatFormatting.GREEN));
+        ZoneManager.add(level, () -> center, 105, (lv, pos, age) -> {
+            double t = age / 100.0;
+            for (int i = 0; i < 6; i++) {
+                double a = age * 0.35 + i * Math.PI / 3;
+                double r = 2.2 * (1 - t) + 0.3;
+                lv.sendParticles(ParticleTypes.ENCHANT, pos.x + Math.cos(a) * r, pos.y + 0.4 + t * 3.2, pos.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+                lv.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.x + Math.cos(a + 1) * r * 0.7, pos.y + 0.2 + t * 2.5, pos.z + Math.sin(a + 1) * r * 0.7, 1, 0, 0, 0, 0);
+            }
+            if (age == 70 && !player.isRemoved()) {
+                LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(lv);
+                if (bolt != null) {
+                    bolt.moveTo(player.getX(), player.getY(), player.getZ());
+                    bolt.setVisualOnly(true);
+                    lv.addFreshEntity(bolt);
+                }
+            }
+            if (age == 100) {
+                ALTAR_BUSY.remove(player.getUUID());
+                if (!player.isRemoved()) {
+                    finishAscension(player);
+                }
+            }
+        });
+    }
+
+    private static void finishAscension(ServerPlayer player) {
+        PlayerMagic magic = MagicCapability.of(player);
+        if (!magic.hasBook() || magic.questStage != 2) {
+            return;
+        }
+        magic.keptPoints += magic.spentPoints();
+        magic.leaves = 4;
+        magic.level = 1;
+        magic.xp = 0;
+        magic.questStage = 3;
+        magic.mana = magic.maxMana();
+        GrimoireSlot.setLeaves(player, 4);
+        ServerLevel level = player.serverLevel();
+        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.2, player.getZ(), 80, 0.6, 0.9, 0.6, 0.5);
+        level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 0.7f);
+        player.server.getPlayerList().broadcastSystemMessage(Component.literal("☘ ")
+                .append(player.getDisplayName())
+                .append(Component.literal(" ascendió su grimorio de " + magic.bookType().key + " a un trébol de 4 hojas."))
+                .withStyle(ChatFormatting.GOLD), false);
+        player.sendSystemMessage(Component.literal("Conservas tus hechizos, ganas +20 de maná máximo y ya puedes desbloquear tu ultimate.")
+                .withStyle(ChatFormatting.YELLOW));
+        sync(player);
+    }
+
     public static void sync(ServerPlayer player) {
         PlayerMagic magic = MagicCapability.of(player);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncPacket(magic));
@@ -163,6 +375,9 @@ public final class MagicManager {
         if (stack.is(ModItems.GRIMOIRE.get()) && GrimoireSlot.equip(player, stack)) {
             return;
         }
+        if (stack.is(ModItems.BROOM.get()) && GrimoireSlot.equipIn(player, "broom", stack)) {
+            return;
+        }
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
@@ -172,6 +387,29 @@ public final class MagicManager {
     /** Duración total de la animación del altar en ticks (la entrega ocurre al final). */
     public static final int ALTAR_ANIM_TICKS = 170;
 
+    /** Puntos mínimos de estanterías cerca del altar para que un libro te elija. */
+    public static final int SHELF_POINTS_REQUIRED = 24;
+
+    private static int shelfPoints(net.minecraft.world.level.block.Block block) {
+        if (block == com.jetvalley.magiaclover.registry.ModBlocks.MAGIC_SHELF.get()) {
+            return 3;
+        }
+        return block == Blocks.BOOKSHELF || block == Blocks.CHISELED_BOOKSHELF ? 1 : 0;
+    }
+
+    private static int countShelfPoints(ServerLevel level, BlockPos altar) {
+        int total = 0;
+        int r = 7;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dy = -3; dy <= 6; dy++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    total += shelfPoints(level.getBlockState(altar.offset(dx, dy, dz)).getBlock());
+                }
+            }
+        }
+        return total;
+    }
+
     private static java.util.List<BlockPos> findShelves(ServerLevel level, BlockPos altar) {
         java.util.List<BlockPos> found = new java.util.ArrayList<>();
         int r = 7;
@@ -180,7 +418,7 @@ public final class MagicManager {
                 for (int dz = -r; dz <= r; dz++) {
                     BlockPos p = altar.offset(dx, dy, dz);
                     var block = level.getBlockState(p).getBlock();
-                    if (block == Blocks.BOOKSHELF || block == Blocks.CHISELED_BOOKSHELF) {
+                    if (shelfPoints(block) > 0) {
                         found.add(p);
                     }
                 }
@@ -194,6 +432,24 @@ public final class MagicManager {
         PlayerMagic magic = MagicCapability.of(player);
         ServerLevel level = player.serverLevel();
 
+        if (magic.hasBook() && magic.leaves == 3 && magic.questStage >= 1 && magic.questStage < 3) {
+            if (magic.questStage == 2) {
+                startAscension(player, altar);
+            } else {
+                player.displayClientMessage(Component.literal("☘ Misión: " + questNameA(magic.bookType()) + " " + magic.questA + "/" + QUEST_A
+                        + " · " + questNameB(magic.bookType()) + " " + magic.questB + "/" + QUEST_B), true);
+            }
+            return;
+        }
+        if (magic.hasBook() && hasGrimoire(player) && magic.level >= BROOM_LEVEL && !magic.broomLearned) {
+            broomRitual(player, altar);
+            return;
+        }
+        if (magic.hasBook() && magic.broomLearned && !com.jetvalley.magiaclover.item.BroomItem.has(player)) {
+            giveItem(player, new ItemStack(com.jetvalley.magiaclover.registry.ModItems.BROOM.get()));
+            player.displayClientMessage(Component.literal("El altar te devuelve tu escoba."), true);
+            return;
+        }
         if (magic.hasBook()) {
             if (!hasGrimoire(player)) {
                 giveItem(player, GrimoireItem.make(magic.bookType(), magic.leaves));
@@ -201,6 +457,13 @@ public final class MagicManager {
             } else {
                 player.displayClientMessage(Component.literal("Ya tienes un grimorio. El libro te eligió una vez."), true);
             }
+            return;
+        }
+        int shelves = countShelfPoints(level, altar);
+        if (shelves < SHELF_POINTS_REQUIRED) {
+            player.displayClientMessage(Component.literal("Los libros no despiertan: faltan estanterías (" + shelves + "/"
+                    + SHELF_POINTS_REQUIRED + "). La estantería mágica vale el triple."), true);
+            level.playSound(null, altar, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.6f, 0.5f);
             return;
         }
         if (!ALTAR_BUSY.add(player.getUUID())) {
@@ -345,6 +608,7 @@ public final class MagicManager {
             return;
         }
         magic.unlocked.add(def.id);
+        checkQuestStart(player);
         player.displayClientMessage(Component.literal("Desbloqueaste: ").append(def.name()), true);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
                 SoundSource.PLAYERS, 0.6f, 1.4f);
@@ -361,6 +625,10 @@ public final class MagicManager {
         }
         if (leveled) {
             player.displayClientMessage(Component.literal("Tu grimorio subió al nivel " + magic.level + "."), false);
+            if (magic.level >= BROOM_LEVEL && !magic.broomLearned) {
+                player.sendSystemMessage(Component.literal("☘ Tu grimorio puede enseñarte a volar. Ve al altar con 8 de trigo, 4 palos, 4 plumas y 2 hilos.")
+                        .withStyle(ChatFormatting.AQUA));
+            }
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
                     SoundSource.PLAYERS, 0.8f, 1.0f);
         }

@@ -64,7 +64,22 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            MagicManager.checkQuestStart(player);
             MagicManager.sync(player);
+            com.jetvalley.magiaclover.magic.Party.sync(player);
+            var ow = player.server.overworld();
+            var td = com.jetvalley.magiaclover.world.TowerData.get(ow);
+            com.jetvalley.magiaclover.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                    new com.jetvalley.magiaclover.network.TowerSyncPacket(td.built, td.center, td.floorY));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        var ow = event.getServer().overworld();
+        var td = com.jetvalley.magiaclover.world.TowerData.get(ow);
+        if (!td.built) {
+            com.jetvalley.magiaclover.world.TowerBuilder.buildNearSpawn(ow, td);
         }
     }
 
@@ -72,6 +87,15 @@ public final class CommonEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             BookVisuals.forget(player);
+            if (com.jetvalley.magiaclover.magic.Party.idOf(player) != null) {
+                // los demás miembros dejan de ver a quien se desconecta como aliado conectado (se vuelve a enviar al volver)
+                for (ServerPlayer m : com.jetvalley.magiaclover.magic.Party.onlineMembers(player)) {
+                    if (m != player) {
+                        com.jetvalley.magiaclover.magic.Party.sync(m);
+                        break;
+                    }
+                }
+            }
         }
     }
 
@@ -146,6 +170,24 @@ public final class CommonEvents {
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player)) {
             MagicManager.addCharge(killer, MagicManager.CHARGE_PER_KILL);
+            var km = MagicCapability.of(killer);
+            if (km.questStage == 1 && km.drawn) {
+                MagicManager.questProgress(killer, 1);
+                if (km.book == com.jetvalley.magiaclover.magic.BookType.CUERVOS.id && killer.level().isNight()) {
+                    MagicManager.questProgress(killer, 0);
+                }
+            }
+        }
+    }
+
+    /** Misión de Plantas: sembrar flores a mano. */
+    @SubscribeEvent
+    public static void onFlowerPlaced(net.minecraftforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp && event.getPlacedBlock().is(net.minecraft.tags.BlockTags.FLOWERS)) {
+            var m = MagicCapability.of(sp);
+            if (m.questStage == 1 && m.book == com.jetvalley.magiaclover.magic.BookType.PLANTAS.id) {
+                MagicManager.questProgress(sp, 0);
+            }
         }
     }
 
@@ -163,9 +205,20 @@ public final class CommonEvents {
         MagicManager.clearRuntimeData();
     }
 
+    /** Los miembros de un mismo grupo no se hacen daño (golpes, flechas ni hechizos). */
+    @SubscribeEvent
+    public static void onPartyFriendlyFire(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (event.getEntity() instanceof net.minecraft.world.entity.player.Player victim
+                && event.getSource().getEntity() instanceof net.minecraft.world.entity.player.Player attacker
+                && attacker != victim && com.jetvalley.magiaclover.magic.Party.friendly(attacker, victim)) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         MagiaCommand.register(event.getDispatcher());
+        com.jetvalley.magiaclover.command.PartyCommand.register(event.getDispatcher());
     }
 
     private CommonEvents() {

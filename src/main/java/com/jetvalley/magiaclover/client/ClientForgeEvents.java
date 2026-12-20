@@ -27,11 +27,13 @@ public final class ClientForgeEvents {
         }
         Minecraft mc = Minecraft.getInstance();
         AltarAnimations.tick();
+        com.jetvalley.magiaclover.client.render.TowerBooks.tick();
         ClientBooks.tick();
         com.jetvalley.magiaclover.client.render.MagicCircles.tick();
         com.jetvalley.magiaclover.client.render.SunflowerFx.tick();
         com.jetvalley.magiaclover.client.render.SpellFx.tick();
         com.jetvalley.magiaclover.client.render.PlayerAnims.tick();
+        com.jetvalley.magiaclover.client.render.BroomAnims.tick();
         com.jetvalley.magiaclover.client.UltimateTitle.tick();
         if (mc.player == null) {
             return;
@@ -40,6 +42,21 @@ public final class ClientForgeEvents {
         while (ClientModEvents.OPEN.consumeClick()) {
             if (mc.screen == null) {
                 mc.setScreen(new GrimoireScreen());
+            }
+        }
+        while (ClientModEvents.BROOM.consumeClick()) {
+            if (mc.screen == null) {
+                ModNetwork.CHANNEL.sendToServer(new com.jetvalley.magiaclover.network.BroomActionPacket(0));
+            }
+        }
+        while (ClientModEvents.BROOM_POSE.consumeClick()) {
+            if (mc.screen == null) {
+                ModNetwork.CHANNEL.sendToServer(new com.jetvalley.magiaclover.network.BroomActionPacket(1));
+            }
+        }
+        while (ClientModEvents.BROOM_MENU.consumeClick()) {
+            if (mc.screen == null) {
+                mc.setScreen(new BroomScreen());
             }
         }
         while (ClientModEvents.NEXT.consumeClick()) {
@@ -94,10 +111,23 @@ public final class ClientForgeEvents {
     private static int holdTicks;
     private static final int HOLD_MAX = 30;
 
+    /** Marca pequeña (trébol verde) delante del nombre de los aliados del grupo. */
+    @SubscribeEvent
+    public static void onNameTag(net.minecraftforge.client.event.RenderNameTagEvent event) {
+        if (event.getEntity() instanceof net.minecraft.world.entity.player.Player p
+                && ClientHooks.ALLIES.contains(p.getUUID())) {
+            event.setContent(Component.literal("\u2618 ").withStyle(net.minecraft.ChatFormatting.GREEN)
+                    .append(event.getContent()));
+        }
+    }
+
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             AltarAnimations.render(event.getPoseStack(),
+                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.TowerBooks.render(event.getPoseStack(),
                     Minecraft.getInstance().renderBuffers().bufferSource(),
                     event.getCamera().getPosition(), event.getPartialTick());
         }
@@ -142,6 +172,11 @@ public final class ClientForgeEvents {
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
+        var pl = Minecraft.getInstance().player;
+        if (pl != null && pl.getVehicle() instanceof com.jetvalley.magiaclover.entity.BroomEntity b && b.isCrow() && b.mountAge(pl) >= 6) {
+            event.setCanceled(true);
+            return;
+        }
         FirstPersonBook.render(event);
     }
 
@@ -149,6 +184,7 @@ public final class ClientForgeEvents {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientBooks.clear();
         AltarAnimations.clear();
+        com.jetvalley.magiaclover.client.render.TowerBooks.clear();
         com.jetvalley.magiaclover.client.render.MagicCircles.clear();
         com.jetvalley.magiaclover.client.render.SunflowerFx.clear();
         com.jetvalley.magiaclover.client.render.SpellFx.clear();

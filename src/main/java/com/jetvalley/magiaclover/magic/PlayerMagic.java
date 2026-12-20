@@ -20,6 +20,18 @@ public class PlayerMagic {
     public float mana;
     public float secretProgress;
     public float ultCharge;
+    /** Misión de ascenso: 0 sin misión, 1 en curso, 2 lista para el altar, 3 completada. */
+    public int questStage;
+    public int questA;
+    public int questB;
+    /** Puntos de hechizos conservados al ascender (para no perder el árbol). */
+    public int keptPoints;
+    /** Escoba: aprendida, puntos de vuelo, distancia acumulada, mejoras (bits) y pose preferida. */
+    public boolean broomLearned;
+    public int flightPoints;
+    public float flightDist;
+    public int broomUpg;
+    public int broomPose;
     public final Set<String> unlocked = new LinkedHashSet<>();
 
     public boolean hasBook() {
@@ -31,7 +43,7 @@ public class PlayerMagic {
     }
 
     public int maxMana() {
-        return 100 + 10 * (level - 1);
+        return 100 + 10 * (level - 1) + (questStage >= 3 ? 20 : 0);
     }
 
     public int xpNeeded() {
@@ -50,7 +62,7 @@ public class PlayerMagic {
     }
 
     public int points() {
-        return level - spentPoints();
+        return level + keptPoints - spentPoints();
     }
 
     public void reset() {
@@ -61,6 +73,15 @@ public class PlayerMagic {
         mana = 0;
         secretProgress = 0;
         ultCharge = 0;
+        questStage = 0;
+        questA = 0;
+        questB = 0;
+        keptPoints = 0;
+        broomLearned = false;
+        flightPoints = 0;
+        flightDist = 0;
+        broomUpg = 0;
+        broomPose = 0;
         unlocked.clear();
     }
 
@@ -73,6 +94,15 @@ public class PlayerMagic {
         tag.putFloat("mana", mana);
         tag.putFloat("secret", secretProgress);
         tag.putFloat("ult", ultCharge);
+        tag.putInt("qs", questStage);
+        tag.putInt("qa", questA);
+        tag.putInt("qb", questB);
+        tag.putInt("kept", keptPoints);
+        tag.putBoolean("broom", broomLearned);
+        tag.putInt("fpts", flightPoints);
+        tag.putFloat("fdist", flightDist);
+        tag.putInt("bupg", broomUpg);
+        tag.putInt("bpose", broomPose);
         ListTag list = new ListTag();
         for (String id : unlocked) {
             list.add(StringTag.valueOf(id));
@@ -89,6 +119,15 @@ public class PlayerMagic {
         mana = tag.getFloat("mana");
         secretProgress = tag.getFloat("secret");
         ultCharge = tag.getFloat("ult");
+        questStage = tag.getInt("qs");
+        questA = tag.getInt("qa");
+        questB = tag.getInt("qb");
+        keptPoints = tag.getInt("kept");
+        broomLearned = tag.getBoolean("broom");
+        flightPoints = tag.getInt("fpts");
+        flightDist = tag.getFloat("fdist");
+        broomUpg = tag.getInt("bupg");
+        broomPose = tag.getInt("bpose");
         unlocked.clear();
         ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {

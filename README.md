@@ -21,6 +21,34 @@ Incluye:
   - Girasol: planta gigante de 28 bloques, carga, rayo con cráter (respeta `mobGriefing`) y luego pétalos que curan.
   - Noche de Mil Alas: 12 s de noche con cuervos, tajos continuos y un tajo final.
 
+### Novedades de la v0.4.4
+- La Noche de Mil Alas aturde a todos los enemigos de la zona (no pueden moverse ni saltar) desde que empieza hasta el impacto, y su área pasa de 56 a 90 bloques.
+## Novedades de la v0.7.0
+
+- **Torre del Mago**: al crear el mundo se construye UNA sola torre cerca del spawn (`/magiaclover torre` te dice dónde). Por dentro es una biblioteca circular gigante con estantes hasta la cúpula, escalera en espiral, ventanales, el altar en el centro y libros de colores que flotan; de vez en cuando un libro sale de un estante y vuela a otro.
+- **Estantería mágica** (crafteo: 4 lapislázuli + 4 fragmentos de amatista + 1 estantería): vale 3 puntos; la estantería normal vale 1. El altar pide **24 puntos** de estanterías en un radio de 7 bloques para que un libro te elija.
+- **Noche de Mil Alas**: deja un pozo enorme y profundo lleno de **ácido** verde brillante (envenena y quema), con grietas, escombros y rayos.
+- **Animaciones con Player Animator** para todos los hechizos y para subir/bajar de la escoba; en la pose de lado las piernas se balancean en sentidos opuestos.
+- Modelo base de la escoba reutilizable (`BroomModel`): cada libro nuevo solo registra sus detalles.
+- Comandos de prueba (op): `/magiaclover torre ir`, `/magiaclover torre construir`.
+
+
+### Novedades de la v0.6.0
+- **Escoba voladora.** Al llegar al nivel 5 el grimorio te avisa: lleva al altar 8 de trigo, 4 palos, 4 plumas y 2 hilos y aprenderás a volar. La escoba se equipa en su propia ranura de Curios.
+- **V** monta y baja, **B** cambia la pose (sentado, de lado como Vanessa, de pie como Yuno), **N** abre las mejoras. En vuelo: mira hacia donde quieres ir, W avanza, Espacio sube, Ctrl acelera (gasta aguante) y Shift baja.
+- **Requiere el mod Player Animator** (junto con Curios): permite mover brazos y piernas por separado. Sentado: inclinado al frente con las manos en el mango. De lado: piernas colgando que se columpian en paralelo y manos en los costados. Pasajero: abrazado a tu cintura (o colgado de los cuervos).
+- Animaciones de subir y bajar, y una escoba 3D con paja que ondea. La de Plantas lleva enredadera con flores y deja pétalos; la de Cuervos te convierte en un cuervo gigante rodeado de una bandada y con estela oscura.
+- **Pasajero:** otro jugador puede sentarse detrás de ti (clic derecho a la escoba) si compraste esa mejora. Con Cuervos va cargado y rodeado de cuervos.
+- Volar da puntos de vuelo (1 por cada 400 bloques) que se gastan en 5 mejoras: velocidad, aguante, despegue, aterrizaje suave y pasajero.
+- Servidor dedicado: activa `allow-flight=true` en server.properties o el servidor expulsará a quien vuele. Con Essential (mundo abierto desde tu PC) no hace falta.
+
+### Novedades de la v0.5.0
+- **PvP con los dos libros**: los hechizos de Plantas y Cuervos (y los ultimates) ahora dañan a otros jugadores. Respeta el ajuste `pvp` del servidor y no afecta a jugadores en creativo o espectador.
+- **Grupos de aliados** (`/grupo`, o `/party`): `crear`, `invitar <jugador>`, `aceptar`, `rechazar`, `salir`, `expulsar <jugador>`, `lista`. Los miembros de un grupo no se hacen daño (hechizos, golpes ni flechas) y los hechizos de apoyo (curación, escudo, remedio) solo los benefician a ellos. Para pelear entre ustedes, salgan del grupo con `/grupo salir`.
+- **Misión de ascenso 3 → 4 hojas**: al desbloquear todos los hechizos normales de un libro de 3 hojas empieza una misión. Plantas: sembrar 40 flores a mano y vencer 30 enemigos con el grimorio en mano. Cuervos: cazar 40 enemigos de noche y vencer 30 con el grimorio en mano. Al terminar, usa el altar: el libro pasa a 4 hojas, vuelve a nivel 1, **conserva tus hechizos** y da +20 de maná máximo. El progreso se ve en la ventana del grimorio.
+- Los aliados del grupo se marcan con un pequeño trébol verde (☘) delante de su nombre.
+- La Noche de Mil Alas aturde a todos los enemigos de la zona y su área pasa de 56 a 90 bloques.
+
 ### Novedades de la v0.4.3
 - El rayo del Girasol suena más largo (10 s), saturado y grave, como un rayo colosal.
 

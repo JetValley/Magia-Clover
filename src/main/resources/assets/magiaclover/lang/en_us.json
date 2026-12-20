@@ -2,6 +2,7 @@
   "itemGroup.magiaclover": "Magia Clover",
   "item.magiaclover.grimorio": "Grimorio",
   "block.magiaclover.altar_grimorios": "Altar de Grimorios",
+  "block.magiaclover.estanteria_magica": "Magic Bookshelf",
   "key.categories.magiaclover": "Magia Clover",
   "key.magiaclover.open": "Abrir grimorio",
   "key.magiaclover.cast": "Lanzar hechizo",
@@ -59,5 +60,14 @@
   "subtitles.magiaclover.latigo_whip": "Vine whip",
   "subtitles.magiaclover.dionea_bite": "Flytrap bite",
   "subtitles.magiaclover.ojo_dive": "Crow dive",
-  "subtitles.magiaclover.cesta_bloom": "Healing flowers"
+  "subtitles.magiaclover.cesta_bloom": "Healing flowers",
+  "item.magiaclover.escoba": "Broom",
+  "key.magiaclover.broom": "Mount / dismount broom",
+  "key.magiaclover.broom_pose": "Change flight pose",
+  "key.magiaclover.broom_menu": "Broom upgrades",
+  "entity.magiaclover.escoba": "Broom",
+  "curios.identifier.broom": "Broom",
+  "curios.identifier.grimoire": "Grimoire",
+  "block.magiaclover.acido": "Acid",
+  "fluid_type.magiaclover.acido": "Acid"
 }

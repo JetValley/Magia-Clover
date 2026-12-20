@@ -22,6 +22,13 @@ public final class ModBlocks {
                     .sound(SoundType.AMETHYST)
                     .lightLevel(state -> 8)));
 
+    public static final RegistryObject<Block> MAGIC_SHELF = BLOCKS.register("estanteria_magica",
+            () -> new com.jetvalley.magiaclover.block.MagicShelfBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(1.5f)
+                    .sound(SoundType.WOOD)
+                    .lightLevel(state -> 6)));
+
     private ModBlocks() {
     }
 }

@@ -59,6 +59,26 @@ public final class SpellFx {
     private static final String[] ADD = {"sf_glow", "sf_beam", "sf_ring", "circle_cuervos_star", "circle_plantas_star"};
     private static final java.util.Set<String> FOLLOW = java.util.Set.of("cortina_flores", "tunica_princesa", "remedio_doctor", "torbellino_cuervos", "doctor_cuervo");
 
+    // ---- utilidades públicas para otros renders (escoba) ----
+    public static ResourceLocation fxTexture(String n) {
+        return tex(n);
+    }
+
+    public static void drawCrow(VertexConsumer vc, Matrix4f m, Vector3f pos, Vector3f f, Vector3f up, Vector3f sd,
+                                float size, float flap, float a, float emis) {
+        crow(vc, m, pos, f, up, sd, size, flap, a, emis);
+    }
+
+    public static void drawLeaf(VertexConsumer vc, Matrix4f m, Vector3f at, Vector3f fwd, Vector3f side, float len, float wid,
+                                float curl, float t, float a, float emis) {
+        leaf(vc, m, at, fwd, side, len, wid, curl, t, a, emis);
+    }
+
+    public static void drawFlower(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f c, Vector3f d, float size,
+                                  float bloom, float t, float seed, int kind, float a, float emis) {
+        flower(buffers, m, c, d, size, bloom, t, seed, kind, a, emis);
+    }
+
     private static ResourceLocation tex(String n) {
         return TEX.computeIfAbsent(n, k -> new ResourceLocation(MagiaClover.MODID, "textures/fx/" + k + ".png"));
     }

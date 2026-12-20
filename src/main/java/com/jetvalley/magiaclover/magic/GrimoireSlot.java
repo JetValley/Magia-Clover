@@ -16,7 +16,11 @@ public final class GrimoireSlot {
 
     /** Intenta dejar el libro directamente en la ranura; devuelve false si está ocupada. */
     public static boolean equip(Player player, ItemStack stack) {
-        return CuriosApi.getCuriosInventory(player).resolve().flatMap(h -> h.getStacksHandler(SLOT)).map(sh -> {
+        return equipIn(player, SLOT, stack);
+    }
+
+    public static boolean equipIn(Player player, String slot, ItemStack stack) {
+        return CuriosApi.getCuriosInventory(player).resolve().flatMap(h -> h.getStacksHandler(slot)).map(sh -> {
             var stacks = sh.getStacks();
             for (int i = 0; i < stacks.getSlots(); i++) {
                 if (stacks.getStackInSlot(i).isEmpty()) {
@@ -26,6 +30,23 @@ public final class GrimoireSlot {
             }
             return false;
         }).orElse(false);
+    }
+
+    /** Pone las hojas indicadas en todos los grimorios del jugador (ranura e inventario). */
+    public static void setLeaves(Player player, int leaves) {
+        CuriosApi.getCuriosInventory(player).resolve()
+                .ifPresent(h -> h.findFirstCurio(ModItems.GRIMOIRE.get())
+                        .ifPresent(r -> r.stack().getOrCreateTag().putInt("leaves", leaves)));
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(ModItems.GRIMOIRE.get())) {
+                stack.getOrCreateTag().putInt("leaves", leaves);
+            }
+        }
+        for (ItemStack stack : player.getInventory().offhand) {
+            if (stack.is(ModItems.GRIMOIRE.get())) {
+                stack.getOrCreateTag().putInt("leaves", leaves);
+            }
+        }
     }
 
     private GrimoireSlot() {

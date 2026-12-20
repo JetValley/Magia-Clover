@@ -276,7 +276,7 @@ public final class UltimateSpells {
                             pos.z + oz, 1, 0.0, 0.0, 0.0, 0.0);
                 }
                 if (age % 20 == 0) {
-                    for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(30.0, 20.0, 30.0))) {
+                    for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(30.0, 20.0, 30.0), p -> com.jetvalley.magiaclover.magic.Party.friendly(p, player))) {
                         MagicManager.healAlly(player, ally, 3.0f, false);
                         ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0));
                         lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
@@ -388,13 +388,144 @@ public final class UltimateSpells {
         }
     }
 
+
+    /**
+     * Cráter de la Noche de Mil Alas: un pozo enorme (radio 30, hasta 34 de profundidad) que se abre en ondas desde el centro,
+     * lleno de ácido, con grietas que se arrastran hacia afuera, escombros volando y rayos por todas partes.
+     */
+    private static void acidPit(ServerLevel level, Vec3 center, ServerPlayer owner) {
+        if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            return;
+        }
+        final int R = 30;
+        final int DEPTH = 34;
+        final int cx = Mth.floor(center.x);
+        final int cz = Mth.floor(center.z);
+        final int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, cx, cz) - 1;
+        final int fillY = ground - 6;
+        final Block[] lining = {Blocks.BLACKSTONE, Blocks.MAGMA_BLOCK, Blocks.COAL_BLOCK, Blocks.DEEPSLATE, Blocks.CRYING_OBSIDIAN};
+        final BlockState acid = com.jetvalley.magiaclover.registry.ModFluids.ACID_BLOCK.get().defaultBlockState();
+        final double[] crackAng = new double[9];
+        final int[] crackLen = new int[9];
+        for (int i = 0; i < 9; i++) {
+            crackAng[i] = (i + level.random.nextDouble() * 0.8) * Math.PI * 2.0 / 9.0;
+            crackLen[i] = 40 + level.random.nextInt(30);
+        }
+        // escombros que salen disparados
+        for (int i = 0; i < 46; i++) {
+            double a = level.random.nextDouble() * Math.PI * 2.0;
+            double r = 6 + level.random.nextDouble() * 18;
+            BlockPos from = new BlockPos(cx + (int) (Math.cos(a) * r), ground + 2, cz + (int) (Math.sin(a) * r));
+            if (level.getBlockState(from).isAir()) {
+                net.minecraft.world.entity.item.FallingBlockEntity fb = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, from,
+                        i % 3 == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState());
+                fb.setDeltaMovement(Math.cos(a) * 0.5, 1.3 + level.random.nextDouble() * 1.2, Math.sin(a) * 0.5);
+                fb.dropItem = false;
+                fb.time = 1;
+            }
+        }
+        ZoneManager.add(level, () -> center, 90, (lv, pos, age) -> {
+            BlockPos.MutableBlockPos bp = new BlockPos.MutableBlockPos();
+            // 1) el pozo se abre en ondas hacia afuera (40 ticks)
+            if (age < 40) {
+                double r0 = age * (double) R / 40.0;
+                double r1 = (age + 1) * (double) R / 40.0;
+                int ri = (int) Math.ceil(r1);
+                for (int dx = -ri; dx <= ri; dx++) {
+                    for (int dz = -ri; dz <= ri; dz++) {
+                        double d = Math.sqrt(dx * dx + dz * dz);
+                        if (d < r0 || d >= r1 || d > R) {
+                            continue;
+                        }
+                        int x = cx + dx;
+                        int z = cz + dz;
+                        int top = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+                        clearPlants(lv, x, top, z, bp);
+                        double f = 1.0 - (d / R) * (d / R);
+                        int depth = (int) Math.round(DEPTH * Math.pow(f, 1.25)) + lv.random.nextInt(3) - 1;
+                        if (depth < 1) {
+                            continue;
+                        }
+                        int bottom = Math.max(lv.getMinBuildHeight() + 2, top - depth);
+                        for (int y = top; y > bottom; y--) {
+                            bp.set(x, y, z);
+                            BlockState st = lv.getBlockState(bp);
+                            if (st.getDestroySpeed(lv, bp) < 0 || lv.getBlockEntity(bp) != null) {
+                                continue;
+                            }
+                            lv.setBlock(bp, y <= fillY ? acid : Blocks.AIR.defaultBlockState(), 2 | 16);
+                        }
+                        bp.set(x, bottom, z);
+                        BlockState st = lv.getBlockState(bp);
+                        if (st.getDestroySpeed(lv, bp) >= 0 && lv.getBlockEntity(bp) == null) {
+                            lv.setBlock(bp, lining[lv.random.nextInt(lining.length)].defaultBlockState(), 2 | 16);
+                        }
+                    }
+                }
+                if (age % 3 == 0) {
+                    lv.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 12.0f, 0.5f + 0.01f * age);
+                    lv.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x + Math.cos(age) * r0, pos.y + 2, pos.z + Math.sin(age) * r0, 18, 2.0, 1.0, 2.0, 0.1);
+                    lv.sendParticles(ParticleTypes.LAVA, pos.x, pos.y + 4, pos.z, 6, r0 * 0.6, 2.0, r0 * 0.6, 0.0);
+                }
+            }
+            // 2) grietas que corren hacia afuera, escupen magma y se quedan abiertas
+            if (age >= 8 && age < 48) {
+                int d = (age - 8) * 2 + 24;
+                for (int i = 0; i < crackAng.length; i++) {
+                    if (d > crackLen[i]) {
+                        continue;
+                    }
+                    for (int step = d; step < d + 2; step++) {
+                        int x = cx + (int) Math.round(Math.cos(crackAng[i] + 0.04 * Math.sin(step * 0.3)) * step);
+                        int z = cz + (int) Math.round(Math.sin(crackAng[i] + 0.04 * Math.sin(step * 0.3)) * step);
+                        int top = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+                        clearPlants(lv, x, top, z, bp);
+                        for (int w = -1; w <= 0; w++) {
+                            for (int y = top; y > top - 4; y--) {
+                                bp.set(x + w, y, z);
+                                BlockState st = lv.getBlockState(bp);
+                                if (st.getDestroySpeed(lv, bp) >= 0 && lv.getBlockEntity(bp) == null) {
+                                    lv.setBlock(bp, y == top - 3 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2 | 16);
+                                }
+                            }
+                        }
+                        if (step % 4 == 0) {
+                            lv.sendParticles(ParticleTypes.LAVA, x, top + 1, z, 3, 0.4, 0.3, 0.4, 0.0);
+                            lv.sendParticles(ParticleTypes.LARGE_SMOKE, x, top + 1, z, 2, 0.4, 0.3, 0.4, 0.02);
+                        }
+                    }
+                }
+            }
+            // 3) rayos y burbujas de ácido
+            if (age % 4 == 0 && age < 80) {
+                double a = lv.random.nextDouble() * Math.PI * 2.0;
+                double r = 6 + lv.random.nextDouble() * 55;
+                int x = cx + (int) (Math.cos(a) * r);
+                int z = cz + (int) (Math.sin(a) * r);
+                net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(lv);
+                if (bolt != null) {
+                    bolt.moveTo(x + 0.5, lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z), z + 0.5);
+                    lv.addFreshEntity(bolt);
+                }
+            }
+            if (age >= 30 && age % 2 == 0) {
+                for (int i = 0; i < 12; i++) {
+                    double a = lv.random.nextDouble() * Math.PI * 2.0;
+                    double r = Math.sqrt(lv.random.nextDouble()) * (R - 3);
+                    lv.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.x + Math.cos(a) * r, fillY + 1.2, pos.z + Math.sin(a) * r, 1, 0.2, 0.3, 0.2, 0.0);
+                    lv.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, pos.x + Math.cos(a) * r, fillY + 1.5, pos.z + Math.sin(a) * r, 1, 0.3, 0.6, 0.3, 0.0);
+                }
+            }
+        });
+    }
+
     /**
      * Noche de Mil Alas: cae la noche sobre un área enorme, miles de cuervos la recorren, un círculo se abre en el cielo
      * y un cuervo colosal de pura magia se lanza contra el suelo, dejando un cráter corrosivo.
      */
     public static int noche(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
-        final double radius = 56.0;
+        final double radius = 90.0;
         final int duration = 320;
         final int DIVE = 200;
         final int IMPACT = 228;
@@ -423,13 +554,22 @@ public final class UltimateSpells {
                 lv.sendParticles(i % 3 == 0 ? PURPLE : BLACK, pos.x + Math.cos(ang) * r, pos.y + 2 + lv.random.nextDouble() * 24.0,
                         pos.z + Math.sin(ang) * r, 1, 0.0, 0.0, 0.0, 0.0);
             }
-            if (age % 20 == 0 && age < DIVE) {
+            if (age % 10 == 0 && age < IMPACT + 2) {
                 for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, area, x -> MagicUtil.canHurt(x, player))) {
                     if (e.position().subtract(pos).horizontalDistanceSqr() < radius * radius) {
-                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
-                        e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
-                        MagicManager.hurtNoCharge(e, lv.damageSources().indirectMagic(player, player), 2.5f);
-                        e.invulnerableTime = 0;
+                        // aturdimiento: nadie puede huir de la noche (inmóvil, sin saltar, brillando)
+                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 9, false, true));
+                        e.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, 128, false, false));
+                        e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false));
+                        e.setDeltaMovement(0.0, Math.min(0.0, e.getDeltaMovement().y), 0.0);
+                        e.hurtMarked = true;
+                        if (e instanceof net.minecraft.world.entity.Mob mob) {
+                            mob.getNavigation().stop();
+                        }
+                        if (age % 20 == 0 && age < DIVE) {
+                            MagicManager.hurtNoCharge(e, lv.damageSources().indirectMagic(player, player), 2.5f);
+                            e.invulnerableTime = 0;
+                        }
                     }
                 }
             }
@@ -445,7 +585,7 @@ public final class UltimateSpells {
                 lv.playSound(null, pos.x, pos.y + 20, pos.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 12.0f, 0.4f);
             }
             if (age == IMPACT) {
-                corrode(lv, pos, 15);
+                acidPit(lv, pos, player);
                 changeBiome(lv, pos, 36, net.minecraft.world.level.biome.Biomes.BASALT_DELTAS);
                 lv.playSound(null, pos.x, pos.y, pos.z, ModSounds.NOCHE_IMPACT.get(), SoundSource.PLAYERS, 16.0f, 1.0f);
                 lv.playSound(null, pos.x, pos.y, pos.z, SoundEvents.WITHER_DEATH, SoundSource.PLAYERS, 14.0f, 0.5f);

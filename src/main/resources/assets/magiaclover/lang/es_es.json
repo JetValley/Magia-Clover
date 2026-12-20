@@ -2,6 +2,7 @@
   "itemGroup.magiaclover": "Magia Clover",
   "item.magiaclover.grimorio": "Grimorio",
   "block.magiaclover.altar_grimorios": "Altar de Grimorios",
+  "block.magiaclover.estanteria_magica": "Estantería Mágica",
   "key.categories.magiaclover": "Magia Clover",
   "key.magiaclover.open": "Abrir grimorio",
   "key.magiaclover.cast": "Lanzar hechizo",
@@ -59,5 +60,14 @@
   "subtitles.magiaclover.latigo_whip": "Látigo de enredaderas",
   "subtitles.magiaclover.dionea_bite": "Mordida de dionea",
   "subtitles.magiaclover.ojo_dive": "Picada del cuervo",
-  "subtitles.magiaclover.cesta_bloom": "Flores sanadoras"
+  "subtitles.magiaclover.cesta_bloom": "Flores sanadoras",
+  "item.magiaclover.escoba": "Escoba",
+  "key.magiaclover.broom": "Montar / bajar de la escoba",
+  "key.magiaclover.broom_pose": "Cambiar pose de vuelo",
+  "key.magiaclover.broom_menu": "Mejoras de la escoba",
+  "entity.magiaclover.escoba": "Escoba",
+  "curios.identifier.broom": "Escoba",
+  "curios.identifier.grimoire": "Grimorio",
+  "block.magiaclover.acido": "Ácido",
+  "fluid_type.magiaclover.acido": "Ácido"
 }

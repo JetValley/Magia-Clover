@@ -27,6 +27,18 @@ public final class ClientHooks {
         com.jetvalley.magiaclover.client.render.SunflowerFx.spawn(packet);
     }
 
+    /** Aliados del grupo del jugador local (se marcan sobre su nombre). */
+    public static final java.util.Set<java.util.UUID> ALLIES = new java.util.HashSet<>();
+
+    public static void partySync(com.jetvalley.magiaclover.network.PartySyncPacket packet) {
+        ALLIES.clear();
+        ALLIES.addAll(packet.members);
+    }
+
+    public static void towerSync(com.jetvalley.magiaclover.network.TowerSyncPacket packet) {
+        com.jetvalley.magiaclover.client.render.TowerBooks.sync(packet);
+    }
+
     public static void sunflowerAim(com.jetvalley.magiaclover.network.SunflowerAimPacket packet) {
         com.jetvalley.magiaclover.client.render.SunflowerFx.aim(packet);
     }

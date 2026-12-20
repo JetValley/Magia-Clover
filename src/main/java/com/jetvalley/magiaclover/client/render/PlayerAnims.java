@@ -51,6 +51,8 @@ public final class PlayerAnims {
             case "doctor_cuervo" -> 26;
             case "noche_mil_alas" -> 44;
             case "girasol" -> 150;
+            case "subir_escoba" -> 12;
+            case "bajar_escoba" -> 14;
             default -> 0;
         };
     }
@@ -66,6 +68,10 @@ public final class PlayerAnims {
         int d = duration(name);
         if (d > 0) {
             ACTIVE.put(entityId, new Anim(name, d));
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.level != null && mc.level.getEntity(entityId) instanceof AbstractClientPlayer ap) {
+                SpellAnimsPA.start(ap, name, d);
+            }
         }
     }
 
@@ -186,6 +192,19 @@ public final class PlayerAnims {
                 spin = 360 * ease(p);
                 lift = 0.45f * bump(p, 0f, 1f);
             }
+            case "subir_escoba" -> {
+                r = ArmPose.THROW_SPEAR;
+                l = ArmPose.THROW_SPEAR;
+                lean = -22 * bump(p, 0f, 0.6f);
+                twist = 25 * (1 - ease(p * 1.6f));
+            }
+            case "bajar_escoba" -> {
+                r = ArmPose.BLOCK;
+                l = ArmPose.BLOCK;
+                lean = 18 * bump(p, 0f, 0.7f);
+                spin = 180 * ease(p);
+                crouch = 0.3f * bump(p, 0.6f, 1f);
+            }
             case "girasol" -> {
                 r = ArmPose.TOOT_HORN;
                 l = ArmPose.TOOT_HORN;
@@ -211,6 +230,10 @@ public final class PlayerAnims {
         if (!(event.getEntity() instanceof AbstractClientPlayer pl)) {
             return;
         }
+        if (pl.getVehicle() instanceof com.jetvalley.magiaclover.entity.BroomEntity broom) {
+            BroomRider.pre(event, pl, broom);
+            return;
+        }
         Anim a = ACTIVE.get(pl.getId());
         if (a == null || !(event.getRenderer().getModel() instanceof PlayerModel<?> model)) {
             return;
@@ -230,6 +253,7 @@ public final class PlayerAnims {
     }
 
     public static void post(RenderLivingEvent.Post<?, ?> event) {
+        BroomRider.post(event);
         if (event.getEntity() instanceof AbstractClientPlayer pl && ACTIVE.containsKey(pl.getId())
                 && event.getRenderer().getModel() instanceof PlayerModel<?> && pushed) {
             event.getPoseStack().popPose();

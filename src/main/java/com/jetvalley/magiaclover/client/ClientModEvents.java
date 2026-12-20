@@ -34,6 +34,19 @@ public final class ClientModEvents {
     public static final KeyMapping PREV = new KeyMapping("key.magiaclover.prev",
             InputConstants.KEY_Z, CATEGORY);
 
+    public static final KeyMapping BROOM = new KeyMapping("key.magiaclover.broom",
+            InputConstants.KEY_V, CATEGORY);
+    public static final KeyMapping BROOM_POSE = new KeyMapping("key.magiaclover.broom_pose",
+            InputConstants.KEY_B, CATEGORY);
+    public static final KeyMapping BROOM_MENU = new KeyMapping("key.magiaclover.broom_menu",
+            InputConstants.KEY_N, CATEGORY);
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOM.get(),
+                com.jetvalley.magiaclover.client.render.BroomRenderer::new);
+    }
+
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN);
@@ -41,18 +54,40 @@ public final class ClientModEvents {
         event.register(CAST);
         event.register(NEXT);
         event.register(PREV);
+        event.register(BROOM);
+        event.register(BROOM_POSE);
+        event.register(BROOM_MENU);
     }
 
     @SubscribeEvent
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("magia_mana", (gui, graphics, partialTick, width, height) ->
                 ManaOverlay.render(graphics, width, height));
+        event.registerAboveAll("magia_stamina", (gui, graphics, partialTick, width, height) -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player != null && mc.player.getVehicle() instanceof com.jetvalley.magiaclover.entity.BroomEntity b && b.pilot() == mc.player) {
+                float r = Math.max(0f, Math.min(1f, b.getStamina() / b.maxStamina()));
+                int w = 90;
+                int x = width / 2 - w / 2;
+                int y = height - 56;
+                graphics.fill(x - 1, y - 1, x + w + 1, y + 5, 0xCC000000);
+                int col = r > 0.3f ? 0xFF7BD66B : 0xFFE0643C;
+                graphics.fill(x, y, x + (int) (w * r), y + 4, col);
+                graphics.drawCenteredString(mc.font, "Aguante de vuelo", width / 2, y - 10, 0xFFE8DCC0);
+            }
+        });
         event.registerAboveAll("magia_title", (gui, graphics, partialTick, width, height) ->
                 UltimateTitle.render(graphics, partialTick, width, height));
     }
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(com.jetvalley.magiaclover.client.render.BroomAnims::register);
+        event.enqueueWork(com.jetvalley.magiaclover.client.render.SpellAnimsPA::register);
+        event.enqueueWork(() -> {
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(com.jetvalley.magiaclover.registry.ModFluids.ACID.get(), net.minecraft.client.renderer.RenderType.translucent());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(com.jetvalley.magiaclover.registry.ModFluids.ACID_FLOWING.get(), net.minecraft.client.renderer.RenderType.translucent());
+        });
         event.enqueueWork(() -> ItemProperties.register(ModItems.GRIMOIRE.get(),
                 new ResourceLocation(MagiaClover.MODID, "book"),
                 (stack, level, entity, seed) -> {

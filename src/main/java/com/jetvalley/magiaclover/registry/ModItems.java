@@ -19,8 +19,14 @@ public final class ModItems {
     public static final RegistryObject<Item> HOLSTER = ITEMS.register("funda",
             () -> new Item(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> BROOM = ITEMS.register("escoba",
+            () -> new com.jetvalley.magiaclover.item.BroomItem(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<Item> ALTAR_ITEM = ITEMS.register("altar_grimorios",
             () -> new BlockItem(ModBlocks.ALTAR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> MAGIC_SHELF_ITEM = ITEMS.register("estanteria_magica",
+            () -> new BlockItem(ModBlocks.MAGIC_SHELF.get(), new Item.Properties()));
 
     private ModItems() {
     }

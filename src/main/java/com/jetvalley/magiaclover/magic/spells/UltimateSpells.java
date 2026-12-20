@@ -82,6 +82,17 @@ public final class UltimateSpells {
     }
 
     /** Arrasa el terreno en un disco: limpia lo que hay encima (árboles, construcciones), excava y deja el suelo chamuscado. */
+    /** Arranca la vegetación (pasto, flores, arbustos, nieve) que queda sobre la superficie. */
+    private static void clearPlants(ServerLevel level, int x, int top, int z, BlockPos.MutableBlockPos pos) {
+        for (int y = top + 1; y <= top + 4; y++) {
+            pos.set(x, y, z);
+            BlockState st = level.getBlockState(pos);
+            if (!st.isAir() && st.getFluidState().isEmpty() && st.getDestroySpeed(level, pos) == 0.0f && level.getBlockEntity(pos) == null) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+        }
+    }
+
     private static void devastate(ServerLevel level, Vec3 center, int radius, int depthMax) {
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
@@ -100,6 +111,7 @@ public final class UltimateSpells {
                 int x = cx + dx;
                 int z = cz + dz;
                 int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+                clearPlants(level, x, top, z, pos);
                 int depth = Math.round(depthMax * f * f);
                 int bottom = top - depth;
                 for (int y = top; y > bottom; y--) {
@@ -139,6 +151,7 @@ public final class UltimateSpells {
         final Vec3[] aimLive = {groundOf(level, MagicUtil.trace(player, look, 80).end())};
         final Vec3[] lock = {null};
 
+        level.playSound(null, base.x, base.y + 10, base.z, ModSounds.GIRASOL_GROW.get(), SoundSource.PLAYERS, 8.0f, 1.0f);
         level.playSound(null, base.x, base.y, base.z, SoundEvents.BIG_DRIPLEAF_PLACE, SoundSource.PLAYERS, 4.0f, 0.5f);
         level.playSound(null, base.x, base.y, base.z, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 4.0f, 0.4f);
         com.jetvalley.magiaclover.network.ModNetwork.CHANNEL.send(
@@ -188,7 +201,7 @@ public final class UltimateSpells {
                     lv.sendParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
                 }
                 if (age == SunflowerPath.CHARGE0) {
-                    lv.playSound(null, head.x, head.y, head.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 10.0f, 0.5f);
+                    lv.playSound(null, head.x, head.y, head.z, ModSounds.GIRASOL_CHARGE.get(), SoundSource.PLAYERS, 12.0f, 1.0f);
                 }
                 if (age % 8 == 0) {
                     lv.playSound(null, head.x, head.y, head.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 10.0f, (float) (0.5 + 1.5 * p));
@@ -200,7 +213,7 @@ public final class UltimateSpells {
             if (age >= SunflowerPath.BEAM0 && age < SunflowerPath.BEAM1 && lock[0] != null) {
                 Vec3 imp = groundOf(lv, SunflowerPath.sweep(lock[0], forward.x, forward.z, age).add(0, 40, 0));
                 if (age == SunflowerPath.BEAM0) {
-                    lv.playSound(null, imp.x, imp.y, imp.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 12.0f, 0.5f);
+                    lv.playSound(null, imp.x, imp.y, imp.z, ModSounds.GIRASOL_BEAM.get(), SoundSource.PLAYERS, 14.0f, 1.0f);
                     lv.playSound(null, head.x, head.y, head.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 12.0f, 0.5f);
                     lv.sendParticles(ParticleTypes.FLASH, head.x, head.y, head.z, 1, 0.0, 0.0, 0.0, 0.0);
                 }
@@ -216,10 +229,10 @@ public final class UltimateSpells {
                     devastate(lv, imp, 11, 5);
                 }
                 if (age % 4 == 0) {
-                    for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(imp, imp).inflate(11.0, 16.0, 11.0),
+                    for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(imp, imp).inflate(14.0, 18.0, 14.0),
                             x -> MagicUtil.canHurt(x, player))) {
                         e.invulnerableTime = 0;
-                        MagicManager.hurtNoCharge(e, lv.damageSources().indirectMagic(player, player), 40.0f);
+                        MagicManager.hurtNoCharge(e, lv.damageSources().indirectMagic(player, player), 120.0f);
                         e.push(0.0, 0.9, 0.0);
                         e.hurtMarked = true;
                         e.setSecondsOnFire(6);
@@ -238,7 +251,7 @@ public final class UltimateSpells {
                 lv.sendParticles(ParticleTypes.LAVA, imp.x, imp.y + 1.0, imp.z, 8, 4.0, 1.0, 4.0, 0.0);
                 lv.sendParticles(ParticleTypes.END_ROD, imp.x, imp.y + 2.0, imp.z, 20, 4.0, 3.0, 4.0, 0.4);
                 if (age == SunflowerPath.BEAM1 - 15) {
-                    lv.playSound(null, imp.x, imp.y, imp.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 12.0f, 0.6f);
+                    lv.playSound(null, imp.x, imp.y, imp.z, ModSounds.GIRASOL_POWERDOWN.get(), SoundSource.PLAYERS, 14.0f, 1.0f);
                     lv.playSound(null, head.x, head.y, head.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 12.0f, 0.5f);
                 }
             }
@@ -340,16 +353,21 @@ public final class UltimateSpells {
         int[] pattern = {3, 4, 1, 2};
         Block[] dark = {Blocks.COAL_BLOCK, Blocks.BLACK_CONCRETE, Blocks.DEEPSLATE, Blocks.GRAY_CONCRETE, Blocks.BLACKSTONE};
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
+        final int wide = radius + 14;
+        for (int dx = -wide; dx <= wide; dx++) {
+            for (int dz = -wide; dz <= wide; dz++) {
                 int d2 = dx * dx + dz * dz;
+                if (d2 > wide * wide) {
+                    continue;
+                }
+                int x = cx + dx;
+                int z = cz + dz;
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+                clearPlants(level, x, top, z, pos);
                 if (d2 > r2) {
                     continue;
                 }
                 float f = 1.0f - d2 / (float) r2;
-                int x = cx + dx;
-                int z = cz + dz;
-                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
                 int ring = Math.floorMod((int) Math.floor(Math.sqrt(d2) / 2.0), 4);
                 int depth = Math.round(pattern[ring] * (float) Math.sqrt(f) * (0.4f + 0.6f * f));
                 int bottom = top - depth;
@@ -388,6 +406,7 @@ public final class UltimateSpells {
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, 1));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, duration, 4));
         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, duration, 0));
+        level.playSound(null, player.blockPosition(), ModSounds.NOCHE_WINGS.get(), SoundSource.PLAYERS, 10.0f, 1.0f);
         level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 6.0f, 0.5f);
         level.playSound(null, player.blockPosition(), ModSounds.CROW_FLOCK.get(), SoundSource.PLAYERS, 6.0f, 0.7f);
 
@@ -428,7 +447,7 @@ public final class UltimateSpells {
             if (age == IMPACT) {
                 corrode(lv, pos, 15);
                 changeBiome(lv, pos, 36, net.minecraft.world.level.biome.Biomes.BASALT_DELTAS);
-                lv.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 14.0f, 0.4f);
+                lv.playSound(null, pos.x, pos.y, pos.z, ModSounds.NOCHE_IMPACT.get(), SoundSource.PLAYERS, 16.0f, 1.0f);
                 lv.playSound(null, pos.x, pos.y, pos.z, SoundEvents.WITHER_DEATH, SoundSource.PLAYERS, 14.0f, 0.5f);
                 lv.playSound(null, pos.x, pos.y, pos.z, ModSounds.CROW_OMEN.get(), SoundSource.PLAYERS, 14.0f, 0.4f);
                 lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, pos.x, pos.y + 1.0, pos.z, 6, 5.0, 1.0, 5.0, 0.0);
@@ -439,10 +458,13 @@ public final class UltimateSpells {
                                 pos.z + Math.sin(a) * r, 1, 0.0, 0.4, 0.0, 0.05);
                     }
                 }
-                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(22.0, 12.0, 22.0),
+                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(radius, 30.0, radius),
                         x -> MagicUtil.canHurt(x, player))) {
                     e.invulnerableTime = 0;
-                    MagicManager.hurtNoCharge(e, lv.damageSources().indirectMagic(player, player), 60.0f);
+                    double dist = Math.sqrt((e.getX() - pos.x) * (e.getX() - pos.x) + (e.getZ() - pos.z) * (e.getZ() - pos.z));
+                    // devastador en el centro (300) y aún enorme en el borde de la noche (80)
+                    float dmg = (float) Math.max(80.0, Math.min(300.0, 300.0 - (dist - 22.0) * 6.5));
+                    MagicManager.hurtNoCharge(e, lv.damageSources().indirectMagic(player, player), dmg);
                     e.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 1));
                     e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
                     Vec3 push = e.position().subtract(pos).multiply(1, 0, 1);

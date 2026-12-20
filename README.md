@@ -21,6 +21,12 @@ Incluye:
   - Girasol: planta gigante de 28 bloques, carga, rayo con cráter (respeta `mobGriefing`) y luego pétalos que curan.
   - Noche de Mil Alas: 12 s de noche con cuervos, tajos continuos y un tajo final.
 
+### Novedades de la v0.4.1
+- Sonidos propios para el Girasol, la Noche de Mil Alas, el Cañón, el Látigo, la Dionea, el Ojo de Cuervo y la Cesta.
+- Animación al guardar el grimorio (se cierra y baja a la funda).
+- La Noche de Mil Alas y el Girasol hacen mucho más daño, y la Noche arranca también el pasto y las flores.
+- Se mantiene el modelo 3D del grimorio de la v0.3.0.
+
 ### Novedades de la v0.4.0
 - **Requiere Curios API** (mod aparte, Forge 1.20.1, 5.14+): el grimorio se equipa en su propia ranura "Grimorio" (inventario, pestaña de Curios). Todos los jugadores deben tener Curios y el mismo `.jar`.
 - **Tecla C**: saca o guarda el grimorio. Solo puedes lanzar hechizos con el grimorio equipado y abierto.

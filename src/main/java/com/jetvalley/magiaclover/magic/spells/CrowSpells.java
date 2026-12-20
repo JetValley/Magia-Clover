@@ -191,7 +191,7 @@ public final class CrowSpells {
                 lv.sendParticles(ParticleTypes.EXPLOSION, land.x, land.y + 0.3, land.z, 3, 1.0, 0.2, 1.0, 0.0);
                 lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, land.x, land.y + 0.3, land.z, 1, 0.0, 0.0, 0.0, 0.0);
                 lv.sendParticles(PURPLE, land.x, land.y + 0.3, land.z, 40, 1.8, 0.2, 1.8, 0.05);
-                lv.playSound(null, net.minecraft.core.BlockPos.containing(land), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.2f, 1.3f);
+                lv.playSound(null, net.minecraft.core.BlockPos.containing(land), ModSounds.OJO_DIVE.get(), SoundSource.PLAYERS, 1.6f, 1.0f);
                 lv.playSound(null, net.minecraft.core.BlockPos.containing(land), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0f, 0.6f);
                 for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(land, land).inflate(3.5, 2.0, 3.5),
                         x -> MagicUtil.canHurt(x, player) || x == target)) {

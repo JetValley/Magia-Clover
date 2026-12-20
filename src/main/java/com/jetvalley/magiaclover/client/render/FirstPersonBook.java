@@ -25,11 +25,12 @@ public final class FirstPersonBook {
             return;
         }
         ClientBooks.Entry entry = ClientBooks.get(mc.player.getUUID());
-        if (entry == null || entry.state != BookVisuals.DRAWN || entry.stack.isEmpty()) {
+        if (entry == null || (entry.state != BookVisuals.DRAWN && entry.stow <= 0) || entry.stack.isEmpty()) {
             return;
         }
         float time = mc.player.tickCount + event.getPartialTick();
-        float rise = Mth.clamp((entry.age + event.getPartialTick()) / 10.0f, 0.0f, 1.0f);
+        float rise = entry.stow > 0 ? Mth.clamp((entry.stow - event.getPartialTick()) / ClientBooks.STOW_TICKS, 0.0f, 1.0f)
+                : Mth.clamp((entry.age + event.getPartialTick()) / 10.0f, 0.0f, 1.0f);
         rise = rise * rise * (3.0f - 2.0f * rise);
         PoseStack ps = event.getPoseStack();
         ps.pushPose();

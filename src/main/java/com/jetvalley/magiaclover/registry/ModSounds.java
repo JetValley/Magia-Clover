@@ -20,6 +20,18 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> CROW_FLOCK = reg("crow_flock");
     public static final RegistryObject<SoundEvent> CROW_OMEN = reg("crow_omen");
 
+    public static final RegistryObject<SoundEvent> GIRASOL_GROW = reg("girasol_grow");
+    public static final RegistryObject<SoundEvent> GIRASOL_CHARGE = reg("girasol_charge");
+    public static final RegistryObject<SoundEvent> GIRASOL_BEAM = reg("girasol_beam");
+    public static final RegistryObject<SoundEvent> GIRASOL_POWERDOWN = reg("girasol_powerdown");
+    public static final RegistryObject<SoundEvent> NOCHE_WINGS = reg("noche_wings");
+    public static final RegistryObject<SoundEvent> NOCHE_IMPACT = reg("noche_impact");
+    public static final RegistryObject<SoundEvent> CANON_SHOT = reg("canon_shot");
+    public static final RegistryObject<SoundEvent> LATIGO_WHIP = reg("latigo_whip");
+    public static final RegistryObject<SoundEvent> DIONEA_BITE = reg("dionea_bite");
+    public static final RegistryObject<SoundEvent> OJO_DIVE = reg("ojo_dive");
+    public static final RegistryObject<SoundEvent> CESTA_BLOOM = reg("cesta_bloom");
+
     private ModSounds() {
     }
 }

@@ -45,11 +45,12 @@ public class GrimoireLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         ps.pushPose();
         this.getParentModel().body.translateAndRotate(ps);
 
-        if (entry.state == BookVisuals.DRAWN) {
+        if (entry.state == BookVisuals.DRAWN || entry.stow > 0) {
             float bob = Mth.sin(ageInTicks * 0.08f) * 0.035f;
             float sway = Mth.sin(ageInTicks * 0.05f) * 4.0f;
             // Sale de la cadera hacia arriba durante medio segundo
-            float rise = Mth.clamp((entry.age + partialTick) / 10.0f, 0.0f, 1.0f);
+            float rise = entry.stow > 0 ? Mth.clamp((entry.stow - partialTick) / ClientBooks.STOW_TICKS, 0.0f, 1.0f)
+                    : Mth.clamp((entry.age + partialTick) / 10.0f, 0.0f, 1.0f);
             rise = rise * rise * (3.0f - 2.0f * rise);
             float x = Mth.lerp(rise, -0.34f, -0.72f);
             float y = Mth.lerp(rise, 0.66f, 0.30f) + bob;
@@ -69,6 +70,18 @@ public class GrimoireLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             }
             BookRenderer.render(ps, buffers, LightTexture.FULL_BRIGHT, entry.book, entry.leaves,
                     ClientBooks.openAmount(entry, partialTick), fl, ageInTicks, spell);
+            if (entry.stow > 0) {
+                // la funda sigue en su sitio, vacía, mientras el libro baja hacia ella
+                ps.popPose();
+                ps.pushPose();
+                this.getParentModel().body.translateAndRotate(ps);
+                ps.translate(-0.33f, 0.68f, 0.02f);
+                ps.mulPose(Axis.YP.rotationDegrees(-90.0f));
+                ps.mulPose(Axis.ZP.rotationDegrees(180.0f));
+                ps.scale(0.5f, 0.5f, 0.5f);
+                items.renderStatic(holsterStack(), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
+                        ps, buffers, player.level(), player.getId());
+            }
         } else {
             ps.translate(-0.33f, 0.68f, 0.02f);
             ps.mulPose(Axis.YP.rotationDegrees(-90.0f));

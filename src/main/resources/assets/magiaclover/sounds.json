@@ -1,6 +1,94 @@
 {
-  "crow_caw": {"subtitle": "subtitles.magiaclover.crow_caw", "sounds": ["magiaclover:crow_caw1", "magiaclover:crow_caw2", "magiaclover:crow_caw3"]},
-  "crow_wings": {"subtitle": "subtitles.magiaclover.crow_wings", "sounds": ["magiaclover:crow_wings"]},
-  "crow_flock": {"subtitle": "subtitles.magiaclover.crow_flock", "sounds": ["magiaclover:crow_flock"]},
-  "crow_omen": {"subtitle": "subtitles.magiaclover.crow_omen", "sounds": ["magiaclover:crow_omen"]}
+ "crow_caw": {
+  "subtitle": "subtitles.magiaclover.crow_caw",
+  "sounds": [
+   "magiaclover:crow_caw1",
+   "magiaclover:crow_caw2",
+   "magiaclover:crow_caw3"
+  ]
+ },
+ "crow_wings": {
+  "subtitle": "subtitles.magiaclover.crow_wings",
+  "sounds": [
+   "magiaclover:crow_wings"
+  ]
+ },
+ "crow_flock": {
+  "subtitle": "subtitles.magiaclover.crow_flock",
+  "sounds": [
+   "magiaclover:crow_flock"
+  ]
+ },
+ "crow_omen": {
+  "subtitle": "subtitles.magiaclover.crow_omen",
+  "sounds": [
+   "magiaclover:crow_omen"
+  ]
+ },
+ "girasol_grow": {
+  "subtitle": "subtitles.magiaclover.girasol_grow",
+  "sounds": [
+   "magiaclover:girasol_grow"
+  ]
+ },
+ "girasol_charge": {
+  "subtitle": "subtitles.magiaclover.girasol_charge",
+  "sounds": [
+   "magiaclover:girasol_charge"
+  ]
+ },
+ "girasol_beam": {
+  "subtitle": "subtitles.magiaclover.girasol_beam",
+  "sounds": [
+   "magiaclover:girasol_beam"
+  ]
+ },
+ "girasol_powerdown": {
+  "subtitle": "subtitles.magiaclover.girasol_powerdown",
+  "sounds": [
+   "magiaclover:girasol_powerdown"
+  ]
+ },
+ "noche_wings": {
+  "subtitle": "subtitles.magiaclover.noche_wings",
+  "sounds": [
+   "magiaclover:noche_wings"
+  ]
+ },
+ "noche_impact": {
+  "subtitle": "subtitles.magiaclover.noche_impact",
+  "sounds": [
+   "magiaclover:noche_impact"
+  ]
+ },
+ "canon_shot": {
+  "subtitle": "subtitles.magiaclover.canon_shot",
+  "sounds": [
+   "magiaclover:canon_shot"
+  ]
+ },
+ "latigo_whip": {
+  "subtitle": "subtitles.magiaclover.latigo_whip",
+  "sounds": [
+   "magiaclover:latigo_whip"
+  ]
+ },
+ "dionea_bite": {
+  "subtitle": "subtitles.magiaclover.dionea_bite",
+  "sounds": [
+   "magiaclover:dionea_bite"
+  ]
+ },
+ "ojo_dive": {
+  "subtitle": "subtitles.magiaclover.ojo_dive",
+  "sounds": [
+   "magiaclover:ojo_dive"
+  ]
+ },
+ "cesta_bloom": {
+  "subtitle": "subtitles.magiaclover.cesta_bloom",
+  "sounds": [
+   "magiaclover:cesta_bloom"
+  ]
+ }
 }

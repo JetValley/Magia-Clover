@@ -16,6 +16,8 @@ public final class ClientBooks {
         public final int leaves;
         public final int state;
         public final ItemStack stack;
+        /** Ticks restantes de la animación de guardar el libro (cierra, baja a la cadera y entra en la funda). */
+        public int stow;
         /** Ticks desde que cambió de estado (para animar la salida de la funda). */
         public int age;
         /** Apertura del libro (0 a 1) y su valor anterior, para interpolar. */
@@ -40,7 +42,15 @@ public final class ClientBooks {
         if (packet.state == 0 || packet.book == 0) {
             BOOKS.remove(packet.player);
         } else {
-            BOOKS.put(packet.player, new Entry(packet.book, packet.leaves, packet.state));
+            Entry old = BOOKS.get(packet.player);
+            Entry e = new Entry(packet.book, packet.leaves, packet.state);
+            if (old != null && old.state == com.jetvalley.magiaclover.magic.BookVisuals.DRAWN
+                    && packet.state == com.jetvalley.magiaclover.magic.BookVisuals.SHEATHED && old.book == packet.book) {
+                e.stow = STOW_TICKS;
+                e.open = old.open;
+                e.openPrev = old.open;
+            }
+            BOOKS.put(packet.player, e);
         }
     }
 
@@ -51,6 +61,9 @@ public final class ClientBooks {
     public static void tick() {
         for (Entry e : BOOKS.values()) {
             e.age++;
+            if (e.stow > 0) {
+                e.stow--;
+            }
             e.openPrev = e.open;
             float target = e.state == com.jetvalley.magiaclover.magic.BookVisuals.DRAWN && e.age > 6 ? 1.0f : 0.0f;
             e.open += Math.max(-0.12f, Math.min(0.08f, target - e.open));
@@ -61,6 +74,7 @@ public final class ClientBooks {
     }
 
     public static final int FLIP_TICKS = 26;
+    public static final int STOW_TICKS = 16;
 
     public static void startFlip(UUID id, String oldSpell) {
         Entry e = BOOKS.get(id);

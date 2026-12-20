@@ -57,8 +57,8 @@ public final class PlantSpells {
             target.hurt(level.damageSources().indirectMagic(player, player), 10.0f * pw);
         }
         com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "canon_flor", start, end, 16);
-        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
-                SoundSource.PLAYERS, 1.0f, 1.4f);
+        level.playSound(null, player.blockPosition(), com.jetvalley.magiaclover.registry.ModSounds.CANON_SHOT.get(),
+                SoundSource.PLAYERS, 1.2f, 1.0f);
         return def.cooldown;
     }
 
@@ -98,7 +98,7 @@ public final class PlantSpells {
         });
         target.hurtMarked = true;
 
-        level.playSound(null, player.blockPosition(), SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 1.0f, 0.8f);
+        level.playSound(null, player.blockPosition(), com.jetvalley.magiaclover.registry.ModSounds.LATIGO_WHIP.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
         return def.cooldown;
     }
 
@@ -143,7 +143,7 @@ public final class PlantSpells {
                                 prey.hurtMarked = true;
                                 lv2.sendParticles(ParticleTypes.CRIT, prey.getX(), prey.getY() + 1.0, prey.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
                                 lv2.playSound(null, prey.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8f, 0.6f);
-                                lv2.playSound(null, prey.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 1.0f, 0.6f);
+                                lv2.playSound(null, prey.blockPosition(), com.jetvalley.magiaclover.registry.ModSounds.DIONEA_BITE.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
                             }
                         });
                     }
@@ -214,7 +214,7 @@ public final class PlantSpells {
                 }
             }
         });
-        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, 1.0f, 1.0f);
+        level.playSound(null, player.blockPosition(), com.jetvalley.magiaclover.registry.ModSounds.CESTA_BLOOM.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
         return def.cooldown;
     }
 

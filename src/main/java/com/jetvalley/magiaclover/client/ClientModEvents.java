@@ -8,6 +8,10 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
+import com.jetvalley.magiaclover.client.render.GrimoireLayer;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -50,6 +54,29 @@ public final class ClientModEvents {
                     CompoundTag tag = stack.getTag();
                     return tag == null ? 0.0f : (float) tag.getInt("book");
                 }));
+        event.enqueueWork(() -> ItemProperties.register(ModItems.GRIMOIRE.get(),
+                new ResourceLocation(MagiaClover.MODID, "leaves"),
+                (stack, level, entity, seed) -> {
+                    CompoundTag tag = stack.getTag();
+                    return tag == null ? 0.0f : (float) tag.getInt("leaves");
+                }));
+    }
+
+    @SubscribeEvent
+    public static void registerLayerDefs(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.GrimoireBookModel.LAYER,
+                com.jetvalley.magiaclover.client.render.GrimoireBookModel::createLayer);
+    }
+
+    @SubscribeEvent
+    public static void addLayers(EntityRenderersEvent.AddLayers event) {
+        for (String skin : event.getSkins()) {
+            PlayerRenderer renderer = event.getSkin(skin);
+            if (renderer != null) {
+                renderer.addLayer(new GrimoireLayer(renderer));
+                renderer.addLayer(new com.jetvalley.magiaclover.client.render.SpellPropsLayer(renderer));
+            }
+        }
     }
 
     private ClientModEvents() {

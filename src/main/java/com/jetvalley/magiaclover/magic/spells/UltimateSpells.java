@@ -5,6 +5,7 @@ import com.jetvalley.magiaclover.magic.MagicUtil;
 import com.jetvalley.magiaclover.magic.PlayerMagic;
 import com.jetvalley.magiaclover.magic.SpellDef;
 import com.jetvalley.magiaclover.magic.ZoneManager;
+import com.jetvalley.magiaclover.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -93,64 +94,16 @@ public final class UltimateSpells {
         final Vec3 sideDir = forward.cross(new Vec3(0, 1, 0)).normalize();
 
         level.playSound(null, base.x, base.y, base.z, SoundEvents.BIG_DRIPLEAF_PLACE, SoundSource.PLAYERS, 3.0f, 0.5f);
+        com.jetvalley.magiaclover.network.ModNetwork.CHANNEL.send(
+                net.minecraftforge.network.PacketDistributor.NEAR.with(() -> new net.minecraftforge.network.PacketDistributor.TargetPoint(
+                        base.x, base.y, base.z, 160, level.dimension())),
+                new com.jetvalley.magiaclover.network.SunflowerFxPacket(base.x, base.y, base.z, aim.x, aim.y, aim.z,
+                        (float) forward.x, (float) forward.z));
 
-        ZoneManager.add(level, () -> base, 250, (lv, pos, age) -> {
-            double top = SUNFLOWER_HEIGHT * Math.min(1.0, age / 60.0);
-
-            // Tallo
-            if (age < 60) {
-                for (int i = 0; i < 8; i++) {
-                    lv.sendParticles(STEM, pos.x, pos.y + lv.random.nextDouble() * top, pos.z, 1, 0.12, 0.0, 0.12, 0.0);
-                }
-                lv.sendParticles(LEAF, pos.x, pos.y + top, pos.z, 3, 0.3, 0.3, 0.3, 0.0);
-            } else if (age % 4 == 0) {
-                for (double y = 0; y <= SUNFLOWER_HEIGHT; y += 1.0) {
-                    lv.sendParticles(STEM, pos.x, pos.y + y, pos.z, 1, 0.1, 0.0, 0.1, 0.0);
-                }
-            }
-            // Hojas grandes
-            if (age % 4 == 0) {
-                for (double h : new double[]{7.0, 13.0, 19.0}) {
-                    if (top < h) {
-                        continue;
-                    }
-                    for (int s = -1; s <= 1; s += 2) {
-                        for (double t = 0.5; t <= 4.5; t += 0.5) {
-                            Vec3 p = pos.add(sideDir.scale(s * t)).add(0, h + t * 0.45 - t * t * 0.07, 0);
-                            lv.sendParticles(LEAF, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
-                        }
-                    }
-                }
-            }
-
-            // Cabeza: disco de semillas y pétalos, orientada hacia el objetivo
-            if (age >= 55 && age % 3 == 0) {
-                Vec3 d = aim.subtract(head).normalize();
-                Vec3 u = d.cross(new Vec3(0, 1, 0));
-                u = u.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : u.normalize();
-                Vec3 v = u.cross(d).normalize();
-                for (int i = 0; i < 70; i++) {
-                    double r = 3.0 * Math.sqrt(i / 70.0);
-                    double a = i * 2.39996;
-                    Vec3 q = head.add(u.scale(Math.cos(a) * r)).add(v.scale(Math.sin(a) * r));
-                    lv.sendParticles(BROWN, q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
-                }
-                for (int k = 0; k < 18; k++) {
-                    double a = k * Math.PI * 2.0 / 18.0 + age * 0.01;
-                    for (double r = 3.3; r <= 6.8; r += 0.55) {
-                        double wob = Math.sin((r - 3.3) / 3.5 * Math.PI) * 0.12;
-                        for (int side = -1; side <= 1; side += 2) {
-                            double aa = a + side * wob;
-                            Vec3 q = head.add(u.scale(Math.cos(aa) * r)).add(v.scale(Math.sin(aa) * r));
-                            lv.sendParticles(k % 2 == 0 ? YELLOW : ORANGE, q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
-                        }
-                    }
-                }
-            }
-
+        ZoneManager.add(level, () -> base, 290, (lv, pos, age) -> {
             // Carga de energía
-            if (age >= 60 && age < 100) {
-                double p = (age - 60) / 40.0;
+            if (age >= 100 && age < 140) {
+                double p = (age - 100) / 40.0;
                 double radius = 9.0 * (1.0 - p) + 0.8;
                 for (int i = 0; i < 18; i++) {
                     Vec3 dir = new Vec3(lv.random.nextGaussian(), lv.random.nextGaussian(), lv.random.nextGaussian());
@@ -160,16 +113,16 @@ public final class UltimateSpells {
                     Vec3 q = head.add(dir.normalize().scale(radius));
                     lv.sendParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0.0, 0.0, 0.0, 0.0);
                 }
-                if (age == 60) {
+                if (age == 100) {
                     lv.playSound(null, head.x, head.y, head.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 8.0f, 0.6f);
                 }
-                if (age == 80) {
+                if (age == 120) {
                     lv.playSound(null, head.x, head.y, head.z, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 8.0f, 0.5f);
                 }
             }
 
             // Disparo
-            if (age == 100) {
+            if (age == 140) {
                 lv.playSound(null, aim.x, aim.y, aim.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 8.0f, 0.6f);
                 lv.playSound(null, aim.x, aim.y, aim.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 8.0f, 0.8f);
                 for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(aim, aim).inflate(10.0),
@@ -186,10 +139,8 @@ public final class UltimateSpells {
                 lv.sendParticles(ParticleTypes.FLASH, head.x, head.y, head.z, 1, 0.0, 0.0, 0.0, 0.0);
                 lv.sendParticles(ParticleTypes.END_ROD, aim.x, aim.y + 1.0, aim.z, 80, 3.0, 2.0, 3.0, 0.3);
             }
-            if (age >= 100 && age < 125) {
-                MagicUtil.line(lv, head, aim, YELLOW, 0.5);
-                MagicUtil.line(lv, head, aim, ParticleTypes.END_ROD, 0.7);
-                double wave = (age - 100) * 0.7;
+            if (age >= 140 && age < 165) {
+                double wave = (age - 140) * 0.7;
                 for (int i = 0; i < 40; i++) {
                     double a = i * Math.PI * 2.0 / 40.0;
                     lv.sendParticles(ORANGE, aim.x + Math.cos(a) * wave, aim.y + 0.4, aim.z + Math.sin(a) * wave,
@@ -198,7 +149,7 @@ public final class UltimateSpells {
             }
 
             // Pétalos curativos
-            if (age >= 125) {
+            if (age >= 165) {
                 for (int i = 0; i < 10; i++) {
                     double ox = (lv.random.nextDouble() - 0.5) * 32.0;
                     double oz = (lv.random.nextDouble() - 0.5) * 32.0;
@@ -222,6 +173,7 @@ public final class UltimateSpells {
         ServerLevel level = player.serverLevel();
         final double radius = 18.0;
         final int duration = 240;
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "noche_mil_alas", player.position(), player.position(), duration);
 
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 2));
         player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, duration, 0));
@@ -237,6 +189,7 @@ public final class UltimateSpells {
             CrowSpells.infect(level, e, player);
         }
         level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 3.0f, 0.5f);
+        level.playSound(null, player.blockPosition(), ModSounds.CROW_FLOCK.get(), SoundSource.PLAYERS, 3.0f, 0.8f);
 
         ZoneManager.add(level, () -> player.isAlive() ? player.position() : null, duration, (lv, pos, age) -> {
             // Anillos de cuervos
@@ -276,10 +229,12 @@ public final class UltimateSpells {
                     lv.sendParticles(BLACK, e.getX(), e.getY() + 1.0, e.getZ(), 8, 0.4, 0.6, 0.4, 0.0);
                     lv.sendParticles(ParticleTypes.CRIT, e.getX(), e.getY() + 1.0, e.getZ(), 6, 0.3, 0.5, 0.3, 0.2);
                 }
-                lv.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_BITE, SoundSource.PLAYERS, 1.5f, 0.7f);
+                if (age % 30 == 5) {
+                    lv.playSound(null, player.blockPosition(), ModSounds.CROW_CAW.get(), SoundSource.PLAYERS, 1.6f, 0.8f);
+                }
             }
             if (age % 40 == 0) {
-                lv.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_AMBIENT, SoundSource.PLAYERS, 2.0f, 0.5f);
+                lv.playSound(null, player.blockPosition(), ModSounds.CROW_FLOCK.get(), SoundSource.PLAYERS, 2.0f, 0.9f);
             }
 
             // Tajo final
@@ -300,6 +255,7 @@ public final class UltimateSpells {
                     }
                 }
                 lv.playSound(null, player.blockPosition(), SoundEvents.WITHER_DEATH, SoundSource.PLAYERS, 3.0f, 0.7f);
+                lv.playSound(null, player.blockPosition(), ModSounds.CROW_OMEN.get(), SoundSource.PLAYERS, 3.0f, 0.8f);
             }
         });
         return def.cooldown;

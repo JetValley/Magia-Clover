@@ -3,7 +3,7 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
-## Estado: etapa 2 (v0.2.0)
+## Estado: etapa 3 (v0.3.0): visuales y animaciones
 
 Incluye:
 - **Altar de Grimorios**: bloque que entrega un grimorio al azar (Plantas o Cuervos). 3 hojas, con 5 % de probabilidad de 4 hojas (rayo visual y aviso a todos).
@@ -21,7 +21,16 @@ Incluye:
   - Girasol: planta gigante de 28 bloques, carga, rayo con cráter (respeta `mobGriefing`) y luego pétalos que curan.
   - Noche de Mil Alas: 12 s de noche con cuervos, tajos continuos y un tajo final.
 
-Los efectos son de partículas. Los modelos y animaciones llegan después.
+### Novedades de la v0.3.0
+- **Altar animado**: los libros salen de los estantes, giran y bajan hasta ti mostrando hojas, color y tipo.
+- **Grimorio 3D equipable**: flota a tu lado al usarlo y se guarda en una funda en la cadera. Se abre como libro real, pasa varias páginas al cambiar de hechizo y muestra el hechizo en la página. El trébol de la tapa indica 3 o 4 hojas.
+- **Interfaz** del árbol de habilidades rediseñada, con iconos por hechizo.
+- **Círculos mágicos** por libro (verde con plantas, violeta con cuervos; hoja y ojo de cuervo al centro).
+- **Efectos 3D** para todos los hechizos (tallos, flores, dionea, cuervos con plumas, alas, etc.) y el Girasol gigante que brota de raíces en espiral.
+- **Animaciones del jugador** al lanzar (visibles en tercera persona, F5), incluida la jeringa del Remedio del Doctor.
+- Sonidos de cuervo.
+
+Comandos de desarrollo extra (operador): `/magiaclover sfx|sfxat|anim|fx|girasolfx|tune`.
 
 ## Controles
 

@@ -40,6 +40,71 @@ public final class MagiaCommand {
                                         .executes(ctx -> setLevel(ctx.getSource(),
                                                 EntityArgument.getPlayer(ctx, "jugador"),
                                                 IntegerArgumentType.getInteger(ctx, "nivel"))))))
+                .then(Commands.literal("girasolfx")
+                        .executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            var def = com.jetvalley.magiaclover.magic.Spells.get("girasol");
+                            com.jetvalley.magiaclover.magic.spells.UltimateSpells.girasol(pl, MagicCapability.of(pl), def);
+                            return 1;
+                        }))
+                .then(Commands.literal("sfx")
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+                                    var look = pl.getLookAngle();
+                                    var eye = pl.getEyePosition();
+                                    var flat = new net.minecraft.world.phys.Vec3(look.x, 0, look.z).normalize();
+                                    var a = eye.add(look.scale(1.5)).add(0, -0.3, 0);
+                                    var b = a.add(look.scale(id.equals("latigo_vides") ? 8 : 20));
+                                    if (id.equals("dionea_voraz")) {
+                                        a = pl.position().add(flat.scale(3.0));
+                                        b = a.add(flat);
+                                    }
+                                    com.jetvalley.magiaclover.network.SpellFxPacket.send(pl.serverLevel(), id, a, b,
+                                            id.equals("dionea_voraz") ? 160 : 16);
+                                    return 1;
+                                })))
+                .then(Commands.literal("sfxat")
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .then(Commands.argument("a", net.minecraft.commands.arguments.coordinates.Vec3Argument.vec3())
+                                        .then(Commands.argument("b", net.minecraft.commands.arguments.coordinates.Vec3Argument.vec3())
+                                                .executes(ctx -> {
+                                                    String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+                                                    var a = net.minecraft.commands.arguments.coordinates.Vec3Argument.getVec3(ctx, "a");
+                                                    var b = net.minecraft.commands.arguments.coordinates.Vec3Argument.getVec3(ctx, "b");
+                                                    com.jetvalley.magiaclover.network.SpellFxPacket.send(ctx.getSource().getLevel(), id, a, b,
+                                                            id.equals("dionea_voraz") ? 160 : id.equals("canon_flor") ? 16 : id.equals("ojo_cuervo") ? 160 : id.equals("torbellino_cuervos") ? 100 : id.equals("tunica_princesa") ? 600 : id.equals("cesta_flores") ? 120 : id.equals("bandada_fugaz") ? 16 : id.equals("plumas_afiladas") ? 14 : id.equals("poste_flores") ? 70 : 50);
+                                                    return 1;
+                                                })))))
+                .then(Commands.literal("anim")
+                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(ctx -> {
+                                    com.jetvalley.magiaclover.network.SpellAnimPacket.send(ctx.getSource().getPlayerOrException(),
+                                            com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id"));
+                                    return 1;
+                                })))
+                .then(Commands.literal("fx")
+                        .then(Commands.argument("estilo", IntegerArgumentType.integer(0, 3))
+                                .executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    var look = pl.getLookAngle();
+                                    int book = MagicCapability.of(pl).book;
+                                    com.jetvalley.magiaclover.network.ModNetwork.CHANNEL.send(
+                                            net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> pl),
+                                            new com.jetvalley.magiaclover.network.CircleFxPacket(book,
+                                                    IntegerArgumentType.getInteger(ctx, "estilo"), pl.getX(), pl.getY(), pl.getZ(),
+                                                    pl.getEyeHeight(), (float) look.x, (float) look.y, (float) look.z));
+                                    return 1;
+                                })))
+                .then(Commands.literal("tune")
+                        .then(Commands.argument("i", IntegerArgumentType.integer(0, 12))
+                                .then(Commands.argument("v", com.mojang.brigadier.arguments.FloatArgumentType.floatArg())
+                                        .executes(ctx -> {
+                                            com.jetvalley.magiaclover.magic.DebugTune.V[IntegerArgumentType.getInteger(ctx, "i")] =
+                                                    com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "v");
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("autotest").executes(ctx -> SelfTest.run(ctx.getSource())))
                 .then(Commands.literal("carga")
                         .then(Commands.argument("jugador", EntityArgument.player())

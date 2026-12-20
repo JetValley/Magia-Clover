@@ -42,5 +42,10 @@
   "spell.magiaclover.doctor_cuervo.name": "Doctor Cuervo",
   "spell.magiaclover.doctor_cuervo.desc": "Hechizo secreto: durante 25 s alas de cuervo te dan velocidad, saltos y caída lenta, y la peste golpea a los enemigos cercanos.",
   "spell.magiaclover.noche_mil_alas.name": "Noche de Mil Alas",
-  "spell.magiaclover.noche_mil_alas.desc": "Ultimate: cae la noche; miles de cuervos desgarran a los enemigos de la zona y un tajo final los remata."
+  "spell.magiaclover.noche_mil_alas.desc": "Ultimate: cae la noche; miles de cuervos desgarran a los enemigos de la zona y un tajo final los remata.",
+  "subtitles.magiaclover.crow_caw": "Grazna un cuervo",
+  "subtitles.magiaclover.crow_wings": "Aletean cuervos",
+  "subtitles.magiaclover.crow_flock": "Una bandada de cuervos",
+  "subtitles.magiaclover.crow_omen": "Un cuervo grazna con mal presagio",
+  "item.magiaclover.funda": "Funda de grimorio"
 }

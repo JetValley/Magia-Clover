@@ -15,6 +15,10 @@ public final class ModItems {
     public static final RegistryObject<Item> GRIMOIRE = ITEMS.register("grimorio",
             () -> new GrimoireItem(new Item.Properties().stacksTo(1)));
 
+    /** Funda de cuero (solo se dibuja en el costado del jugador; no está en el creativo). */
+    public static final RegistryObject<Item> HOLSTER = ITEMS.register("funda",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<Item> ALTAR_ITEM = ITEMS.register("altar_grimorios",
             () -> new BlockItem(ModBlocks.ALTAR.get(), new Item.Properties()));
 

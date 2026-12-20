@@ -55,6 +55,7 @@ public final class PlantSpells {
             target.invulnerableTime = 0;
             target.hurt(level.damageSources().indirectMagic(player, player), 10.0f);
         }
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "canon_flor", start, end, 16);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
                 SoundSource.PLAYERS, 1.0f, 1.4f);
         return def.cooldown;
@@ -69,7 +70,7 @@ public final class PlantSpells {
         }
         ServerLevel level = player.serverLevel();
         Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0, -0.4, 0);
-        MagicUtil.line(level, hand, MagicUtil.mid(target), DARK_GREEN, 0.35);
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "latigo_vides", hand, MagicUtil.mid(target), 15);
 
         target.invulnerableTime = 0;
         target.hurt(level.damageSources().indirectMagic(player, player), 5.0f);
@@ -89,17 +90,8 @@ public final class PlantSpells {
         Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
         Vec3 base = player.position().add(flat.scale(3.0));
 
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "dionea_voraz", base, base.add(flat), 160);
         ZoneManager.add(level, () -> base, 160, (lv, pos, age) -> {
-            double open = (age % 20 < 4) ? 0.1 : 0.7;
-            for (int i = 0; i < 6; i++) {
-                lv.sendParticles(DARK_GREEN, pos.x, pos.y + i * 0.2, pos.z, 1, 0.03, 0.0, 0.03, 0.0);
-            }
-            for (int k = 0; k < 7; k++) {
-                double along = -0.6 + k * 0.2;
-                Vec3 spot = pos.add(flat.scale(along));
-                lv.sendParticles(RED, spot.x, pos.y + 1.2 + open * 0.5, spot.z, 1, 0.0, 0.0, 0.0, 0.0);
-                lv.sendParticles(RED, spot.x, pos.y + 1.2 - open * 0.5, spot.z, 1, 0.0, 0.0, 0.0, 0.0);
-            }
             if (age % 20 == 10) {
                 LivingEntity best = null;
                 double bestDist = Double.MAX_VALUE;
@@ -139,6 +131,7 @@ public final class PlantSpells {
             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0));
             level.sendParticles(PINK, e.getX(), e.getY() + e.getBbHeight() + 0.3, e.getZ(), 6, 0.2, 0.2, 0.2, 0.0);
             count++;
+            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "poste_flores", e.position(), e.position().add(0, e.getBbHeight(), 0), 70);
         }
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(),
                 25, 1.5, 0.8, 1.5, 0.0);
@@ -151,6 +144,7 @@ public final class PlantSpells {
         ServerLevel level = player.serverLevel();
         for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(8.0))) {
             ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 1));
+            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "cortina_flores", ally.position(), ally.position(), 50);
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8.0;
                 level.sendParticles(PINK, ally.getX() + Math.cos(a) * 1.0, ally.getY() + 0.2 + (i % 4) * 0.5,
@@ -165,6 +159,7 @@ public final class PlantSpells {
     public static int cesta(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
         Vec3 center = player.position();
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "cesta_flores", center, center, 120);
         ZoneManager.add(level, () -> center, 120, (lv, pos, age) -> {
             if (age % 4 == 0) {
                 for (int i = 0; i < 18; i++) {
@@ -195,6 +190,7 @@ public final class PlantSpells {
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, 1));
         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, duration, 1));
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, duration, 0));
+        com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "tunica_princesa", player.position(), player.position(), duration);
         ZoneManager.add(level, () -> player.isAlive() ? player.position() : null, duration, (lv, pos, age) -> {
             for (int i = 0; i < 8; i++) {
                 double a = age * 0.25 + i * Math.PI / 4.0;

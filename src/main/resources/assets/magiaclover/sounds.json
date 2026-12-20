@@ -1,0 +1,6 @@
+{
+  "crow_caw": {"subtitle": "subtitles.magiaclover.crow_caw", "sounds": ["magiaclover:crow_caw1", "magiaclover:crow_caw2", "magiaclover:crow_caw3"]},
+  "crow_wings": {"subtitle": "subtitles.magiaclover.crow_wings", "sounds": ["magiaclover:crow_wings"]},
+  "crow_flock": {"subtitle": "subtitles.magiaclover.crow_flock", "sounds": ["magiaclover:crow_flock"]},
+  "crow_omen": {"subtitle": "subtitles.magiaclover.crow_omen", "sounds": ["magiaclover:crow_omen"]}
+}

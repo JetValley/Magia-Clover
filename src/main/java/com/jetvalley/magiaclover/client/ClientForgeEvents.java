@@ -8,6 +8,11 @@ import com.jetvalley.magiaclover.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
+import com.jetvalley.magiaclover.client.render.AltarAnimations;
+import com.jetvalley.magiaclover.client.render.FirstPersonBook;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -21,6 +26,12 @@ public final class ClientForgeEvents {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
+        AltarAnimations.tick();
+        ClientBooks.tick();
+        com.jetvalley.magiaclover.client.render.MagicCircles.tick();
+        com.jetvalley.magiaclover.client.render.SunflowerFx.tick();
+        com.jetvalley.magiaclover.client.render.SpellFx.tick();
+        com.jetvalley.magiaclover.client.render.PlayerAnims.tick();
         if (mc.player == null) {
             return;
         }
@@ -31,11 +42,15 @@ public final class ClientForgeEvents {
             }
         }
         while (ClientModEvents.NEXT.consumeClick()) {
+            SpellDef before = ClientMagic.selected();
             ClientMagic.selectedIndex++;
+            ClientBooks.startFlip(mc.player.getUUID(), before == null ? null : before.id);
             announceSelected(mc);
         }
         while (ClientModEvents.PREV.consumeClick()) {
+            SpellDef before = ClientMagic.selected();
             ClientMagic.selectedIndex--;
+            ClientBooks.startFlip(mc.player.getUUID(), before == null ? null : before.id);
             announceSelected(mc);
         }
         while (ClientModEvents.CAST.consumeClick()) {
@@ -49,6 +64,54 @@ public final class ClientForgeEvents {
                 }
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onRenderLevel(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            AltarAnimations.render(event.getPoseStack(),
+                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    event.getCamera().getPosition(), event.getPartialTick());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderFx(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            com.jetvalley.magiaclover.client.render.MagicCircles.render(event.getPoseStack(),
+                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.SpellFx.render(event.getPoseStack(),
+                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.SunflowerFx.render(event.getPoseStack(),
+                    Minecraft.getInstance().renderBuffers().bufferSource(),
+                    event.getCamera().getPosition(), event.getPartialTick());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+        com.jetvalley.magiaclover.client.render.PlayerAnims.pre(event);
+    }
+
+    @SubscribeEvent
+    public static void onLivingPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
+        com.jetvalley.magiaclover.client.render.PlayerAnims.post(event);
+    }
+
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        FirstPersonBook.render(event);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientBooks.clear();
+        AltarAnimations.clear();
+        com.jetvalley.magiaclover.client.render.MagicCircles.clear();
+        com.jetvalley.magiaclover.client.render.SunflowerFx.clear();
+        com.jetvalley.magiaclover.client.render.SpellFx.clear();
     }
 
     private static void announceSelected(Minecraft mc) {

@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "6";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MagiaClover.MODID, "main"),
@@ -27,6 +27,36 @@ public final class ModNetwork {
                 .add();
         CHANNEL.messageBuilder(UnlockPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .decoder(buf -> new UnlockPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(AltarAnimPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new AltarAnimPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(PublicBookPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new PublicBookPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(CircleFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new CircleFxPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(SunflowerFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new SunflowerFxPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(SpellAnimPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new SpellAnimPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(SpellFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new SpellFxPacket(buf))
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();

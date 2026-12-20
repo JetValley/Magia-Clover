@@ -5,7 +5,10 @@ import com.jetvalley.magiaclover.magic.PlayerMagic;
 import com.jetvalley.magiaclover.magic.SpellDef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import com.jetvalley.magiaclover.MagiaClover;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 /** Barra de maná y hechizo seleccionado, abajo a la izquierda. */
 public final class ManaOverlay {
@@ -39,11 +42,28 @@ public final class ManaOverlay {
         }
 
         SpellDef selected = ClientMagic.selected();
-        Component label = selected == null
-                ? Component.literal("Sin hechizo listo (G)")
-                : Component.literal("[R] ").append(selected.name());
-        graphics.drawString(mc.font, label, x, y - 24, 0xFFFFFFFF);
+        int fx = x;
+        int fy = y - 46;
+        int bookColor = 0xFF000000 | magic.bookType().color;
+        graphics.fill(fx - 2, fy - 2, fx + 30, fy + 30, 0xFF0E0A08);
+        graphics.fill(fx - 1, fy - 1, fx + 29, fy + 29, selected == null ? 0xFF4A423C : bookColor);
+        graphics.fill(fx, fy, fx + 28, fy + 28, 0xFF1E1713);
+        if (selected != null) {
+            RenderSystem.enableBlend();
+            graphics.blit(ICON_CACHE.computeIfAbsent(selected.id,
+                    k -> new ResourceLocation(MagiaClover.MODID, "textures/gui/spell/" + k + ".png")),
+                    fx + 2, fy + 2, 24, 24, 0, 0, 16, 16, 16, 16);
+            graphics.drawString(mc.font, Component.literal("[R] ").append(selected.name()), fx + 36, fy + 6, 0xFFFFFFFF);
+            int total = ClientMagic.castable().size();
+            graphics.drawString(mc.font, (ClientMagic.selectedIndex + 1) + "/" + total + " · Z/X",
+                    fx + 36, fy + 17, 0xFFB8A888);
+        } else {
+            graphics.drawCenteredString(mc.font, "?", fx + 14, fy + 10, 0xFF6A6058);
+            graphics.drawString(mc.font, "Abre el grimorio (G)", fx + 36, fy + 10, 0xFFB8A888);
+        }
     }
+
+    private static final java.util.Map<String, ResourceLocation> ICON_CACHE = new java.util.HashMap<>();
 
     private ManaOverlay() {
     }

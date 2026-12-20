@@ -1,10 +1,12 @@
 package com.jetvalley.magiaclover.magic;
 
 import com.jetvalley.magiaclover.item.GrimoireItem;
+import com.jetvalley.magiaclover.network.AltarAnimPacket;
 import com.jetvalley.magiaclover.network.ModNetwork;
 import com.jetvalley.magiaclover.network.SyncPacket;
 import com.jetvalley.magiaclover.registry.ModItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +18,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.HashMap;
@@ -120,6 +124,8 @@ public final class MagicManager {
 
     public static void clearRuntimeData() {
         COOLDOWNS.clear();
+        ALTAR_BUSY.clear();
+        BookVisuals.clear();
     }
 
     public static boolean hasGrimoire(ServerPlayer player) {
@@ -156,7 +162,29 @@ public final class MagicManager {
         }
     }
 
-    public static void altarInteract(ServerPlayer player) {
+    private static final java.util.Set<UUID> ALTAR_BUSY = new java.util.HashSet<>();
+    /** Duración total de la animación del altar en ticks (la entrega ocurre al final). */
+    public static final int ALTAR_ANIM_TICKS = 170;
+
+    private static java.util.List<BlockPos> findShelves(ServerLevel level, BlockPos altar) {
+        java.util.List<BlockPos> found = new java.util.ArrayList<>();
+        int r = 7;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dy = -3; dy <= 6; dy++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    BlockPos p = altar.offset(dx, dy, dz);
+                    var block = level.getBlockState(p).getBlock();
+                    if (block == Blocks.BOOKSHELF || block == Blocks.CHISELED_BOOKSHELF) {
+                        found.add(p);
+                    }
+                }
+            }
+        }
+        java.util.Collections.shuffle(found, new java.util.Random(level.random.nextLong()));
+        return found.size() > 12 ? new java.util.ArrayList<>(found.subList(0, 12)) : found;
+    }
+
+    public static void altarInteract(ServerPlayer player, BlockPos altar) {
         PlayerMagic magic = MagicCapability.of(player);
         ServerLevel level = player.serverLevel();
 
@@ -169,30 +197,49 @@ public final class MagicManager {
             }
             return;
         }
+        if (!ALTAR_BUSY.add(player.getUUID())) {
+            player.displayClientMessage(Component.literal("Los libros todavía te están eligiendo..."), true);
+            return;
+        }
 
         BookType type = BookType.values()[level.random.nextInt(BookType.values().length)];
         int leaves = level.random.nextFloat() < FOUR_LEAF_CHANCE ? 4 : 3;
-        giveBook(player, type, leaves);
+        ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                        altar.getX() + 0.5, altar.getY() + 0.5, altar.getZ() + 0.5, 96.0, level.dimension())),
+                new AltarAnimPacket(altar, player.getUUID(), type.id, leaves, level.random.nextLong(), findShelves(level, altar)));
+        level.playSound(null, altar, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.5f, 0.8f);
 
+        final Vec3 center = Vec3.atCenterOf(altar);
+        ZoneManager.add(level, () -> center, ALTAR_ANIM_TICKS + 5, (lv, pos, age) -> {
+            if (age == 138 && leaves == 4 && !player.isRemoved()) {
+                LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(lv);
+                if (bolt != null) {
+                    bolt.moveTo(player.getX(), player.getY(), player.getZ());
+                    bolt.setVisualOnly(true);
+                    lv.addFreshEntity(bolt);
+                }
+            }
+            if (age == ALTAR_ANIM_TICKS) {
+                ALTAR_BUSY.remove(player.getUUID());
+                if (!player.isRemoved() && !MagicCapability.of(player).hasBook()) {
+                    finishAltar(player, type, leaves);
+                }
+            }
+        });
+    }
+
+    private static void finishAltar(ServerPlayer player, BookType type, int leaves) {
+        ServerLevel level = player.serverLevel();
+        giveBook(player, type, leaves);
         level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
         level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.5, player.getZ(),
                 60, 0.6, 0.8, 0.6, 0.5);
-
         Component message = Component.literal("El grimorio eligió a ")
                 .append(player.getDisplayName())
                 .append(Component.literal(": " + leaves + " hojas, "))
                 .append(type.displayName())
                 .withStyle(leaves == 4 ? ChatFormatting.GOLD : ChatFormatting.GREEN);
         player.server.getPlayerList().broadcastSystemMessage(message, false);
-
-        if (leaves == 4) {
-            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
-            if (bolt != null) {
-                bolt.moveTo(player.getX(), player.getY(), player.getZ());
-                bolt.setVisualOnly(true);
-                level.addFreshEntity(bolt);
-            }
-        }
     }
 
     public static void tryCast(ServerPlayer player, String spellId) {
@@ -246,6 +293,9 @@ public final class MagicManager {
             magic.ultCharge = 0;
         }
         cooldowns.put(def.id, now + cooldown);
+        BookVisuals.markCast(player);
+        CircleStyles.send(player, def);
+        com.jetvalley.magiaclover.network.SpellAnimPacket.send(player, def.id);
         addXp(player, magic, 4);
         sync(player);
     }

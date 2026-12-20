@@ -26,7 +26,7 @@ public class AltarBlock extends Block {
             return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            MagicManager.altarInteract(serverPlayer);
+            MagicManager.altarInteract(serverPlayer, pos);
         }
         return InteractionResult.CONSUME;
     }

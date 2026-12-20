@@ -1,0 +1,230 @@
+package com.jetvalley.magiaclover.client.render;
+
+import com.jetvalley.magiaclover.MagiaClover;
+import com.jetvalley.magiaclover.network.CircleFxPacket;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+/** Círculos mágicos por capas giratorias (disco, estrella, dos anillos y un halo), ambientados según el libro. */
+public final class MagicCircles {
+    private static final class Circle {
+        int book;
+        Vec3 pos;
+        Vec3 normal;
+        float radius;
+        int delay;
+        int life;
+        int age;
+        float spin;          // sentido y velocidad relativa
+        boolean ground;
+        float roll;          // giro inicial
+    }
+
+    private static final List<Circle> CIRCLES = new ArrayList<>();
+    private static final ResourceLocation[][] TEX = new ResourceLocation[3][5];
+    private static final String[] NAMES = {"disc", "disc2", "star", "ring1", "ring2"};
+
+    private static ResourceLocation tex(int book, int layer) {
+        int b = book == 2 ? 2 : 1;
+        if (TEX[b][layer] == null) {
+            TEX[b][layer] = new ResourceLocation(MagiaClover.MODID,
+                    "textures/fx/circle_" + (b == 1 ? "plantas" : "cuervos") + "_" + NAMES[layer] + ".png");
+        }
+        return TEX[b][layer];
+    }
+
+    public static void spawn(CircleFxPacket p) {
+        Vec3 look = new Vec3(p.lx, p.ly, p.lz).normalize();
+        Vec3 eye = new Vec3(p.x, p.y + p.eyeHeight, p.z);
+        Vec3 feet = new Vec3(p.x, p.y + 0.06, p.z);
+        Vec3 up = new Vec3(0, 1, 0);
+        switch (p.style) {
+            case CircleFxPacket.TUNNEL -> {
+                for (int i = 0; i < 3; i++) {
+                    add(p.book, eye.add(look.scale(1.7 + i * 0.95)).add(0, -0.15, 0), look.scale(-1),
+                            1.05f - i * 0.17f, i * 3, 24, (i % 2 == 0 ? 1 : -1), false);
+                }
+            }
+            case CircleFxPacket.GROUND -> {
+                add(p.book, feet, up, 2.3f, 0, 38, 1, true);
+                add(p.book, feet.add(0, 1.0, 0), up, 1.5f, 6, 30, -1, true);
+            }
+            case CircleFxPacket.ULTIMATE -> {
+                add(p.book, feet, up, 5.8f, 0, 80, 1, true);
+                add(p.book, feet.add(0, 0.9, 0), up, 3.6f, 8, 72, -1, true);
+                add(p.book, eye.add(look.scale(6.5)).add(0, 0.6, 0), look.scale(-1), 3.0f, 10, 64, 1, false);
+                for (int i = 0; i < 6; i++) {
+                    double a = i * Math.PI / 3 + 0.4;
+                    Vec3 c = new Vec3(p.x + Math.cos(a) * 3.4, p.y + 1.7, p.z + Math.sin(a) * 3.4);
+                    Vec3 n = new Vec3(-Math.cos(a), 0, -Math.sin(a));
+                    add(p.book, c, n, 0.95f, 14 + i * 2, 54, (i % 2 == 0 ? 1 : -1), false);
+                }
+            }
+            default -> add(p.book, eye.add(look.scale(1.9)).add(0, -0.1, 0), look.scale(-1), 1.15f, 0, 24, 1, false);
+        }
+    }
+
+    private static void add(int book, Vec3 pos, Vec3 normal, float radius, int delay, int life, int spinDir, boolean ground) {
+        Circle c = new Circle();
+        c.book = book;
+        c.pos = pos;
+        c.normal = normal;
+        c.radius = radius;
+        c.delay = delay;
+        c.life = life;
+        c.spin = spinDir;
+        c.ground = ground;
+        c.roll = (float) (Math.random() * Math.PI * 2);
+        CIRCLES.add(c);
+    }
+
+    /** Círculo plano en el suelo (para efectos grandes como el Girasol). */
+    public static void groundCircle(int book, Vec3 pos, float radius, int life) {
+        groundCircle(book, pos, radius, life, 0);
+    }
+
+    public static void groundCircle(int book, Vec3 pos, float radius, int life, int delay) {
+        add(book, pos, new Vec3(0, 1, 0), radius, delay, life, 1, true);
+    }
+
+    public static void tick() {
+        ClientLevel level = Minecraft.getInstance().level;
+        Iterator<Circle> it = CIRCLES.iterator();
+        while (it.hasNext()) {
+            Circle c = it.next();
+            if (c.delay > 0) {
+                c.delay--;
+                continue;
+            }
+            c.age++;
+            if (c.age > c.life) {
+                it.remove();
+                continue;
+            }
+            if (level != null) {
+                particles(level, c);
+            }
+        }
+    }
+
+    private static void basis(Vec3 n, Vec3[] out) {
+        Vec3 ref = Math.abs(n.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        Vec3 right = n.cross(ref).normalize();
+        Vec3 up = right.cross(n).normalize();
+        out[0] = right;
+        out[1] = up;
+    }
+
+    private static float appear(Circle c, float partial) {
+        float t = c.age + partial;
+        float in = Mth.clamp(t / 7.0f, 0, 1);
+        float over = in < 1 ? (float) (1 - Math.pow(1 - in, 3) + Math.sin(in * Math.PI) * 0.12f) : 1;
+        float out = Mth.clamp((c.life - t) / 10.0f, 0, 1);
+        return over * (0.9f + 0.1f * out) ;
+    }
+
+    private static float alpha(Circle c, float partial) {
+        float t = c.age + partial;
+        return Mth.clamp(t / 4.0f, 0, 1) * Mth.clamp((c.life - t) / 10.0f, 0, 1);
+    }
+
+    private static void particles(ClientLevel level, Circle c) {
+        Vec3[] b = new Vec3[2];
+        basis(c.normal, b);
+        float r = c.radius * appear(c, 0) * 0.93f;
+        boolean plant = c.book != 2;
+        Vector3f color = plant ? new Vector3f(0.55f, 1.0f, 0.35f) : new Vector3f(0.7f, 0.45f, 1.0f);
+        int n = c.ground ? 2 : 1;
+        for (int i = 0; i < n; i++) {
+            double a = Math.random() * Math.PI * 2;
+            Vec3 edge = c.pos.add(b[0].scale(Math.cos(a) * r)).add(b[1].scale(Math.sin(a) * r));
+            Vec3 v = c.ground ? new Vec3(0, 0.05 + Math.random() * 0.05, 0) : c.normal.scale(0.02);
+            level.addParticle(new DustParticleOptions(color, 0.7f), edge.x, edge.y, edge.z, v.x, v.y, v.z);
+            if (Math.random() < 0.06) {
+                level.addParticle(ParticleTypes.END_ROD, edge.x, edge.y, edge.z, v.x * 0.6, v.y * 0.6 + 0.01, v.z * 0.6);
+            }
+        }
+    }
+
+    public static void render(PoseStack ps, MultiBufferSource.BufferSource buffers, Vec3 cam, float partial) {
+        if (CIRCLES.isEmpty()) {
+            return;
+        }
+        for (Circle c : CIRCLES) {
+            if (c.delay > 0) {
+                continue;
+            }
+            float t = c.age + partial;
+            float sc = c.radius * appear(c, partial);
+            float al = alpha(c, partial);
+            if (al <= 0.01f) {
+                continue;
+            }
+            Vec3[] b = new Vec3[2];
+            basis(c.normal, b);
+            ps.pushPose();
+            ps.translate(c.pos.x - cam.x, c.pos.y - cam.y, c.pos.z - cam.z);
+            Matrix4f m = ps.last().pose();
+            float dir = c.spin;
+            // capa: textura, giro (rad/tick), escala relativa, alpha, aditivo
+            layer(buffers, m, b, c, 0, c.roll + t * 0.012f * dir, sc, al * 0.92f, false);
+            layer(buffers, m, b, c, 1, c.roll - t * 0.020f * dir, sc, al * 0.55f, true);
+            layer(buffers, m, b, c, 2, c.roll - t * 0.035f * dir, sc, al * 0.85f, true);
+            layer(buffers, m, b, c, 3, c.roll + t * 0.050f * dir, sc, al, true);
+            layer(buffers, m, b, c, 3, c.roll - t * 0.030f * dir, sc * 1.10f, al * 0.30f, true);  // halo en remolino
+            layer(buffers, m, b, c, 4, c.roll - t * 0.022f * dir, sc, al, true);
+            ps.popPose();
+        }
+        for (int book = 1; book <= 2; book++) {
+            for (int l = 0; l < 5; l++) {
+                buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
+                buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
+            }
+        }
+    }
+
+    private static void layer(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3[] b, Circle c, int layer,
+                              float rot, float scale, float alpha, boolean additive) {
+        ResourceLocation t = tex(c.book, layer);
+        RenderType type = additive ? FxRenderTypes.additive(t) : FxRenderTypes.translucent(t);
+        VertexConsumer vc = buffers.getBuffer(type);
+        float s = scale / 0.98f;
+        float cr = (float) Math.cos(rot) * s;
+        float sr = (float) Math.sin(rot) * s;
+        // ejes del plano, rotados
+        Vec3 ax = b[0].scale(cr).add(b[1].scale(sr));
+        Vec3 ay = b[1].scale(cr).subtract(b[0].scale(sr));
+        int a = (int) (Mth.clamp(alpha, 0, 1) * 255);
+        corner(vc, m, ax, ay, -1, -1, 0, 1, a);
+        corner(vc, m, ax, ay, 1, -1, 1, 1, a);
+        corner(vc, m, ax, ay, 1, 1, 1, 0, a);
+        corner(vc, m, ax, ay, -1, 1, 0, 0, a);
+    }
+
+    private static void corner(VertexConsumer vc, Matrix4f m, Vec3 ax, Vec3 ay, int sx, int sy, float u, float v, int a) {
+        vc.vertex(m, (float) (ax.x * sx + ay.x * sy), (float) (ax.y * sx + ay.y * sy), (float) (ax.z * sx + ay.z * sy))
+                .color(255, 255, 255, a).uv(u, v).endVertex();
+    }
+
+    public static void clear() {
+        CIRCLES.clear();
+    }
+
+    private MagicCircles() {
+    }
+}

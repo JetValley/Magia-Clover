@@ -3,6 +3,7 @@ package com.jetvalley.magiaclover.event;
 import com.jetvalley.magiaclover.MagiaClover;
 import com.jetvalley.magiaclover.command.MagiaCommand;
 import com.jetvalley.magiaclover.magic.BookType;
+import com.jetvalley.magiaclover.magic.BookVisuals;
 import com.jetvalley.magiaclover.magic.MagicCapability;
 import com.jetvalley.magiaclover.magic.MagicManager;
 import com.jetvalley.magiaclover.magic.PlayerMagic;
@@ -58,6 +59,20 @@ public final class CommonEvents {
     }
 
     @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            BookVisuals.forget(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
+            BookVisuals.sendCurrent(target, viewer);
+        }
+    }
+
+    @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             MagicManager.sync(player);
@@ -76,7 +91,13 @@ public final class CommonEvents {
         if (event.phase != TickEvent.Phase.END || event.side != LogicalSide.SERVER) {
             return;
         }
-        if (!(event.player instanceof ServerPlayer player) || player.tickCount % 10 != 0) {
+        if (!(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.tickCount % 5 == 0) {
+            BookVisuals.tick(player);
+        }
+        if (player.tickCount % 10 != 0) {
             return;
         }
         PlayerMagic magic = MagicCapability.of(player);

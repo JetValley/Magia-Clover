@@ -3,6 +3,7 @@ package com.jetvalley.magiaclover;
 import com.jetvalley.magiaclover.network.ModNetwork;
 import com.jetvalley.magiaclover.registry.ModBlocks;
 import com.jetvalley.magiaclover.registry.ModItems;
+import com.jetvalley.magiaclover.registry.ModSounds;
 import com.jetvalley.magiaclover.registry.ModTabs;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -18,6 +19,7 @@ public class MagiaClover {
         ModBlocks.BLOCKS.register(bus);
         ModItems.ITEMS.register(bus);
         ModTabs.TABS.register(bus);
+        ModSounds.SOUNDS.register(bus);
         bus.addListener(this::commonSetup);
     }
 

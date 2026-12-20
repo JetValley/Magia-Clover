@@ -21,6 +21,9 @@ Incluye:
   - Girasol: planta gigante de 28 bloques, carga, rayo con cráter (respeta `mobGriefing`) y luego pétalos que curan.
   - Noche de Mil Alas: 12 s de noche con cuervos, tajos continuos y un tajo final.
 
+### Novedades de la v0.4.3
+- El rayo del Girasol suena más largo (10 s), saturado y grave, como un rayo colosal.
+
 ### Novedades de la v0.4.2
 - Arreglado el crash al lanzar la Dionea Voraz (error al crear un efecto dentro de otro).
 - Arreglado que el grimorio no se podía poner a mano en la ranura de Curios.

@@ -1,0 +1,37 @@
+package com.jetvalley.magiaclover.network;
+
+import com.jetvalley.magiaclover.MagiaClover;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+public final class ModNetwork {
+    private static final String PROTOCOL = "1";
+
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(MagiaClover.MODID, "main"),
+            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+
+    public static void register() {
+        int id = 0;
+        CHANNEL.messageBuilder(SyncPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new SyncPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(CastPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(buf -> new CastPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(UnlockPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(buf -> new UnlockPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+    }
+
+    private ModNetwork() {
+    }
+}

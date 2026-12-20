@@ -1,0 +1,284 @@
+package com.jetvalley.magiaclover.magic.spells;
+
+import com.jetvalley.magiaclover.magic.MagicUtil;
+import com.jetvalley.magiaclover.magic.PlayerMagic;
+import com.jetvalley.magiaclover.magic.SpellDef;
+import com.jetvalley.magiaclover.magic.ZoneManager;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Hechizos del Grimorio de Cuervos. */
+public final class CrowSpells {
+    private static final DustParticleOptions PURPLE = MagicUtil.dust(0.45f, 0.15f, 0.8f, 1.4f);
+    private static final DustParticleOptions BLACK = MagicUtil.dust(0.08f, 0.05f, 0.12f, 1.6f);
+
+    private record Mark(UUID target, long expiry) {
+    }
+
+    private static final Map<UUID, Mark> MARKS = new HashMap<>();
+
+    public static void clearRuntimeData() {
+        MARKS.clear();
+    }
+
+    /** Plumas Afiladas: abanico de 5 plumas con daño constante. */
+    public static int plumas(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        ServerLevel level = player.serverLevel();
+        Vec3 look = player.getLookAngle();
+        Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
+        for (int i = -2; i <= 2; i++) {
+            Vec3 dir = look.yRot(i * 0.1f);
+            MagicUtil.Hit hit = MagicUtil.trace(player, dir, 22);
+            Vec3 start = origin.add(dir.scale(0.8));
+            MagicUtil.line(level, start, hit.end(), BLACK, 0.6);
+            MagicUtil.line(level, start, hit.end(), PURPLE, 1.2);
+            if (hit.entity() != null) {
+                hit.entity().invulnerableTime = 0;
+                hit.entity().hurt(level.damageSources().indirectMagic(player, player), 3.5f);
+            }
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.8f, 1.5f);
+        return def.cooldown;
+    }
+
+    private static Mark validMark(ServerPlayer player) {
+        Mark mark = MARKS.get(player.getUUID());
+        if (mark == null) {
+            return null;
+        }
+        ServerLevel level = player.serverLevel();
+        if (level.getGameTime() > mark.expiry()) {
+            MARKS.remove(player.getUUID());
+            return null;
+        }
+        Entity entity = level.getEntity(mark.target());
+        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.distanceTo(player) > 60) {
+            MARKS.remove(player.getUUID());
+            return null;
+        }
+        return mark;
+    }
+
+    public static int ojoCost(ServerPlayer player, PlayerMagic magic) {
+        return validMark(player) != null ? 35 : 10;
+    }
+
+    /** Ojo del Cuervo: primera vez marca al enemigo, segunda vez cae en picada sobre él. */
+    public static int ojo(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        ServerLevel level = player.serverLevel();
+        Mark mark = validMark(player);
+        if (mark != null) {
+            return picada(player, level, mark);
+        }
+        LivingEntity target = MagicUtil.targetEntity(player, 40);
+        if (target == null) {
+            MagicUtil.msg(player, "Sin objetivo a la vista.");
+            return -1;
+        }
+        target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0));
+        MARKS.put(player.getUUID(), new Mark(target.getUUID(), level.getGameTime() + 160));
+        Vec3 top = target.position().add(0, target.getBbHeight() + 0.6, 0);
+        level.sendParticles(PURPLE, top.x, top.y, top.z, 20, 0.3, 0.3, 0.3, 0.0);
+        level.sendParticles(ParticleTypes.SMOKE, top.x, top.y, top.z, 10, 0.3, 0.2, 0.3, 0.02);
+        level.playSound(null, target.blockPosition(), SoundEvents.PARROT_IMITATE_PHANTOM, SoundSource.PLAYERS, 1.0f, 0.6f);
+        MagicUtil.msg(player, "Objetivo marcado. Lanza el hechizo de nuevo para caer sobre él.");
+        return def.cooldown;
+    }
+
+    private static int picada(ServerPlayer player, ServerLevel level, Mark mark) {
+        Entity entity = level.getEntity(mark.target());
+        if (!(entity instanceof LivingEntity target)) {
+            return -1;
+        }
+        Vec3 targetPos = target.position();
+        Vec3 away = player.position().subtract(targetPos);
+        away = new Vec3(away.x, 0, away.z);
+        if (away.lengthSqr() < 0.01) {
+            away = new Vec3(1, 0, 0);
+        }
+        Vec3 dest = targetPos.add(away.normalize().scale(1.8));
+
+        MagicUtil.line(level, player.position().add(0, 1.0, 0), dest.add(0, 1.0, 0), BLACK, 0.5);
+        level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.6, 0.4, 0.05);
+
+        float yaw = (float) Math.toDegrees(Math.atan2(-(targetPos.x - dest.x), targetPos.z - dest.z));
+        player.connection.teleport(dest.x, dest.y, dest.z, yaw, 20.0f);
+        player.fallDistance = 0;
+
+        target.invulnerableTime = 0;
+        target.hurt(level.damageSources().indirectMagic(player, player), 16.0f);
+        level.sendParticles(ParticleTypes.FLASH, targetPos.x, targetPos.y + 1.0, targetPos.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.playSound(null, target.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.8f, 1.6f);
+
+        Vec3 center = targetPos;
+        ZoneManager.add(level, () -> center, 100, (lv, pos, age) -> {
+            AABB box = new AABB(pos, pos).inflate(6.0, 3.0, 6.0);
+            if (age % 5 == 0) {
+                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, box,
+                        x -> MagicUtil.canHurt(x, player) || x == target)) {
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 2));
+                }
+            }
+            for (Projectile projectile : lv.getEntitiesOfClass(Projectile.class, box, x -> x.getOwner() != player)) {
+                projectile.setDeltaMovement(projectile.getDeltaMovement().scale(0.8));
+            }
+            if (age % 2 == 0) {
+                for (int i = 0; i < 14; i++) {
+                    double a = i * Math.PI * 2.0 / 14.0 + age * 0.05;
+                    lv.sendParticles(PURPLE, pos.x + Math.cos(a) * 6.0, pos.y + 0.15, pos.z + Math.sin(a) * 6.0,
+                            1, 0.0, 0.0, 0.0, 0.0);
+                }
+                lv.sendParticles(ParticleTypes.ASH, pos.x, pos.y + 2.5, pos.z, 3, 4.0, 1.5, 4.0, 0.0);
+            }
+        });
+        MARKS.remove(player.getUUID());
+        return 300;
+    }
+
+    /** Bandada Fugaz: te desplazas unos bloques convertido en cuervos y dañas a quien atravieses. */
+    public static int bandada(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        ServerLevel level = player.serverLevel();
+        Vec3 look = player.getLookAngle();
+        Vec3 dir = new Vec3(look.x, look.y * 0.5, look.z).normalize();
+        Vec3 from = player.position().add(0, player.getBbHeight() * 0.5, 0);
+        Vec3 to = from.add(dir.scale(7.0));
+        BlockHitResult block = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+        if (block.getType() != HitResult.Type.MISS) {
+            to = block.getLocation().subtract(dir.scale(0.8));
+        }
+
+        double length = from.distanceTo(to);
+        List<LivingEntity> hit = new ArrayList<>();
+        for (double t = 0; t <= length; t += 0.5) {
+            Vec3 q = from.add(dir.scale(t));
+            level.sendParticles(BLACK, q.x, q.y, q.z, 3, 0.3, 0.3, 0.3, 0.0);
+            level.sendParticles(ParticleTypes.SMOKE, q.x, q.y, q.z, 1, 0.2, 0.2, 0.2, 0.01);
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(q, q).inflate(1.2),
+                    x -> MagicUtil.canHurt(x, player))) {
+                if (!hit.contains(e)) {
+                    hit.add(e);
+                }
+            }
+        }
+        for (LivingEntity e : hit) {
+            e.invulnerableTime = 0;
+            e.hurt(level.damageSources().indirectMagic(player, player), 4.0f);
+        }
+
+        Vec3 dest = to.subtract(0, player.getBbHeight() * 0.5, 0);
+        player.connection.teleport(dest.x, dest.y, dest.z, player.getYRot(), player.getXRot());
+        player.fallDistance = 0;
+        level.sendParticles(PURPLE, dest.x, dest.y + 1.0, dest.z, 25, 0.5, 0.7, 0.5, 0.0);
+        level.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 1.0f, 1.2f);
+        return def.cooldown;
+    }
+
+    private static void infect(ServerLevel level, LivingEntity entity) {
+        entity.addEffect(new MobEffectInstance(MobEffects.WITHER, 120, 0));
+        level.sendParticles(BLACK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),
+                20, 0.4, 0.5, 0.4, 0.0);
+    }
+
+    /** Peste Negra: maldición con daño en el tiempo que se contagia a un máximo de 5 enemigos. */
+    public static int peste(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        LivingEntity target = MagicUtil.targetEntity(player, 22);
+        if (target == null) {
+            MagicUtil.msg(player, "Sin objetivo a la vista.");
+            return -1;
+        }
+        ServerLevel level = player.serverLevel();
+        infect(level, target);
+        int spread = 0;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(6.0),
+                x -> x != target && MagicUtil.canHurt(x, player))) {
+            if (spread >= 5) {
+                break;
+            }
+            infect(level, e);
+            MagicUtil.line(level, MagicUtil.mid(target), MagicUtil.mid(e), PURPLE, 0.5);
+            spread++;
+        }
+        level.playSound(null, target.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.6f, 1.6f);
+        return def.cooldown;
+    }
+
+    /** Remedio del Doctor: limpia efectos negativos de los jugadores cercanos y cura un poco. */
+    public static int remedio(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        ServerLevel level = player.serverLevel();
+        for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(6.0))) {
+            List<MobEffectInstance> effects = new ArrayList<>(ally.getActiveEffects());
+            for (MobEffectInstance effect : effects) {
+                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL) {
+                    ally.removeEffect(effect.getEffect());
+                }
+            }
+            ally.heal(4.0f);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, ally.getX(), ally.getY() + 1.0, ally.getZ(),
+                    12, 0.4, 0.6, 0.4, 0.0);
+            level.sendParticles(PURPLE, ally.getX(), ally.getY() + 1.0, ally.getZ(), 10, 0.4, 0.6, 0.4, 0.0);
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 1.0f, 1.0f);
+        return def.cooldown;
+    }
+
+    /** Torbellino de Cuervos: bandada que gira alrededor de ti, daña a los cercanos y bloquea proyectiles. */
+    public static int torbellino(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        ServerLevel level = player.serverLevel();
+        ZoneManager.add(level, () -> player.isAlive() ? player.position().add(0, 1.0, 0) : null, 100,
+                (lv, pos, age) -> {
+                    for (int i = 0; i < 6; i++) {
+                        double a = age * 0.45 + i * Math.PI / 3.0;
+                        double y = pos.y + Math.sin(age * 0.2 + i) * 0.6;
+                        lv.sendParticles(BLACK, pos.x + Math.cos(a) * 2.4, y, pos.z + Math.sin(a) * 2.4,
+                                1, 0.0, 0.0, 0.0, 0.0);
+                        if (i % 2 == 0) {
+                            lv.sendParticles(ParticleTypes.SMOKE, pos.x + Math.cos(a) * 2.4, y, pos.z + Math.sin(a) * 2.4,
+                                    1, 0.0, 0.0, 0.0, 0.0);
+                        }
+                    }
+                    if (age % 4 == 0) {
+                        AABB box = new AABB(pos, pos).inflate(3.5);
+                        for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, box,
+                                x -> MagicUtil.canHurt(x, player))) {
+                            e.invulnerableTime = 0;
+                            e.hurt(lv.damageSources().indirectMagic(player, player), 2.0f);
+                            Vec3 push = e.position().subtract(pos).multiply(1, 0, 1).normalize().scale(0.35);
+                            e.push(push.x, 0.1, push.z);
+                            e.hurtMarked = true;
+                        }
+                        for (Projectile projectile : lv.getEntitiesOfClass(Projectile.class, box,
+                                x -> x.getOwner() != player)) {
+                            projectile.discard();
+                        }
+                    }
+                });
+        level.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_AMBIENT, SoundSource.PLAYERS, 1.0f, 1.0f);
+        return def.cooldown;
+    }
+
+    private CrowSpells() {
+    }
+}

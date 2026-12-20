@@ -1,0 +1,57 @@
+package com.jetvalley.magiaclover.client;
+
+import com.jetvalley.magiaclover.MagiaClover;
+import com.jetvalley.magiaclover.registry.ModItems;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+
+/** Registro del lado cliente: teclas, barra de maná y propiedad visual del grimorio. */
+@Mod.EventBusSubscriber(modid = MagiaClover.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientModEvents {
+    public static final String CATEGORY = "key.categories.magiaclover";
+
+    public static final KeyMapping OPEN = new KeyMapping("key.magiaclover.open",
+            InputConstants.KEY_G, CATEGORY);
+    public static final KeyMapping CAST = new KeyMapping("key.magiaclover.cast",
+            InputConstants.KEY_R, CATEGORY);
+    public static final KeyMapping NEXT = new KeyMapping("key.magiaclover.next",
+            InputConstants.KEY_X, CATEGORY);
+    public static final KeyMapping PREV = new KeyMapping("key.magiaclover.prev",
+            InputConstants.KEY_Z, CATEGORY);
+
+    @SubscribeEvent
+    public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(OPEN);
+        event.register(CAST);
+        event.register(NEXT);
+        event.register(PREV);
+    }
+
+    @SubscribeEvent
+    public static void registerOverlays(RegisterGuiOverlaysEvent event) {
+        event.registerAboveAll("magia_mana", (gui, graphics, partialTick, width, height) ->
+                ManaOverlay.render(graphics, width, height));
+    }
+
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ModItems.GRIMOIRE.get(),
+                new ResourceLocation(MagiaClover.MODID, "book"),
+                (stack, level, entity, seed) -> {
+                    CompoundTag tag = stack.getTag();
+                    return tag == null ? 0.0f : (float) tag.getInt("book");
+                }));
+    }
+
+    private ClientModEvents() {
+    }
+}

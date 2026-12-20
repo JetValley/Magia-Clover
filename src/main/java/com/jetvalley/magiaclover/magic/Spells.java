@@ -1,0 +1,105 @@
+package com.jetvalley.magiaclover.magic;
+
+import com.jetvalley.magiaclover.magic.spells.CrowSpells;
+import com.jetvalley.magiaclover.magic.spells.PlantSpells;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class Spells {
+    private static final Map<String, SpellDef> ALL = new LinkedHashMap<>();
+
+    private static SpellDef reg(SpellDef def) {
+        ALL.put(def.id, def);
+        return def;
+    }
+
+    static {
+        BookType p = BookType.PLANTAS;
+        BookType c = BookType.CUERVOS;
+        SpellKind n = SpellKind.NORMAL;
+
+        // ---- Libro de Plantas ----
+        reg(new SpellDef("canon_flor", p, n, 25, 60, 0, 0, 0).caster(PlantSpells::canon));
+        reg(new SpellDef("latigo_vides", p, n, 8, 15, 1, -1, 1, "canon_flor").caster(PlantSpells::latigo));
+        reg(new SpellDef("dionea_voraz", p, n, 30, 300, 2, -1, 2, "latigo_vides").caster(PlantSpells::dionea));
+        reg(new SpellDef("poste_flores", p, n, 15, 200, 1, 1, 1, "canon_flor").caster(PlantSpells::poste));
+        reg(new SpellDef("cortina_flores", p, n, 25, 300, 2, 1, 2, "poste_flores").caster(PlantSpells::cortina));
+        reg(new SpellDef("cesta_flores", p, n, 40, 400, 3, 1, 2, "cortina_flores").caster(PlantSpells::cesta));
+        reg(new SpellDef("tunica_princesa", p, SpellKind.SECRET, 0, 0, 3, 0, 0));
+        reg(new SpellDef("girasol", p, SpellKind.ULTIMATE, 0, 0, 4, 0, 4, "dionea_voraz", "cesta_flores").leaves(4));
+
+        // ---- Libro de Cuervos ----
+        reg(new SpellDef("plumas_afiladas", c, n, 6, 8, 0, 0, 0).caster(CrowSpells::plumas));
+        reg(new SpellDef("ojo_cuervo", c, n, 10, 20, 1, -1, 1, "plumas_afiladas")
+                .caster(CrowSpells::ojo).dynamicCost(CrowSpells::ojoCost));
+        reg(new SpellDef("bandada_fugaz", c, n, 20, 80, 2, -1, 2, "ojo_cuervo").caster(CrowSpells::bandada));
+        reg(new SpellDef("peste_negra", c, n, 25, 200, 1, 1, 1, "plumas_afiladas").caster(CrowSpells::peste));
+        reg(new SpellDef("remedio_doctor", c, n, 30, 300, 2, 1, 2, "peste_negra").caster(CrowSpells::remedio));
+        reg(new SpellDef("torbellino_cuervos", c, n, 35, 400, 3, 1, 2, "remedio_doctor").caster(CrowSpells::torbellino));
+        reg(new SpellDef("doctor_cuervo", c, SpellKind.SECRET, 0, 0, 3, 0, 0));
+        reg(new SpellDef("noche_mil_alas", c, SpellKind.ULTIMATE, 0, 0, 4, 0, 4, "bandada_fugaz", "torbellino_cuervos").leaves(4));
+    }
+
+    public static SpellDef get(String id) {
+        return ALL.get(id);
+    }
+
+    public static List<SpellDef> forBook(BookType type) {
+        List<SpellDef> list = new ArrayList<>();
+        for (SpellDef def : ALL.values()) {
+            if (def.book == type) {
+                list.add(def);
+            }
+        }
+        return list;
+    }
+
+    public static SpellDef starter(BookType type) {
+        for (SpellDef def : ALL.values()) {
+            if (def.book == type && def.kind == SpellKind.NORMAL && def.pointCost == 0) {
+                return def;
+            }
+        }
+        return null;
+    }
+
+    public static SpellDef secret(BookType type) {
+        for (SpellDef def : ALL.values()) {
+            if (def.book == type && def.kind == SpellKind.SECRET) {
+                return def;
+            }
+        }
+        return null;
+    }
+
+    /** Devuelve null si el hechizo se puede desbloquear ahora, o el motivo por el que no. */
+    public static String unlockError(PlayerMagic magic, SpellDef def) {
+        if (!magic.hasBook() || magic.book != def.book.id) {
+            return "No pertenece a tu libro";
+        }
+        if (magic.unlocked.contains(def.id)) {
+            return "Ya desbloqueado";
+        }
+        if (def.kind == SpellKind.SECRET) {
+            return "Hechizo secreto: cumple su requisito para descubrirlo";
+        }
+        if (magic.leaves < def.minLeaves) {
+            return "Requiere un grimorio de " + def.minLeaves + " hojas";
+        }
+        for (String parent : def.parents) {
+            if (!magic.unlocked.contains(parent)) {
+                return "Desbloquea antes el hechizo anterior";
+            }
+        }
+        if (magic.points() < def.pointCost) {
+            return "Puntos insuficientes (necesitas " + def.pointCost + ")";
+        }
+        return null;
+    }
+
+    private Spells() {
+    }
+}

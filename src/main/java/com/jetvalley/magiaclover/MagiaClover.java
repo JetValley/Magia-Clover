@@ -1,0 +1,27 @@
+package com.jetvalley.magiaclover;
+
+import com.jetvalley.magiaclover.network.ModNetwork;
+import com.jetvalley.magiaclover.registry.ModBlocks;
+import com.jetvalley.magiaclover.registry.ModItems;
+import com.jetvalley.magiaclover.registry.ModTabs;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(MagiaClover.MODID)
+public class MagiaClover {
+    public static final String MODID = "magiaclover";
+
+    public MagiaClover() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModBlocks.BLOCKS.register(bus);
+        ModItems.ITEMS.register(bus);
+        ModTabs.TABS.register(bus);
+        bus.addListener(this::commonSetup);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ModNetwork::register);
+    }
+}

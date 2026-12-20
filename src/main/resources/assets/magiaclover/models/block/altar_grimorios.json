@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "magiaclover:block/altar_top",
+    "side": "magiaclover:block/altar_side",
+    "bottom": "magiaclover:block/altar_bottom"
+  }
+}

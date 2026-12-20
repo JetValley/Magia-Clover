@@ -1,0 +1,32 @@
+package com.jetvalley.magiaclover.registry;
+
+import com.jetvalley.magiaclover.MagiaClover;
+import com.jetvalley.magiaclover.item.GrimoireItem;
+import com.jetvalley.magiaclover.magic.BookType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModTabs {
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MagiaClover.MODID);
+
+    public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("principal",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.magiaclover"))
+                    .icon(() -> GrimoireItem.make(BookType.PLANTAS, 4))
+                    .displayItems((params, output) -> {
+                        output.accept(ModItems.ALTAR_ITEM.get());
+                        for (BookType type : BookType.values()) {
+                            output.accept(GrimoireItem.make(type, 3));
+                            output.accept(GrimoireItem.make(type, 4));
+                        }
+                    })
+                    .build());
+
+    private ModTabs() {
+    }
+}

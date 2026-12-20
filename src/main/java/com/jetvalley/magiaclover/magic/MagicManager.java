@@ -11,7 +11,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.PacketDistributor;
@@ -25,7 +27,91 @@ public final class MagicManager {
     /** Probabilidad de que el altar entregue un grimorio de 4 hojas. */
     public static final float FOUR_LEAF_CHANCE = 0.05f;
 
+    /** HP totales que hay que curar a aliados para descubrir la Túnica de Princesa Sanadora. */
+    public static final float HEAL_FOR_SECRET = 300f;
+    /** Enemigos que deben morir bajo tu Peste Negra para descubrir al Doctor Cuervo. */
+    public static final int PLAGUE_KILLS_FOR_SECRET = 50;
+
+    public static final float ULT_MAX = 100f;
+    public static final float CHARGE_PER_DAMAGE = 0.5f;
+    public static final float CHARGE_PER_HEAL = 0.8f;
+    public static final float CHARGE_PER_KILL = 3.0f;
+
     private static final Map<UUID, Map<String, Long>> COOLDOWNS = new HashMap<>();
+    private static int suppressCharge = 0;
+
+    /** Hace daño que no carga la barra del ultimate (para el propio ultimate). */
+    public static void hurtNoCharge(LivingEntity target, DamageSource source, float amount) {
+        suppressCharge++;
+        try {
+            target.hurt(source, amount);
+        } finally {
+            suppressCharge--;
+        }
+    }
+
+    public static void addCharge(ServerPlayer player, float amount) {
+        if (suppressCharge > 0 || amount <= 0) {
+            return;
+        }
+        PlayerMagic magic = MagicCapability.of(player);
+        if (!magic.hasBook() || magic.leaves < 4 || magic.ultCharge >= ULT_MAX) {
+            return;
+        }
+        int before = (int) magic.ultCharge;
+        magic.ultCharge = Math.min(ULT_MAX, magic.ultCharge + amount);
+        if ((int) magic.ultCharge != before) {
+            sync(player);
+            if (magic.ultCharge >= ULT_MAX) {
+                player.displayClientMessage(Component.literal("¡Tu ultimate está listo!").withStyle(ChatFormatting.GOLD), true);
+                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
+                        SoundSource.PLAYERS, 1.0f, 1.2f);
+            }
+        }
+    }
+
+    /** Cura a un aliado. Cuenta para el secreto y la carga del libro de Plantas. */
+    public static void healAlly(ServerPlayer caster, LivingEntity ally, float amount, boolean givesCharge) {
+        float before = ally.getHealth();
+        ally.heal(amount);
+        float healed = ally.getHealth() - before;
+        if (healed <= 0 || ally == caster) {
+            return;
+        }
+        PlayerMagic magic = MagicCapability.of(caster);
+        if (magic.book != BookType.PLANTAS.id) {
+            return;
+        }
+        if (givesCharge) {
+            addCharge(caster, healed * CHARGE_PER_HEAL);
+        }
+        addSecretProgress(caster, BookType.PLANTAS, healed);
+    }
+
+    /** Suma progreso hacia el hechizo secreto de tu libro y lo desbloquea al llegar al requisito. */
+    public static void addSecretProgress(ServerPlayer player, BookType required, float amount) {
+        PlayerMagic magic = MagicCapability.of(player);
+        if (!magic.hasBook() || magic.book != required.id) {
+            return;
+        }
+        SpellDef secret = Spells.secret(required);
+        if (secret == null || magic.unlocked.contains(secret.id)) {
+            return;
+        }
+        magic.secretProgress += amount;
+        float needed = required == BookType.PLANTAS ? HEAL_FOR_SECRET : PLAGUE_KILLS_FOR_SECRET;
+        if (magic.secretProgress >= needed) {
+            magic.unlocked.add(secret.id);
+            player.displayClientMessage(Component.literal("¡Descubriste un hechizo secreto: ")
+                    .append(secret.name()).append(Component.literal("!")).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            ServerLevel level = player.serverLevel();
+            level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                    SoundSource.PLAYERS, 1.0f, 1.0f);
+            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(),
+                    40, 0.5, 0.8, 0.5, 0.4);
+            sync(player);
+        }
+    }
 
     public static void sync(ServerPlayer player) {
         PlayerMagic magic = MagicCapability.of(player);
@@ -133,7 +219,19 @@ public final class MagicManager {
             return;
         }
 
-        int cost = def.costFor(player, magic);
+        boolean ultimate = def.kind == SpellKind.ULTIMATE;
+        if (ultimate) {
+            if (magic.leaves < 4) {
+                player.displayClientMessage(Component.literal("Solo los grimorios de 4 hojas tienen ultimate."), true);
+                return;
+            }
+            if (magic.ultCharge < ULT_MAX) {
+                player.displayClientMessage(Component.literal("Ultimate al " + (int) magic.ultCharge + " %. Daña, cura o derrota enemigos para cargarlo."), true);
+                return;
+            }
+        }
+
+        int cost = ultimate ? 0 : def.costFor(player, magic);
         if (magic.mana < cost) {
             player.displayClientMessage(Component.literal("No tienes suficiente maná."), true);
             return;
@@ -144,6 +242,9 @@ public final class MagicManager {
             return;
         }
         magic.mana -= cost;
+        if (ultimate) {
+            magic.ultCharge = 0;
+        }
         cooldowns.put(def.id, now + cooldown);
         addXp(player, magic, 4);
         sync(player);

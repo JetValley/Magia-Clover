@@ -1,5 +1,8 @@
 package com.jetvalley.magiaclover.magic.spells;
 
+import com.jetvalley.magiaclover.magic.BookType;
+import com.jetvalley.magiaclover.magic.MagicCapability;
+import com.jetvalley.magiaclover.magic.MagicManager;
 import com.jetvalley.magiaclover.magic.MagicUtil;
 import com.jetvalley.magiaclover.magic.PlayerMagic;
 import com.jetvalley.magiaclover.magic.SpellDef;
@@ -39,8 +42,43 @@ public final class CrowSpells {
 
     private static final Map<UUID, Mark> MARKS = new HashMap<>();
 
+    private record Plague(UUID caster, long expiry, java.lang.ref.WeakReference<ServerPlayer> ref) {
+    }
+
+    private static final Map<UUID, Plague> PLAGUED = new HashMap<>();
+
     public static void clearRuntimeData() {
         MARKS.clear();
+        PLAGUED.clear();
+    }
+
+    /** ¿Está marcado por el Ojo del Cuervo o bajo Peste Negra? Su daño carga el doble el ultimate. */
+    public static boolean isTracked(LivingEntity entity, long now) {
+        Plague plague = PLAGUED.get(entity.getUUID());
+        if (plague != null && plague.expiry() > now) {
+            return true;
+        }
+        for (Mark mark : MARKS.values()) {
+            if (mark.target().equals(entity.getUUID()) && mark.expiry() > now) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Si moría bajo Peste Negra, cuenta para el secreto del Doctor Cuervo. */
+    public static void onDeath(LivingEntity entity, ServerLevel level) {
+        Plague plague = PLAGUED.remove(entity.getUUID());
+        if (plague == null || plague.expiry() < level.getGameTime()) {
+            return;
+        }
+        ServerPlayer caster = level.getServer().getPlayerList().getPlayer(plague.caster());
+        if (caster == null) {
+            caster = plague.ref().get();
+        }
+        if (caster != null) {
+            MagicManager.addSecretProgress(caster, BookType.CUERVOS, 1.0f);
+        }
     }
 
     /** Plumas Afiladas: abanico de 5 plumas con daño constante. */
@@ -196,8 +234,13 @@ public final class CrowSpells {
         return def.cooldown;
     }
 
-    private static void infect(ServerLevel level, LivingEntity entity) {
+    public static void infect(ServerLevel level, LivingEntity entity, ServerPlayer caster) {
         entity.addEffect(new MobEffectInstance(MobEffects.WITHER, 120, 0));
+        if (PLAGUED.size() > 300) {
+            long now = level.getGameTime();
+            PLAGUED.values().removeIf(p -> p.expiry() < now);
+        }
+        PLAGUED.put(entity.getUUID(), new Plague(caster.getUUID(), level.getGameTime() + 200, new java.lang.ref.WeakReference<>(caster)));
         level.sendParticles(BLACK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),
                 20, 0.4, 0.5, 0.4, 0.0);
     }
@@ -210,14 +253,14 @@ public final class CrowSpells {
             return -1;
         }
         ServerLevel level = player.serverLevel();
-        infect(level, target);
+        infect(level, target, player);
         int spread = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(6.0),
                 x -> x != target && MagicUtil.canHurt(x, player))) {
             if (spread >= 5) {
                 break;
             }
-            infect(level, e);
+            infect(level, e, player);
             MagicUtil.line(level, MagicUtil.mid(target), MagicUtil.mid(e), PURPLE, 0.5);
             spread++;
         }
@@ -276,6 +319,51 @@ public final class CrowSpells {
                     }
                 });
         level.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_AMBIENT, SoundSource.PLAYERS, 1.0f, 1.0f);
+        return def.cooldown;
+    }
+
+    /** Doctor Cuervo (secreto): alas de cuervo con velocidad, saltos y caída lenta; la peste golpea a los cercanos. */
+    public static int doctor(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        ServerLevel level = player.serverLevel();
+        int duration = 500;
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.JUMP, duration, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, duration, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration, 0));
+        ZoneManager.add(level, () -> player.isAlive() ? player.position() : null, duration, (lv, pos, age) -> {
+            Vec3 look = player.getLookAngle();
+            Vec3 flat = new Vec3(look.x, 0, look.z);
+            final Vec3 fwd = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+            final Vec3 right = fwd.cross(new Vec3(0, 1, 0));
+            double flap = Math.sin(age * 0.25) * 0.3;
+            if (age % 2 == 0) {
+                for (int side = -1; side <= 1; side += 2) {
+                    for (int rib = 0; rib < 5; rib++) {
+                        double ang = 0.25 + rib * 0.3 + flap;
+                        for (double t = 0.5; t <= 2.6; t += 0.45) {
+                            Vec3 p = pos.add(0, 1.2, 0)
+                                    .add(right.scale(side * (0.3 + Math.cos(ang) * t)))
+                                    .add(0, Math.sin(ang) * t * 0.8, 0)
+                                    .subtract(fwd.scale(0.35 + t * 0.1));
+                            lv.sendParticles(rib % 2 == 0 ? BLACK : PURPLE, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+                        }
+                    }
+                }
+            }
+            if (age % 20 == 10) {
+                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(6.0),
+                        x -> MagicUtil.canHurt(x, player))) {
+                    e.invulnerableTime = 0;
+                    e.hurt(lv.damageSources().indirectMagic(player, player), 5.0f);
+                    infect(lv, e, player);
+                    lv.sendParticles(ParticleTypes.SMOKE, e.getX(), e.getY() + 1.0, e.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
+                }
+                lv.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 1.2f, 0.8f);
+            }
+        });
+        level.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_AMBIENT, SoundSource.PLAYERS, 1.5f, 0.6f);
+        level.sendParticles(BLACK, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.8, 0.9, 0.8, 0.05);
         return def.cooldown;
     }
 

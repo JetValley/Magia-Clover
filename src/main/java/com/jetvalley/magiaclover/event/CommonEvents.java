@@ -2,19 +2,24 @@ package com.jetvalley.magiaclover.event;
 
 import com.jetvalley.magiaclover.MagiaClover;
 import com.jetvalley.magiaclover.command.MagiaCommand;
+import com.jetvalley.magiaclover.magic.BookType;
 import com.jetvalley.magiaclover.magic.MagicCapability;
 import com.jetvalley.magiaclover.magic.MagicManager;
 import com.jetvalley.magiaclover.magic.PlayerMagic;
 import com.jetvalley.magiaclover.magic.ZoneManager;
 import com.jetvalley.magiaclover.magic.spells.CrowSpells;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -82,6 +87,34 @@ public final class CommonEvents {
         if (magic.mana < max) {
             magic.mana = Math.min(max, magic.mana + max * 0.012f);
             MagicManager.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        LivingEntity target = event.getEntity();
+        if (target instanceof Player || target == player) {
+            return;
+        }
+        float amount = Math.min(event.getAmount(), target.getHealth());
+        PlayerMagic magic = MagicCapability.of(player);
+        if (magic.book == BookType.CUERVOS.id && CrowSpells.isTracked(target, target.level().getGameTime())) {
+            amount *= 2.0f;
+        }
+        MagicManager.addCharge(player, amount * MagicManager.CHARGE_PER_DAMAGE);
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (dead.level() instanceof ServerLevel level) {
+            CrowSpells.onDeath(dead, level);
+        }
+        if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player)) {
+            MagicManager.addCharge(killer, MagicManager.CHARGE_PER_KILL);
         }
     }
 

@@ -153,6 +153,10 @@ public class GrimoireScreen extends Screen {
             lines.add(Component.literal("???").withStyle(ChatFormatting.DARK_GRAY));
             lines.add(Component.literal("Un hechizo secreto. Descubre cómo desbloquearlo.")
                     .withStyle(ChatFormatting.GRAY));
+            String hint = def.book == com.jetvalley.magiaclover.magic.BookType.PLANTAS
+                    ? "Pista: la magia de la naturaleza florece cuando cuidas a los demás."
+                    : "Pista: la peste cobra muchas vidas antes de que aparezca el doctor.";
+            lines.add(Component.literal(hint).withStyle(ChatFormatting.DARK_PURPLE));
             return lines;
         }
         lines.add(def.name().copy().withStyle(ChatFormatting.BOLD));
@@ -162,7 +166,10 @@ public class GrimoireScreen extends Screen {
             case ULTIMATE -> "Ultimate (4 hojas)";
         };
         lines.add(Component.literal(kind).withStyle(ChatFormatting.GOLD));
-        if (def.kind == SpellKind.NORMAL) {
+        if (def.kind == SpellKind.ULTIMATE) {
+            lines.add(Component.literal("Se carga con daño, curación y derrotas. Carga: " + (int) magic.ultCharge + " %")
+                    .withStyle(ChatFormatting.YELLOW));
+        } else {
             lines.add(Component.literal("Maná: " + def.cost + "   Recarga: " + (def.cooldown / 20.0) + " s")
                     .withStyle(ChatFormatting.AQUA));
         }

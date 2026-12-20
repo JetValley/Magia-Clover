@@ -3,17 +3,23 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
-## Estado: etapa 1 (v0.1.0)
+## Estado: etapa 2 (v0.2.0)
 
 Incluye:
 - **Altar de Grimorios**: bloque que entrega un grimorio al azar (Plantas o Cuervos). 3 hojas, con 5 % de probabilidad de 4 hojas (rayo visual y aviso a todos).
-- **Maná** con regeneración y barra en pantalla.
+- **Maná** con regeneración y barra en pantalla. Los grimorios de 4 hojas tienen además una **barra de Ultimate**.
 - **Grimorio** con pantalla de árbol de habilidades (tecla G o clic derecho con el libro).
 - **Nivel y puntos**: el grimorio sube de nivel al lanzar hechizos; cada nivel da 1 punto.
-- **Hechizos funcionales**
+- **Hechizos normales** (6 por libro):
   - Plantas: Cañón de Flor Mágica, Látigo de Enredaderas, Dionea Voraz, Poste de Flores, Cortina de Flores, Cesta de Flores Sanadoras.
   - Cuervos: Plumas Afiladas, Ojo del Cuervo (2 partes), Bandada Fugaz, Peste Negra, Remedio del Doctor, Torbellino de Cuervos.
-- Los hechizos **secretos** y los **ultimates** ya aparecen en el árbol pero todavía no hacen nada (etapas siguientes).
+- **Hechizos secretos** (aparecen como "???" hasta descubrirlos; se desbloquean solos al cumplir el requisito):
+  - Túnica de Princesa Sanadora (Plantas): cura en total 300 HP a otros jugadores.
+  - Doctor Cuervo (Cuervos): 50 enemigos mueren bajo tu Peste Negra.
+  Los dos números se cambian en `MagicManager` (`HEAL_FOR_SECRET`, `PLAGUE_KILLS_FOR_SECRET`).
+- **Ultimates** (solo grimorios de 4 hojas, 4 puntos en el árbol): se cargan con el daño que haces, la curación a aliados y las derrotas (el daño a enemigos marcados o bajo peste carga el doble). Con la barra llena, lanza el ultimate con R.
+  - Girasol: planta gigante de 28 bloques, carga, rayo con cráter (respeta `mobGriefing`) y luego pétalos que curan.
+  - Noche de Mil Alas: 12 s de noche con cuervos, tajos continuos y un tajo final.
 
 Los efectos son de partículas. Los modelos y animaciones llegan después.
 
@@ -37,7 +43,9 @@ Comandos de prueba (requieren ser operador):
 - `/magiaclover dar <jugador> <plantas|cuervos> <3|4>`
 - `/magiaclover reiniciar <jugador>`
 - `/magiaclover nivel <jugador> <1-50>`
-- `/magiaclover secreto <jugador>`
+- `/magiaclover secreto <jugador>` (desbloquea el hechizo secreto)
+- `/magiaclover carga <jugador>` (llena la barra de Ultimate; requiere 4 hojas)
+- `/magiaclover autotest` (prueba automática de desarrollo, usa jugadores falsos)
 
 ## Cómo compilar
 
@@ -52,7 +60,7 @@ Necesitas **Java 17**.
 1. Instala Gradle 8.1.1 (o usa SDKMAN: `sdk install gradle 8.1.1`).
 2. En esta carpeta ejecuta `gradle wrapper --gradle-version 8.1.1` una sola vez.
 3. Ejecuta `./gradlew build` (en Windows: `gradlew.bat build`).
-4. El jar queda en `build/libs/magiaclover-0.1.0.jar`.
+4. El jar queda en `build/libs/magiaclover-0.2.0.jar`.
 
 Para probar sin compilar el jar: `./gradlew runClient`.
 
@@ -60,15 +68,14 @@ Para probar sin compilar el jar: `./gradlew runClient`.
 
 Todos necesitan:
 - Minecraft 1.20.1 con **Forge 47.x** (la misma versión).
-- El mismo `magiaclover-0.1.0.jar` en su carpeta `mods`.
+- El mismo `magiaclover-0.2.0.jar` en su carpeta `mods`.
 - El mod Essential (para entrar al mundo del anfitrión).
 
 El mundo corre en la PC del anfitrión.
 
 ## Siguientes etapas
 
-1. Hechizos secretos y sus requisitos.
-2. Ultimates y su barra de carga.
-3. Misiones de ascenso de 3 a 4 hojas.
-4. Jefes y dungeons.
-5. Vuelo en escoba con transformación en cuervo.
+1. Misiones de ascenso de 3 a 4 hojas.
+2. Vuelo en escoba con transformación en cuervo.
+3. Jefes y dungeons (aquí entra GeckoLib).
+4. Modelos y animaciones para plantas, alas y jefes.

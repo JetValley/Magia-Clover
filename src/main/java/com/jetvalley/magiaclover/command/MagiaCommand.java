@@ -40,6 +40,10 @@ public final class MagiaCommand {
                                         .executes(ctx -> setLevel(ctx.getSource(),
                                                 EntityArgument.getPlayer(ctx, "jugador"),
                                                 IntegerArgumentType.getInteger(ctx, "nivel"))))))
+                .then(Commands.literal("autotest").executes(ctx -> SelfTest.run(ctx.getSource())))
+                .then(Commands.literal("carga")
+                        .then(Commands.argument("jugador", EntityArgument.player())
+                                .executes(ctx -> fillCharge(ctx.getSource(), EntityArgument.getPlayer(ctx, "jugador")))))
                 .then(Commands.literal("secreto")
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> unlockSecret(ctx.getSource(), EntityArgument.getPlayer(ctx, "jugador"))))));
@@ -75,6 +79,18 @@ public final class MagiaCommand {
         magic.mana = magic.maxMana();
         MagicManager.sync(target);
         source.sendSuccess(() -> Component.literal("Nivel del grimorio: " + level), true);
+        return 1;
+    }
+
+    private static int fillCharge(CommandSourceStack source, ServerPlayer target) {
+        PlayerMagic magic = MagicCapability.of(target);
+        if (!magic.hasBook() || magic.leaves < 4) {
+            source.sendFailure(Component.literal("Ese jugador necesita un grimorio de 4 hojas."));
+            return 0;
+        }
+        magic.ultCharge = 100.0f;
+        MagicManager.sync(target);
+        source.sendSuccess(() -> Component.literal("Ultimate cargado."), true);
         return 1;
     }
 

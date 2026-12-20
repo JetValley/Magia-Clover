@@ -24,9 +24,9 @@
   "spell.magiaclover.cesta_flores.name": "Cesta de Flores Sanadoras",
   "spell.magiaclover.cesta_flores.desc": "Una jaula de flores que cura a quienes estén dentro.",
   "spell.magiaclover.tunica_princesa.name": "Túnica de Princesa Sanadora",
-  "spell.magiaclover.tunica_princesa.desc": "Hechizo secreto: forma alada que potencia todos tus hechizos.",
+  "spell.magiaclover.tunica_princesa.desc": "Hechizo secreto: durante 30 s un vestido de flores te regenera y protege, y sana a tus aliados cercanos.",
   "spell.magiaclover.girasol.name": "Girasol",
-  "spell.magiaclover.girasol.desc": "Ultimate: un girasol gigante dispara un rayo devastador y luego cura con pétalos.",
+  "spell.magiaclover.girasol.desc": "Ultimate: un girasol gigante carga y dispara un rayo devastador que abre un cráter; después sus pétalos curan a tus aliados.",
   "spell.magiaclover.plumas_afiladas.name": "Plumas Afiladas",
   "spell.magiaclover.plumas_afiladas.desc": "Lanza una ráfaga de plumas oscuras.",
   "spell.magiaclover.ojo_cuervo.name": "Ojo del Cuervo",
@@ -40,7 +40,7 @@
   "spell.magiaclover.torbellino_cuervos.name": "Torbellino de Cuervos",
   "spell.magiaclover.torbellino_cuervos.desc": "Una bandada gira a tu alrededor, daña a quien se acerque y bloquea proyectiles.",
   "spell.magiaclover.doctor_cuervo.name": "Doctor Cuervo",
-  "spell.magiaclover.doctor_cuervo.desc": "Hechizo secreto: forma alada con máscara de pico que potencia todos tus hechizos.",
+  "spell.magiaclover.doctor_cuervo.desc": "Hechizo secreto: durante 25 s alas de cuervo te dan velocidad, saltos y caída lenta, y la peste golpea a los enemigos cercanos.",
   "spell.magiaclover.noche_mil_alas.name": "Noche de Mil Alas",
-  "spell.magiaclover.noche_mil_alas.desc": "Ultimate: miles de cuervos y un cuervo gigante de sombra arrasan la zona."
+  "spell.magiaclover.noche_mil_alas.desc": "Ultimate: cae la noche; miles de cuervos desgarran a los enemigos de la zona y un tajo final los remata."
 }

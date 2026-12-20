@@ -1,5 +1,6 @@
 package com.jetvalley.magiaclover.magic;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,6 +30,7 @@ public final class ZoneManager {
         }
     }
 
+    private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
     private static final List<Zone> ZONES = new ArrayList<>();
 
     /** Si la posición devuelve null, la zona termina. */
@@ -45,7 +47,13 @@ public final class ZoneManager {
                 iterator.remove();
                 continue;
             }
-            zone.action.tick(zone.level, pos, zone.age);
+            try {
+                zone.action.tick(zone.level, pos, zone.age);
+            } catch (RuntimeException e) {
+                LOGGER.error("Error en un efecto de Magia Clover; se cancela ese efecto", e);
+                iterator.remove();
+                continue;
+            }
             zone.age++;
         }
     }

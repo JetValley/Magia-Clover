@@ -2,6 +2,7 @@ package com.jetvalley.magiaclover.magic;
 
 import com.jetvalley.magiaclover.magic.spells.CrowSpells;
 import com.jetvalley.magiaclover.magic.spells.PlantSpells;
+import com.jetvalley.magiaclover.magic.spells.UltimateSpells;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -28,8 +29,9 @@ public final class Spells {
         reg(new SpellDef("poste_flores", p, n, 15, 200, 1, 1, 1, "canon_flor").caster(PlantSpells::poste));
         reg(new SpellDef("cortina_flores", p, n, 25, 300, 2, 1, 2, "poste_flores").caster(PlantSpells::cortina));
         reg(new SpellDef("cesta_flores", p, n, 40, 400, 3, 1, 2, "cortina_flores").caster(PlantSpells::cesta));
-        reg(new SpellDef("tunica_princesa", p, SpellKind.SECRET, 0, 0, 3, 0, 0));
-        reg(new SpellDef("girasol", p, SpellKind.ULTIMATE, 0, 0, 4, 0, 4, "dionea_voraz", "cesta_flores").leaves(4));
+        reg(new SpellDef("tunica_princesa", p, SpellKind.SECRET, 60, 1200, 3, 0, 0).caster(PlantSpells::tunica));
+        reg(new SpellDef("girasol", p, SpellKind.ULTIMATE, 0, 100, 4, 0, 4, "dionea_voraz", "cesta_flores")
+                .leaves(4).caster(UltimateSpells::girasol));
 
         // ---- Libro de Cuervos ----
         reg(new SpellDef("plumas_afiladas", c, n, 6, 8, 0, 0, 0).caster(CrowSpells::plumas));
@@ -39,8 +41,9 @@ public final class Spells {
         reg(new SpellDef("peste_negra", c, n, 25, 200, 1, 1, 1, "plumas_afiladas").caster(CrowSpells::peste));
         reg(new SpellDef("remedio_doctor", c, n, 30, 300, 2, 1, 2, "peste_negra").caster(CrowSpells::remedio));
         reg(new SpellDef("torbellino_cuervos", c, n, 35, 400, 3, 1, 2, "remedio_doctor").caster(CrowSpells::torbellino));
-        reg(new SpellDef("doctor_cuervo", c, SpellKind.SECRET, 0, 0, 3, 0, 0));
-        reg(new SpellDef("noche_mil_alas", c, SpellKind.ULTIMATE, 0, 0, 4, 0, 4, "bandada_fugaz", "torbellino_cuervos").leaves(4));
+        reg(new SpellDef("doctor_cuervo", c, SpellKind.SECRET, 60, 1800, 3, 0, 0).caster(CrowSpells::doctor));
+        reg(new SpellDef("noche_mil_alas", c, SpellKind.ULTIMATE, 0, 100, 4, 0, 4, "bandada_fugaz", "torbellino_cuervos")
+                .leaves(4).caster(UltimateSpells::noche));
     }
 
     public static SpellDef get(String id) {

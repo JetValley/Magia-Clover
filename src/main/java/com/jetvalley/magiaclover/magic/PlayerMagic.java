@@ -14,7 +14,8 @@ public class PlayerMagic {
     public int level = 1;
     public int xp;
     public float mana;
-    public int secretProgress;
+    public float secretProgress;
+    public float ultCharge;
     public final Set<String> unlocked = new LinkedHashSet<>();
 
     public boolean hasBook() {
@@ -55,6 +56,7 @@ public class PlayerMagic {
         xp = 0;
         mana = 0;
         secretProgress = 0;
+        ultCharge = 0;
         unlocked.clear();
     }
 
@@ -65,7 +67,8 @@ public class PlayerMagic {
         tag.putInt("level", level);
         tag.putInt("xp", xp);
         tag.putFloat("mana", mana);
-        tag.putInt("secret", secretProgress);
+        tag.putFloat("secret", secretProgress);
+        tag.putFloat("ult", ultCharge);
         ListTag list = new ListTag();
         for (String id : unlocked) {
             list.add(StringTag.valueOf(id));
@@ -80,7 +83,8 @@ public class PlayerMagic {
         level = Math.max(1, tag.getInt("level"));
         xp = tag.getInt("xp");
         mana = tag.getFloat("mana");
-        secretProgress = tag.getInt("secret");
+        secretProgress = tag.getFloat("secret");
+        ultCharge = tag.getFloat("ult");
         unlocked.clear();
         ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {

@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,3 +30,15 @@ jobs:
         with:
           name: magiaclover-jar
           path: build/libs/*.jar
+
+      # Deja siempre el último jar en la pestaña Releases (descarga directa).
+      - name: Publicar el último jar en Releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima --yes --cleanup-tag || true
+          gh release create ultima build/libs/*.jar \
+            --title "Última compilación" \
+            --notes "Jar compilado automáticamente desde el último commit de main ($GITHUB_SHA)." \
+            --target "$GITHUB_SHA"

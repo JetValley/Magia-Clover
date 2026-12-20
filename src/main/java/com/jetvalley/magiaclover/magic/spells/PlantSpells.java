@@ -1,5 +1,6 @@
 package com.jetvalley.magiaclover.magic.spells;
 
+import com.jetvalley.magiaclover.magic.MagicManager;
 import com.jetvalley.magiaclover.magic.MagicUtil;
 import com.jetvalley.magiaclover.magic.PlayerMagic;
 import com.jetvalley.magiaclover.magic.SpellDef;
@@ -118,7 +119,7 @@ public final class PlantSpells {
                     lv.playSound(null, best.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT,
                             SoundSource.PLAYERS, 0.8f, 0.6f);
                     for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(8.0))) {
-                        ally.heal(1.0f);
+                        MagicManager.healAlly(player, ally, 1.0f, true);
                         lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(),
                                 1, 0.2, 0.1, 0.2, 0.0);
                     }
@@ -175,13 +176,44 @@ public final class PlantSpells {
             }
             if (age % 20 == 0) {
                 for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(6.0, 3.0, 6.0))) {
-                    ally.heal(2.0f);
+                    MagicManager.healAlly(player, ally, 2.0f, true);
                     lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(),
                             2, 0.2, 0.1, 0.2, 0.0);
                 }
             }
         });
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, 1.0f, 1.0f);
+        return def.cooldown;
+    }
+
+    private static final DustParticleOptions WHITE = MagicUtil.dust(1.0f, 1.0f, 0.95f, 1.2f);
+
+    /** Túnica de Princesa Sanadora (secreto): vestido de flores que te regenera y sana a los aliados cercanos. */
+    public static int tunica(ServerPlayer player, PlayerMagic magic, SpellDef def) {
+        ServerLevel level = player.serverLevel();
+        int duration = 600;
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, duration, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, duration, 0));
+        ZoneManager.add(level, () -> player.isAlive() ? player.position() : null, duration, (lv, pos, age) -> {
+            for (int i = 0; i < 8; i++) {
+                double a = age * 0.25 + i * Math.PI / 4.0;
+                double h = (i * 0.17 + age * 0.05) % 1.3;
+                double r = 0.25 + (1.3 - h) * 0.55;
+                lv.sendParticles(i % 2 == 0 ? PINK : WHITE, pos.x + Math.cos(a) * r, pos.y + h,
+                        pos.z + Math.sin(a) * r, 1, 0.0, 0.0, 0.0, 0.0);
+            }
+            if (age % 20 == 0) {
+                for (Player ally : lv.getEntitiesOfClass(Player.class, new AABB(pos, pos).inflate(10.0, 4.0, 10.0))) {
+                    MagicManager.healAlly(player, ally, 2.0f, true);
+                    ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0));
+                    lv.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + 1.8, ally.getZ(),
+                            2, 0.2, 0.1, 0.2, 0.0);
+                }
+            }
+        });
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5f, 1.3f);
+        level.sendParticles(PINK, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.6, 0.8, 0.6, 0.1);
         return def.cooldown;
     }
 

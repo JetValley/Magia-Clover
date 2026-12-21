@@ -51,6 +51,15 @@ public final class DungeonManager {
     public static final ResourceKey<Level> DIM_FOREST = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "bosque"));
     public static final int REGION = 384;
 
+    /** Las escobas solo se permiten en mazmorras especiales (temas 2 en adelante); las de Plantas y Cuervos no. */
+    public static boolean broomsAllowed(ServerPlayer sp) {
+        if (!isDungeonDim(sp.level().dimension())) {
+            return true;
+        }
+        DungeonData.Instance in = DungeonData.get(sp.getServer()).byId(Math.floorDiv(sp.getBlockX(), DungeonBuilder.SLOT));
+        return in != null && in.theme >= 2;
+    }
+
     public static boolean isDungeonDim(ResourceKey<Level> k) {
         return k == DIM || k == DIM_FOREST;
     }
@@ -665,7 +674,31 @@ public final class DungeonManager {
         }
     }
 
+    /** Impide saltarse salas de combate: quien esté más allá de una sala sin despejar vuelve a su entrada. */
+    private static void enforceProgress(ServerLevel dl, DungeonData.Instance in, List<ServerPlayer> ps) {
+        for (ServerPlayer p : ps) {
+            if (!p.isAlive() || p.isCreative() || p.isSpectator()) {
+                continue;
+            }
+            for (DungeonData.Room r : in.rooms) {
+                if ((r.type != DungeonData.T_COMBAT && r.type != DungeonData.T_MINI) || r.cleared) {
+                    continue;
+                }
+                boolean overXZ = p.getX() > r.x1 - 2 && p.getX() < r.x2 + 3 && p.getZ() > r.z1 - 2 && p.getZ() < r.z2 + 3;
+                boolean past = p.getZ() > r.z2 + 3 || (overXZ && p.getY() > r.y2 + 2);
+                if (past) {
+                    p.teleportTo(dl, (r.x1 + r.x2) / 2.0 + 0.5, r.sy, r.z1 + 2.5, p.getYRot(), 0);
+                    p.fallDistance = 0;
+                    p.setDeltaMovement(0, 0, 0);
+                    p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket(Component.literal("§cNo puedes saltarte la sala: supérala primero.")));
+                    break;
+                }
+            }
+        }
+    }
+
     private static void tickRooms(ServerLevel dl, DungeonData d, DungeonData.Instance in, List<ServerPlayer> ps) {
+        enforceProgress(dl, in, ps);
         boolean dirty = false;
         for (int idx = 0; idx < in.rooms.size(); idx++) {
             DungeonData.Room r = in.rooms.get(idx);

@@ -77,7 +77,8 @@ public final class ClientForgeEvents {
             }
         }
         SpellDef sel = ClientMagic.selected();
-        boolean chargeable = sel != null && com.jetvalley.magiaclover.magic.MagicManager.chargeable(sel.id);
+        boolean chargeable = sel != null && com.jetvalley.magiaclover.magic.MagicManager.holdable(sel.id);
+        boolean aimOnly = sel != null && "dionea_voraz".equals(sel.id);
         if (chargeable && mc.screen == null) {
             // R mantenida: carga hasta 30 ticks; al soltar se lanza con esa carga
             while (ClientModEvents.CAST.consumeClick()) {
@@ -85,16 +86,26 @@ public final class ClientForgeEvents {
             }
             if (ClientModEvents.CAST.isDown() && holdTicks > 0) {
                 holdTicks = Math.min(HOLD_MAX, holdTicks + 1);
-                int n = Math.round(10f * holdTicks / HOLD_MAX);
-                mc.player.displayClientMessage(Component.literal("Carga  " + "\u25AE".repeat(n) + "\u25AF".repeat(10 - n)
-                        + (holdTicks >= HOLD_MAX ? "  \u00A1MAX!" : "")), true);
+                net.minecraft.world.phys.Vec3 aim = null;
+                if (aimOnly) {
+                    var hr = mc.player.pick(14.0, 1.0f, false);
+                    aim = hr.getLocation();
+                    mc.player.displayClientMessage(Component.literal("Apunta donde brotará la planta y suelta R"), true);
+                } else {
+                    int n = Math.round(10f * holdTicks / HOLD_MAX);
+                    mc.player.displayClientMessage(Component.literal("Carga  " + "\u25AE".repeat(n) + "\u25AF".repeat(10 - n)
+                            + (holdTicks >= HOLD_MAX ? "  \u00A1MAX!" : "")), true);
+                }
+                com.jetvalley.magiaclover.client.render.MagicCircles.setHold(sel.book.id, holdTicks <= 3 ? 0f : holdTicks / (float) HOLD_MAX, aim);
             } else if (holdTicks > 0) {
+                com.jetvalley.magiaclover.client.render.MagicCircles.clearHold();
                 int charge = holdTicks <= 4 ? 0 : Math.round(100f * holdTicks / HOLD_MAX);
                 ModNetwork.CHANNEL.sendToServer(new CastPacket(sel.id, charge));
                 holdTicks = 0;
             }
         } else {
             holdTicks = 0;
+            com.jetvalley.magiaclover.client.render.MagicCircles.clearHold();
             while (ClientModEvents.CAST.consumeClick()) {
                 if (mc.screen == null) {
                     if (sel != null) {

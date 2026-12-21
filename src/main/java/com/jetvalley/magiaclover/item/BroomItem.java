@@ -22,6 +22,18 @@ public class BroomItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
+            ItemStack held = player.getItemInHand(hand);
+            boolean equipped = CuriosApi.getCuriosInventory(player).resolve()
+                    .map(h -> h.findFirstCurio(ModItems.BROOM.get()).isPresent()).orElse(false);
+            if (!equipped) {
+                ItemStack copy = held.copy();
+                copy.setCount(1);
+                if (com.jetvalley.magiaclover.magic.GrimoireSlot.equipIn(player, "broom", copy)) {
+                    held.shrink(1);
+                    player.displayClientMessage(Component.literal("☘ Escoba equipada. Pulsa V para volar."), true);
+                    return InteractionResultHolder.sidedSuccess(held, false);
+                }
+            }
             toggle(sp);
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
@@ -43,6 +55,10 @@ public class BroomItem extends Item {
     public static void toggle(ServerPlayer player) {
         if (player.getVehicle() instanceof BroomEntity) {
             player.stopRiding();
+            return;
+        }
+        if (!com.jetvalley.magiaclover.world.DungeonManager.broomsAllowed(player)) {
+            player.displayClientMessage(Component.literal("Las escobas no vuelan en este lugar."), true);
             return;
         }
         var magic = MagicCapability.of(player);

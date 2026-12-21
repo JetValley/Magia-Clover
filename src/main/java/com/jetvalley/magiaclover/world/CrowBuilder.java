@@ -247,6 +247,7 @@ final class CrowBuilder {
         }
         flush(j);
         doors.add(new int[]{churchZ + 2, z, 3, 7});
+        doors.add(new int[]{z + atriumLen - 1, z + atriumLen - 1, 5, 11}); // el atrio se abre a la gran escalinata
         prevEnd = z + atriumLen - 1;
         z = z + atriumLen;
         int tunnelStart = z;

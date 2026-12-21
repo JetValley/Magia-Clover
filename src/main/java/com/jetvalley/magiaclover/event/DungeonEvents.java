@@ -76,6 +76,10 @@ public final class DungeonEvents {
     public static void onPlayerTick(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
         if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && event.player instanceof net.minecraft.server.level.ServerPlayer sp) {
             DungeonManager.tickExpel(sp);
+            if (sp.getVehicle() instanceof com.jetvalley.magiaclover.entity.BroomEntity && !DungeonManager.broomsAllowed(sp)) {
+                sp.stopRiding();
+                sp.displayClientMessage(net.minecraft.network.chat.Component.literal("Las escobas no vuelan en este lugar."), true);
+            }
         }
     }
 

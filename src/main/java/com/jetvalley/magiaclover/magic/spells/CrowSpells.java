@@ -82,23 +82,30 @@ public final class CrowSpells {
         }
     }
 
-    /** Plumas Afiladas: abanico de 5 plumas con daño constante. */
+    /** Plumas Afiladas: abanico de 5 plumas; cargado (R mantenida) lanza solo 3 plumas grandes y mucho más dañinas. */
     public static int plumas(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
         Vec3 look = player.getLookAngle();
         Vec3 origin = player.getEyePosition().add(0, -0.2, 0);
-        for (int i = -2; i <= 2; i++) {
-            Vec3 dir = look.yRot(i * 0.1f);
-            MagicUtil.Hit hit = MagicUtil.trace(player, dir, 22);
+        boolean big = magic.charge >= 0.35f;
+        int half = big ? 1 : 2;
+        float spread = big ? 0.13f : 0.1f;
+        float dmg = big ? 3.5f * 2.2f : 3.5f;
+        for (int i = -half; i <= half; i++) {
+            Vec3 dir = look.yRot(i * spread);
+            MagicUtil.Hit hit = MagicUtil.trace(player, dir, big ? 30 : 22);
             Vec3 start = origin.add(dir.scale(0.8));
-            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "plumas_afiladas", start, hit.end(), 14);
+            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, big ? "plumas_grandes" : "plumas_afiladas", start, hit.end(), big ? 18 : 14);
             if (hit.entity() != null) {
                 hit.entity().invulnerableTime = 0;
-                hit.entity().hurt(level.damageSources().indirectMagic(player, player), 3.5f * MagicManager.power(magic));
+                hit.entity().hurt(level.damageSources().indirectMagic(player, player), dmg * MagicManager.power(magic));
+                if (big) {
+                    level.sendParticles(ParticleTypes.CRIT, hit.end().x, hit.end().y, hit.end().z, 12, 0.3, 0.3, 0.3, 0.2);
+                }
             }
         }
-        if (level.random.nextFloat() < 0.4f) {
-            level.playSound(null, player.blockPosition(), ModSounds.CROW_CAW.get(), SoundSource.PLAYERS, 0.7f, 1.1f + level.random.nextFloat() * 0.3f);
+        if (level.random.nextFloat() < (big ? 0.8f : 0.4f)) {
+            level.playSound(null, player.blockPosition(), ModSounds.CROW_CAW.get(), SoundSource.PLAYERS, big ? 1.0f : 0.7f, big ? 0.8f : 1.1f + level.random.nextFloat() * 0.3f);
         } else {
             level.playSound(null, player.blockPosition(), ModSounds.CROW_WINGS.get(), SoundSource.PLAYERS, 0.5f, 1.4f);
         }

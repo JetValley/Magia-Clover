@@ -72,11 +72,26 @@ public final class ExitPortals {
         a.steps.add(new Step(tick, a.center.offset(dx, dy, dz), s));
     }
 
+    /** Cimientos: rellena el área con bloques sólidos (por si el jefe destrozó el suelo) antes de construir encima. */
+    private static void baseSlab(Anim a, int rad, int depthZ, BlockState top, BlockState under) {
+        for (int dx = -rad; dx <= rad; dx++) {
+            for (int dz = -rad + 3; dz <= depthZ; dz++) {
+                if (Math.hypot(dx, dz - 3) > rad - 0.2) {
+                    continue;
+                }
+                add(a, 0, dx, -1, dz, top);
+                add(a, 0, dx, -2, dz, under);
+                add(a, 0, dx, -3, dz, under);
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ Plantas
     private static void planForest(Anim a) {
         RandomSource r = a.lv.random;
         BlockState portal = ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, 0);
-        // suelo vivo que se expande desde el centro
+        baseSlab(a, 10, 13, b(Blocks.STONE), b(Blocks.DIRT));
+        // suelo vivo que se expande desde el centro (el estanque queda hundido y rodeado de tierra)
         for (int dx = -9; dx <= 9; dx++) {
             for (int dz = -4; dz <= 12; dz++) {
                 double d = Math.hypot(dx, dz - 3);
@@ -84,12 +99,13 @@ public final class ExitPortals {
                     continue;
                 }
                 int t = (int) (d * 3);
-                BlockState f = d < 3.2 && dz > 1 ? b(Blocks.WATER) : (r.nextInt(3) == 0 ? b(Blocks.MOSS_BLOCK) : b(Blocks.PODZOL));
+                boolean pool = d < 3.2 && dz > 1;
+                BlockState f = pool ? b(Blocks.WATER) : (r.nextInt(3) == 0 ? b(Blocks.MOSS_BLOCK) : b(Blocks.PODZOL));
                 if (f.is(Blocks.WATER)) {
-                    add(a, t, dx, -1, dz, b(Blocks.CLAY));
-                    add(a, t + 1, dx, 0, dz, f);
+                    add(a, t, dx, -2, dz, b(Blocks.CLAY));
+                    add(a, t + 1, dx, -1, dz, f);
                     if (r.nextInt(3) == 0) {
-                        add(a, t + 4, dx, 1, dz, b(Blocks.LILY_PAD));
+                        add(a, t + 4, dx, 0, dz, b(Blocks.LILY_PAD));
                     }
                 } else {
                     add(a, t, dx, -1, dz, f);
@@ -152,6 +168,7 @@ public final class ExitPortals {
     private static void planCrows(Anim a) {
         RandomSource r = a.lv.random;
         BlockState portal = ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, 1);
+        baseSlab(a, 10, 13, b(Blocks.DEEPSLATE_BRICKS), b(Blocks.DEEPSLATE));
         // círculo rúnico en el suelo
         for (int dx = -9; dx <= 9; dx++) {
             for (int dz = -6; dz <= 12; dz++) {
@@ -257,6 +274,9 @@ public final class ExitPortals {
             }
             if (a.age >= LIFETIME) {
                 for (BlockPos p : a.placed) {
+                    if (p.getY() < a.center.getY()) {
+                        continue; // el suelo y los cimientos se quedan
+                    }
                     if (lv.getBlockState(p).is(ModBlocks.DUNGEON_PORTAL.get()) || !lv.getBlockState(p).isAir()) {
                         BlockState cur = lv.getBlockState(p);
                         if (cur.is(Blocks.CHEST)) {

@@ -38,10 +38,24 @@ public class GrimoireItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!com.jetvalley.magiaclover.magic.GrimoireSlot.isEquipped(player)) {
+            if (!level.isClientSide) {
+                ItemStack copy = held.copy();
+                copy.setCount(1);
+                if (com.jetvalley.magiaclover.magic.GrimoireSlot.equip(player, copy)) {
+                    held.shrink(1);
+                    player.displayClientMessage(Component.literal("☘ Grimorio equipado."), true);
+                    level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,
+                            net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
+                }
+            }
+            return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
+        }
         if (level.isClientSide) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientHooks::openGrimoire);
         }
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+        return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
     }
 
     @Override

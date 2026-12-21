@@ -3,6 +3,22 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.11.10
+- Clic derecho al grimorio o a la escoba los equipa solos en su ranura de Curios.
+- Ultimates: solo se lanzan con la mitad de vida o menos, y la barra se carga ~3 veces más lento (poder intacto).
+- Catedral de Cuervos: el atrio ahora se abre a la gran escalinata de descenso.
+
+## Novedades de la v0.11.9
+- Cesta de Flores: solo unas pocas flores (menos lag).
+- Salidas de jefe: se construyen sobre cimientos sólidos (aunque el jefe haya destrozado el suelo) y el estanque queda hundido y contenido; al desvanecerse la salida el suelo se queda.
+- Mazmorras: no puedes saltarte salas de combate/mini-jefe sin despejar (por techos, aire o escaleras): vuelves a la entrada de la sala.
+- Las escobas no se pueden usar en mazmorras (salvo futuras mazmorras especiales).
+
+## Novedades de la v0.11.8
+- Dionea Voraz: mantén R para apuntar (aparece el círculo en el suelo donde brotará) y suelta para plantarla. Un toque rápido la lanza como antes.
+- Hechizos cargables (Cañón de Flor, Látigo, Plumas, Bandada) y Dionea: mientras mantienes R aparece un círculo mágico delante de ti que crece con la carga.
+- Plumas Afiladas cargadas (≥35%): en vez de 5 plumas salen 3 más grandes, más lejanas y con 2.2× de daño.
+
 ## Novedades de la v0.11.6
 - Easter eggs: 5% + 5% de las veces el título de expulsión cambia por una broma interna.
 

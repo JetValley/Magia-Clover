@@ -265,7 +265,8 @@ public final class SpellFx {
                 case "cortina_flores" -> cortina(buffers, m, camL, t, in);
                 case "cesta_flores" -> cesta(buffers, m, camL, t, in);
                 case "tunica_princesa" -> tunica(buffers, m, camL, t, in);
-                case "plumas_afiladas" -> plumas(buffers, m, camL, bl, t, in);
+                case "plumas_afiladas" -> plumas(buffers, m, camL, bl, t, in, 1f);
+                case "plumas_grandes" -> plumas(buffers, m, camL, bl, t, in, 2.3f);
                 case "ojo_cuervo" -> ojo(buffers, m, camL, t, in);
                 case "bandada_fugaz" -> bandada(buffers, m, camL, bl, t, in);
                 case "peste_negra" -> peste(buffers, m, camL, t, in);
@@ -754,11 +755,11 @@ public final class SpellFx {
         }
         VertexConsumer vc = buffers.getBuffer(FxRenderTypes.solid(tex("sf_stem")));
         // solo flores: tres anillos que brotan del suelo hacia afuera, más una flor grande en el centro
-        int[] counts = {1, 9, 15, 22};
-        float[] radii = {0f, 2.0f, 3.9f, 5.7f};
-        float[] heights = {1.5f, 0.75f, 0.6f, 0.5f};
-        float[] sizes = {0.55f, 0.24f, 0.2f, 0.17f};
-        for (int ring = 0; ring < 4; ring++) {
+        int[] counts = {1, 5, 0, 0};
+        float[] radii = {0f, 2.6f, 3.9f, 5.7f};
+        float[] heights = {1.0f, 0.7f, 0.6f, 0.5f};
+        float[] sizes = {0.4f, 0.26f, 0.2f, 0.17f};
+        for (int ring = 0; ring < 2; ring++) {
             for (int i = 0; i < counts[ring]; i++) {
                 float ang = i * (float) Math.PI * 2 / counts[ring] + ring * 0.6f;
                 float delay = ring * 5f + i * 0.35f;
@@ -843,7 +844,7 @@ public final class SpellFx {
     // =====================================================================
     //  CUERVOS
     // =====================================================================
-    private static void plumas(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, Vector3f bl, float t, Inst in) {
+    private static void plumas(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, Vector3f bl, float t, Inst in, float S) {
         float L = Math.max(0.5f, bl.length());
         Vector3f d = new Vector3f(bl).normalize();
         float fly = ss(t / 5.5f);
@@ -860,16 +861,16 @@ public final class SpellFx {
             float fk = Math.max(0, fly - k * 0.06f);
             Vector3f p = new Vector3f(d).mul(L * fk);
             if (k > 0) {
-                SunflowerFx.billboard(gv, m, p, camL, 0.7f - k * 0.1f, 0, 160, 90, 255, (int) (110 * a * (1 - k * 0.2f)));
+                SunflowerFx.billboard(gv, m, p, camL, (0.7f - k * 0.1f) * S, 0, 160, 90, 255, (int) (110 * a * (1 - k * 0.2f)));
             }
         }
         Vector3f root = new Vector3f(d).mul(L * fly - 1.5f * (1 - fly * 0.0f));
         float spin = (1 - fly) * 6f + t * 0.1f;
         Vector3f vv = new Vector3f(vane).mul((float) Math.cos(spin)).add(new Vector3f(up).mul((float) Math.sin(spin) * 0.6f)).normalize();
-        feather(fv, m, root, d, vv, 1.7f, 0.2f, 0.0f, a, 1, 1, 1, 0.3f);
+        feather(fv, m, root, d, vv, 1.7f * S, 0.2f * S, 0.0f, a, 1, 1, 1, 0.3f);
         // pluma secundaria más pequeña en el lado
-        feather(fv, m, new Vector3f(root).add(new Vector3f(d).mul(0.6f)), new Vector3f(d).add(new Vector3f(vv).mul(0.18f)).normalize(), vv, 0.9f, 0.13f, 0.0f, a, 1, 1, 1, 0.3f);
-        SunflowerFx.billboard(gv, m, new Vector3f(d).mul(L * fly), camL, 1.1f, 0, 170, 100, 255, (int) (160 * a));
+        feather(fv, m, new Vector3f(root).add(new Vector3f(d).mul(0.6f * S)), new Vector3f(d).add(new Vector3f(vv).mul(0.18f)).normalize(), vv, 0.9f * S, 0.13f * S, 0.0f, a, 1, 1, 1, 0.3f);
+        SunflowerFx.billboard(gv, m, new Vector3f(d).mul(L * fly), camL, 1.1f * S, 0, 170, 100, 255, (int) (160 * a));
     }
 
     private static void ojo(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, float t, Inst in) {

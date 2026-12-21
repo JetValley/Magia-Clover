@@ -37,9 +37,9 @@ public final class MagicManager {
     public static final int PLAGUE_KILLS_FOR_SECRET = 50;
 
     public static final float ULT_MAX = 100f;
-    public static final float CHARGE_PER_DAMAGE = 0.5f;
-    public static final float CHARGE_PER_HEAL = 0.8f;
-    public static final float CHARGE_PER_KILL = 3.0f;
+    public static final float CHARGE_PER_DAMAGE = 0.15f;
+    public static final float CHARGE_PER_HEAL = 0.25f;
+    public static final float CHARGE_PER_KILL = 1.0f;
 
     private static final Map<UUID, Map<String, Long>> COOLDOWNS = new HashMap<>();
     private static int suppressCharge = 0;
@@ -519,6 +519,11 @@ public final class MagicManager {
         };
     }
 
+    /** Hechizos que se mantienen con R: los cargables y los que se apuntan antes de soltarlos. */
+    public static boolean holdable(String id) {
+        return chargeable(id) || "dionea_voraz".equals(id);
+    }
+
     /** Multiplicador de poder: 4 hojas hacen los hechizos más grandes y fuertes; la carga de R suma. */
     public static float power(PlayerMagic magic) {
         return (magic.leaves >= 4 ? 1.35f : 1.0f) * (1.0f + 0.8f * magic.charge);
@@ -561,6 +566,10 @@ public final class MagicManager {
         if (ultimate) {
             if (magic.leaves < 4) {
                 player.displayClientMessage(Component.literal("Solo los grimorios de 4 hojas tienen ultimate."), true);
+                return;
+            }
+            if (player.getHealth() > player.getMaxHealth() * 0.5f && magic.ultCharge >= ULT_MAX) {
+                player.displayClientMessage(Component.literal("Tu ultimate solo se libera con la mitad de tu vida o menos.").withStyle(ChatFormatting.RED), true);
                 return;
             }
             if (magic.ultCharge < ULT_MAX) {

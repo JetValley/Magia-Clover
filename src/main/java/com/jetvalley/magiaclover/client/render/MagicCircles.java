@@ -186,7 +186,110 @@ public final class MagicCircles {
         }
     }
 
+    // ---- círculos mientras se mantiene R (carga o apuntado)
+    private static boolean holdOn;
+    private static int holdBook;
+    private static float holdFrac;
+    private static Vec3 holdAim;
+    private static int holdAge;
+
+    public static void setHold(int book, float frac, Vec3 aim) {
+        if (!holdOn) {
+            holdAge = 0;
+        }
+        holdOn = true;
+        holdBook = book;
+        holdFrac = frac;
+        holdAim = aim;
+        holdAge++;
+        ClientLevel level = Minecraft.getInstance().level;
+        var pl = Minecraft.getInstance().player;
+        if (level != null && pl != null) {
+            Vec3 look = pl.getLookAngle();
+            Vec3 center = pl.getEyePosition().add(look.scale(1.6)).add(0, -0.15, 0);
+            Vec3[] b = new Vec3[2];
+            basis(look.scale(-1), b);
+            boolean plant = holdBook != 2;
+            Vector3f color = plant ? new Vector3f(0.55f, 1.0f, 0.35f) : new Vector3f(0.7f, 0.45f, 1.0f);
+            float r = (0.55f + 0.65f * holdFrac) * 0.93f;
+            double a = Math.random() * Math.PI * 2;
+            Vec3 edge = center.add(b[0].scale(Math.cos(a) * r)).add(b[1].scale(Math.sin(a) * r));
+            level.addParticle(new DustParticleOptions(color, 0.7f), edge.x, edge.y, edge.z, 0, 0, 0);
+            if (holdFrac >= 1f && Math.random() < 0.5) {
+                level.addParticle(ParticleTypes.END_ROD, edge.x, edge.y, edge.z, 0, 0.01, 0);
+            }
+        }
+    }
+
+    public static void clearHold() {
+        holdOn = false;
+        holdAim = null;
+    }
+
+    private static void renderHold(PoseStack ps, MultiBufferSource.BufferSource buffers, Vec3 cam, float partial) {
+        var pl = Minecraft.getInstance().player;
+        if (pl == null) {
+            return;
+        }
+        Vec3 look = pl.getViewVector(partial);
+        Vec3 eye = pl.getEyePosition(partial);
+        float t = holdAge + partial;
+        float grow = Mth.clamp(t / 6f, 0, 1);
+        // círculo principal delante de la mano, crece con la carga; uno menor más adelante
+        Circle c = new Circle();
+        c.book = holdBook;
+        c.normal = look.scale(-1);
+        c.spin = 1;
+        c.roll = 0;
+        c.pos = eye.add(look.scale(1.6)).add(0, -0.15, 0);
+        c.radius = (0.55f + 0.65f * holdFrac) * grow;
+        drawCircle(c, ps, buffers, cam, t, 1f, 1);
+        Circle c2 = new Circle();
+        c2.book = holdBook;
+        c2.normal = look.scale(-1);
+        c2.spin = -1;
+        c2.pos = eye.add(look.scale(2.5)).add(0, -0.15, 0);
+        c2.radius = (0.3f + 0.4f * holdFrac) * grow;
+        drawCircle(c2, ps, buffers, cam, t, 0.8f, 1);
+        if (holdAim != null) {
+            Circle g = new Circle();
+            g.book = holdBook;
+            g.normal = new Vec3(0, 1, 0);
+            g.spin = 1;
+            g.ground = true;
+            g.pos = holdAim.add(0, 0.07, 0);
+            g.radius = 2.6f * grow;
+            drawCircle(g, ps, buffers, cam, t, 0.85f, 1);
+        }
+        for (int book = 1; book <= 2; book++) {
+            for (int l = 0; l < 5; l++) {
+                buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
+                buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
+            }
+        }
+    }
+
+    private static void drawCircle(Circle c, PoseStack ps, MultiBufferSource.BufferSource buffers, Vec3 cam, float t, float al, int unused) {
+        Vec3[] b = new Vec3[2];
+        basis(c.normal, b);
+        ps.pushPose();
+        ps.translate(c.pos.x - cam.x, c.pos.y - cam.y, c.pos.z - cam.z);
+        Matrix4f m = ps.last().pose();
+        float dir = c.spin;
+        float sc = c.radius;
+        layer(buffers, m, b, c, 0, c.roll + t * 0.012f * dir, sc, al * 0.92f, false);
+        layer(buffers, m, b, c, 1, c.roll - t * 0.020f * dir, sc, al * 0.55f, true);
+        layer(buffers, m, b, c, 2, c.roll - t * 0.035f * dir, sc, al * 0.85f, true);
+        layer(buffers, m, b, c, 3, c.roll + t * 0.050f * dir, sc, al, true);
+        layer(buffers, m, b, c, 3, c.roll - t * 0.030f * dir, sc * 1.10f, al * 0.30f, true);
+        layer(buffers, m, b, c, 4, c.roll - t * 0.022f * dir, sc, al, true);
+        ps.popPose();
+    }
+
     public static void render(PoseStack ps, MultiBufferSource.BufferSource buffers, Vec3 cam, float partial) {
+        if (holdOn) {
+            renderHold(ps, buffers, cam, partial);
+        }
         if (CIRCLES.isEmpty()) {
             return;
         }
@@ -249,6 +352,7 @@ public final class MagicCircles {
 
     public static void clear() {
         CIRCLES.clear();
+        holdOn = false;
     }
 
     private MagicCircles() {

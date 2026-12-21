@@ -266,6 +266,106 @@ public final class TowerBuilder {
         data.setDirty();
     }
 
+    public static final long RESPAWN_TICKS = 36000;
+
+    private static boolean doorCell(int dx, int ry) {
+        return ry >= 1 && (ry <= 4 && Math.abs(dx) <= 2 || ry == 5 && Math.abs(dx) <= 1 || ry == 6 && dx == 0);
+    }
+
+    /** Cierra la puerta con sellos mágicos y protege la torre. */
+    public static void seal(ServerLevel ow) {
+        TowerData d = TowerData.get(ow);
+        if (!d.built) {
+            return;
+        }
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = 13; dz <= 14; dz++) {
+                for (int ry = 1; ry <= 6; ry++) {
+                    if (doorCell(dx, ry)) {
+                        p.set(d.center.getX() + dx, d.floorY + ry, d.center.getZ() + dz);
+                        ow.setBlock(p, ModBlocks.TOWER_SEAL.get().defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+        ow.playSound(null, d.center, net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE, net.minecraft.sounds.SoundSource.BLOCKS, 2.0f, 0.5f);
+        d.sealed = true;
+        d.setDirty();
+    }
+
+    public static void unseal(ServerLevel ow) {
+        TowerData d = TowerData.get(ow);
+        if (!d.sealed) {
+            return;
+        }
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = 13; dz <= 14; dz++) {
+                for (int ry = 1; ry <= 6; ry++) {
+                    p.set(d.center.getX() + dx, d.floorY + ry, d.center.getZ() + dz);
+                    if (ow.getBlockState(p).is(ModBlocks.TOWER_SEAL.get())) {
+                        ow.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+        ow.playSound(null, d.center, net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN, net.minecraft.sounds.SoundSource.BLOCKS, 2.0f, 0.7f);
+        d.sealed = false;
+        d.setDirty();
+    }
+
+    /** ¿Está esta posición dentro del volumen protegido de la torre mientras está sellada? */
+    public static boolean protectedAt(ServerLevel level, double x, double y, double z) {
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return false;
+        }
+        TowerData d = TowerData.get(level.getServer().overworld());
+        if (!d.sealed) {
+            return false;
+        }
+        double dx = x - d.center.getX() - 0.5;
+        double dz = z - d.center.getZ() - 0.5;
+        return dx * dx + dz * dz <= 21 * 21 && y >= d.floorY - 3 && y <= d.floorY + WALL_H + DOME + 4;
+    }
+
+    /** Mantiene al Guardián: lo crea si falta y lo vuelve a crear un rato después de ser derrotado. */
+    public static void guardianTick(net.minecraft.server.MinecraftServer server) {
+        if (server.getTickCount() % 200 != 0) {
+            return;
+        }
+        ServerLevel ow = server.overworld();
+        TowerData data = TowerData.get(ow);
+        if (!data.built || !ow.isLoaded(data.center)) {
+            return;
+        }
+        var box = new net.minecraft.world.phys.AABB(data.center).inflate(30, 60, 30);
+        boolean exists = !ow.getEntities(com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get(), box, e -> true).isEmpty();
+        if (data.sealed && !exists && ow.getEntities(com.jetvalley.magiaclover.registry.ModEntities.BOOK_PORTAL.get(), box, e -> true).isEmpty()) {
+            unseal(ow);
+        }
+        if (exists) {
+            return;
+        }
+        if (data.guardianState == 2 && ow.getGameTime() < data.guardianDeadTime + RESPAWN_TICKS) {
+            return;
+        }
+        spawnGuardian(ow, data);
+    }
+
+    public static void spawnGuardian(ServerLevel level, TowerData data) {
+        var g = com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get().create(level);
+        if (g == null) {
+            return;
+        }
+        g.moveTo(data.center.getX() + 0.5, data.floorY + 1, data.center.getZ() - 3.2, 0, 0);
+        g.setDormant(true);
+        g.setPersistenceRequired();
+        level.addFreshEntity(g);
+        data.guardianState = 1;
+        data.setDirty();
+    }
+
     private static BlockState stoneBrick(Random r) {
         int v = r.nextInt(10);
         return v < 6 ? Blocks.STONE_BRICKS.defaultBlockState() : v < 8 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState()

@@ -28,6 +28,47 @@ public final class ModItems {
     public static final RegistryObject<Item> MAGIC_SHELF_ITEM = ITEMS.register("estanteria_magica",
             () -> new BlockItem(ModBlocks.MAGIC_SHELF.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> ANCIENT_PAGE = ITEMS.register("pagina_antigua",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
+    /** Reliquia del Archivista: mientras la llevas en el inventario, el maná se regenera un 25% más rápido. */
+    public static final RegistryObject<Item> BOOKMARK = ITEMS.register("marcapaginas",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
+    public static final RegistryObject<Item> ROOT_ESSENCE = ITEMS.register("esencia_raiz",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final RegistryObject<Item> MIDNIGHT_FEATHER = ITEMS.register("pluma_medianoche",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    /** Reliquia de Yggra: regeneración constante mientras la llevas en el inventario. */
+    public static final RegistryObject<Item> YGGRA_SEED = ITEMS.register("semilla_yggra",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
+    /** Reliquia de Morvath: pasos ligeros y caída suave mientras la llevas en el inventario. */
+    public static final RegistryObject<Item> MORVATH_PLUME = ITEMS.register("pluma_morvath",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
+    public static final RegistryObject<Item> RUIN_COMPASS = ITEMS.register("brujula_ruinas",
+            () -> new com.jetvalley.magiaclover.item.RuinCompassItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
+    public static final RegistryObject<Item> DUNGEON_PORTAL_ITEM = ITEMS.register("portal_mazmorra",
+            () -> new BlockItem(ModBlocks.DUNGEON_PORTAL.get(), new Item.Properties()));
+
     private ModItems() {
     }
 }

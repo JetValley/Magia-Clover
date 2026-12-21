@@ -134,13 +134,27 @@ public final class CommonEvents {
         if (player.tickCount % 10 != 0) {
             return;
         }
+        if (player.tickCount % 40 == 0) {
+            var inv = player.getInventory();
+            if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.YGGRA_SEED.get()))) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 100, 0, true, false, true));
+            }
+            if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MORVATH_PLUME.get()))) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 100, 0, true, false, true));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 100, 0, true, false, true));
+            }
+        }
         PlayerMagic magic = MagicCapability.of(player);
         if (!magic.hasBook()) {
             return;
         }
         float max = magic.maxMana();
         if (magic.mana < max) {
-            magic.mana = Math.min(max, magic.mana + max * 0.012f);
+            float rate = 0.012f;
+            if (player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.BOOKMARK.get()))) {
+                rate *= 1.25f;
+            }
+            magic.mana = Math.min(max, magic.mana + max * rate);
             MagicManager.sync(player);
         }
     }
@@ -195,6 +209,8 @@ public final class CommonEvents {
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             ZoneManager.tick();
+            com.jetvalley.magiaclover.world.TowerBuilder.guardianTick(event.getServer());
+            com.jetvalley.magiaclover.world.DungeonManager.tick(event.getServer());
         }
     }
 

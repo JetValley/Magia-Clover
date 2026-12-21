@@ -14,6 +14,21 @@ import java.util.function.Supplier;
 
 /** Ácido: como la lava quema y hace daño, y además envenena. */
 public class AcidBlock extends LiquidBlock {
+    public static final int IMMUNITY_TICKS = 1200;
+    private static final java.util.Map<java.util.UUID, Long> IMMUNE_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Inmunidad de 1 minuto al ácido para quien lanzó la ultimate y su grupo. */
+    public static void grantImmunity(net.minecraft.server.level.ServerPlayer p) {
+        IMMUNE_UNTIL.put(p.getUUID(), p.level().getGameTime() + IMMUNITY_TICKS);
+    }
+
+    public static boolean isImmune(Entity e) {
+        Long t = IMMUNE_UNTIL.get(e.getUUID());
+        if (t == null) return false;
+        if (e.level().getGameTime() > t) { IMMUNE_UNTIL.remove(e.getUUID()); return false; }
+        return true;
+    }
+
     public AcidBlock(Supplier<? extends FlowingFluid> fluid, Properties props) {
         super(fluid, props);
     }
@@ -22,6 +37,9 @@ public class AcidBlock extends LiquidBlock {
     @SuppressWarnings("deprecation")
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (level.isClientSide || !(entity instanceof LivingEntity living) || living.isSpectator()) {
+            return;
+        }
+        if (isImmune(living)) {
             return;
         }
         living.addEffect(new MobEffectInstance(MobEffects.POISON, 160, 2));

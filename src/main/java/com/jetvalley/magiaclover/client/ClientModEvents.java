@@ -43,6 +43,18 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BOOK_PORTAL.get(),
+                com.jetvalley.magiaclover.client.render.BookPortalRenderer::new);
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get(),
+                com.jetvalley.magiaclover.client.render.GuardianRenderer::new);
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.YGGRA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "yggra", 1.25f, 4.0f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.MORVATH.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "morvath", 1.35f, 3.5f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROTE.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "brote", 1.0f, 0.5f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.ESPORA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "espora", 1.0f, 0.4f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.ENT_MENOR.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "ent_menor", 1.0f, 1.0f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CUERVO.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "cuervo", 1.0f, 0.3f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CULTISTA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "cultista", 1.0f, 0.5f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CABALLERO.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "caballero", 1.0f, 0.8f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOM.get(),
                 com.jetvalley.magiaclover.client.render.BroomRenderer::new);
     }
@@ -63,6 +75,8 @@ public final class ClientModEvents {
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("magia_mana", (gui, graphics, partialTick, width, height) ->
                 ManaOverlay.render(graphics, width, height));
+        event.registerAboveAll("magia_boss", (gui, graphics, partialTick, width, height) ->
+                BossBarOverlay.render(graphics, width, height));
         event.registerAboveAll("magia_stamina", (gui, graphics, partialTick, width, height) -> {
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.player != null && mc.player.getVehicle() instanceof com.jetvalley.magiaclover.entity.BroomEntity b && b.pilot() == mc.player) {

@@ -59,6 +59,67 @@ public final class MagiaCommand {
                                     MagicManager.sync(pl);
                                     return 1;
                                 })))
+                .then(Commands.literal("mazmorra").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("info").executes(ctx -> {
+                            String msg = com.jetvalley.magiaclover.world.DungeonManager.describe(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(msg), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("ruina")
+                                .then(Commands.literal("plantas").executes(ctx -> buildRuin(ctx.getSource(), 0)))
+                                .then(Commands.literal("cuervos").executes(ctx -> buildRuin(ctx.getSource(), 1))))
+                        .then(Commands.literal("entrar")
+                                .then(Commands.literal("plantas").executes(ctx -> enterDungeon(ctx.getSource(), 0)))
+                                .then(Commands.literal("cuervos").executes(ctx -> enterDungeon(ctx.getSource(), 1))))
+                        .then(Commands.literal("salir").executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            com.jetvalley.magiaclover.world.DungeonManager.leave(pl, Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));
+                            return 1;
+                        }))
+                        .then(Commands.literal("sala")
+                                .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 20)).executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n");
+                                    var d = com.jetvalley.magiaclover.world.DungeonData.get(ctx.getSource().getServer());
+                                    var in = d.byId(Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));
+                                    if (in == null || n >= in.rooms.size()) {
+                                        ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal("Sala inválida o no estás en una mazmorra."));
+                                        return 0;
+                                    }
+                                    var r = in.rooms.get(n);
+                                    pl.teleportTo(pl.serverLevel(), (r.x1 + r.x2) / 2.0 + 0.5, r.y1 + (r.type == com.jetvalley.magiaclover.world.DungeonData.T_PIT ? 9 : 0), r.z1 + 3.5, 0, 0);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("jefe").executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            var d = com.jetvalley.magiaclover.world.DungeonData.get(ctx.getSource().getServer());
+                            var in = d.byId(Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));
+                            if (in == null) {
+                                ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal("No estás en una mazmorra."));
+                                return 0;
+                            }
+                            var c = in.arenaCenter;
+                            pl.teleportTo(pl.serverLevel(), c.getX() + 0.5, c.getY(), c.getZ() - 26.5, 0, 0);
+                            return 1;
+                        })))
+                .then(Commands.literal("jefe").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("anim").then(Commands.argument("nombre", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            String nm = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "nombre");
+                            var list = pl.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, pl.getBoundingBox().inflate(90),
+                                    e -> e instanceof software.bernie.geckolib.animatable.GeoEntity);
+                            for (var e : list) {
+                                ((software.bernie.geckolib.animatable.GeoEntity) e).triggerAnim("action", nm);
+                            }
+                            return list.size();
+                        })))
+                        .then(Commands.literal("congelar").executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            for (var e : pl.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, pl.getBoundingBox().inflate(90))) {
+                                e.setNoAi(!e.isNoAi());
+                            }
+                            return 1;
+                        })))
                 .then(Commands.literal("torre")
                         .executes(ctx -> {
                             var td = com.jetvalley.magiaclover.world.TowerData.get(ctx.getSource().getServer().overworld());
@@ -71,6 +132,14 @@ public final class MagiaCommand {
                                     "☘ La Torre del Mago se alza en X " + c.getX() + "  Z " + c.getZ()), false);
                             return 1;
                         })
+                        .then(Commands.literal("portal").requires(s -> s.hasPermission(2)).executes(ctx -> {
+                            var ow = ctx.getSource().getServer().overworld();
+                            var td = com.jetvalley.magiaclover.world.TowerData.get(ow);
+                            var portal = com.jetvalley.magiaclover.registry.ModEntities.BOOK_PORTAL.get().create(ow);
+                            portal.moveTo(td.center.getX() + 8.5, td.floorY + 0.5, td.center.getZ() + 0.5, 0, 0);
+                            ow.addFreshEntity(portal);
+                            return 1;
+                        }))
                         .then(Commands.literal("construir").requires(s -> s.hasPermission(2)).executes(ctx -> {
                             var ow = ctx.getSource().getServer().overworld();
                             var pl = ctx.getSource().getPlayerOrException();
@@ -261,5 +330,19 @@ public final class MagiaCommand {
     }
 
     private MagiaCommand() {
+    }
+
+    private static int buildRuin(net.minecraft.commands.CommandSourceStack src, int theme) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var pl = src.getPlayerOrException();
+        var ow = src.getServer().overworld();
+        com.jetvalley.magiaclover.world.RuinBuilder.buildAt(ow, pl.getBlockX(), pl.getBlockY(), pl.getBlockZ() - 6, theme, true);
+        return 1;
+    }
+
+    private static int enterDungeon(net.minecraft.commands.CommandSourceStack src, int theme) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var pl = src.getPlayerOrException();
+        var in = com.jetvalley.magiaclover.world.DungeonManager.create(src.getServer(), theme, pl.blockPosition());
+        com.jetvalley.magiaclover.world.DungeonManager.enter(pl, in);
+        return 1;
     }
 }

@@ -23,6 +23,33 @@ Incluye:
 
 ### Novedades de la v0.4.4
 - La Noche de Mil Alas aturde a todos los enemigos de la zona (no pueden moverse ni saltar) desde que empieza hasta el impacto, y su área pasa de 56 a 90 bloques.
+## Novedades de la v0.10.0
+- **Mazmorras**: ruinas raras en el mundo (Jardín Corrupto de Plantas / Catedral de la Noche Larga de Cuervos) con un portal. Cada ruina abre una mazmorra propia en la dimensión `magiaclover:mazmorra`: 11 estancias largas con salas de oleadas (puertas que se cierran), foso de ácido con plataformas que se rompen, mini-jefe, galería de trampas (dardos envenenados, pinchos, llamas, aplastadores), sala de descanso y arena circular del jefe.
+- **Enemigos propios** animados con GeckoLib: Brote Espinoso, Espora Flotante, Guardián de Savia, Cuervo Sombrío, Cultista Corvino, Caballero Cuervo.
+- **Jefes colosales**: **Yggra, la Raíz Eterna** (Plantas) y **Morvath, el Cuervo de Medianoche** (Cuervos), de ~12 bloques, 3 fases, ataques telegrafiados, escalan con la cantidad de jugadores y con barra de vida temática propia. Al vencerlos aparece el portal del libro de salida y un cofre de botín. **Nunca** sueltan un grimorio de 4 hojas.
+- Reliquias pasivas: Semilla de Yggra (regeneración) y Pluma de Morvath (velocidad + caída lenta). Brújula de Ruinas para encontrar portales.
+- Protección en la mazmorra: no se rompe ni se coloca nada, sin perlas ni frutas del coro.
+- Comandos (op): `/magiaclover mazmorra info|ruina <plantas|cuervos>|entrar <plantas|cuervos>|salir|sala <n>|jefe`, `/magiaclover jefe anim <nombre>|congelar`.
+
+## Novedades de la v0.9.1
+- Noche de Mil Alas: quien la lanza y su grupo son inmunes al ácido (y al fuego) durante 1 minuto; después les afecta como a cualquiera.
+
+## Novedades de la v0.9.0
+- **Torre sellada**: al despertar el Guardián, la puerta se cierra con un sello mágico, los bloques de la torre no se pueden romper ni explotar y no se puede huir con teletransporte. Si todos los jugadores se alejan, el combate se reinicia.
+- **Portal del Libro**: al vencer al Guardián desciende flotando un libro gigante, se abre con el efecto de pasar páginas y un portal mágico 2D cubre las dos páginas. Al cruzarlo sales a la entrada de la torre y se quita el sello.
+- Comandos de prueba: `/magiaclover torre`, `torre ir`, `torre construir`, `torre portal`.
+- Barra de jefe épica arriba al centro, Guardián de la Torre (GeckoLib; dependencia obligatoria).
+
+## Novedades de la v0.8.1
+
+- **Barra de jefe épica** arriba al centro: marco dorado con runas, vida violeta con destello, estela de daño, muescas en las fases (60% y 30%) y el nombre del Guardián ornamentado.
+
+## Novedades de la v0.8.0
+
+- **Nuevo requisito: GeckoLib** (instálalo junto a Curios y Player Animator).
+- **Guardián de la Torre** (primer jefe, modelo y animaciones GeckoLib): duerme sobre el altar de la torre y despierta cuando se le acerca alguien que ya tiene grimorio. Tres fases: porrazo y rayos de saber; invoca Tomos Vivos; lluvia de libros. Su vida crece con el número de jugadores. Reaparece 30 minutos después de caer.
+- **Recompensas**: +2 puntos de habilidad, Páginas Antiguas y experiencia. Con 6 Páginas + 2 oro + 1 amatista se craftea el **Marcapáginas del Archivista** (+25% de regeneración de maná mientras lo llevas). Los jefes nunca dan grimorios de 4 hojas: eso es solo de la misión y el altar.
+
 ## Novedades de la v0.7.0
 
 - **Torre del Mago**: al crear el mundo se construye UNA sola torre cerca del spawn (`/magiaclover torre` te dice dónde). Por dentro es una biblioteca circular gigante con estantes hasta la cúpula, escalera en espiral, ventanales, el altar en el centro y libros de colores que flotan; de vez en cuando un libro sale de un estante y vuela a otro.

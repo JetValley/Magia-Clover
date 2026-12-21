@@ -20,8 +20,16 @@ public final class ModTabs {
                     .icon(() -> GrimoireItem.make(BookType.PLANTAS, 4))
                     .displayItems((params, output) -> {
                         output.accept(ModItems.ALTAR_ITEM.get());
+                        output.accept(ModItems.ANCIENT_PAGE.get());
+                        output.accept(ModItems.BOOKMARK.get());
                         output.accept(ModItems.MAGIC_SHELF_ITEM.get());
                         output.accept(ModItems.BROOM.get());
+                        output.accept(ModItems.RUIN_COMPASS.get());
+                        output.accept(ModItems.ROOT_ESSENCE.get());
+                        output.accept(ModItems.MIDNIGHT_FEATHER.get());
+                        output.accept(ModItems.YGGRA_SEED.get());
+                        output.accept(ModItems.MORVATH_PLUME.get());
+                        output.accept(ModItems.DUNGEON_PORTAL_ITEM.get());
                         for (BookType type : BookType.values()) {
                             output.accept(GrimoireItem.make(type, 3));
                             output.accept(GrimoireItem.make(type, 4));

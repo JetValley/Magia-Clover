@@ -393,6 +393,17 @@ public final class UltimateSpells {
      * Cráter de la Noche de Mil Alas: un pozo enorme (radio 30, hasta 34 de profundidad) que se abre en ondas desde el centro,
      * lleno de ácido, con grietas que se arrastran hacia afuera, escombros volando y rayos por todas partes.
      */
+    private static void grantAcidImmunity(ServerPlayer owner) {
+        java.util.Set<ServerPlayer> who = new java.util.LinkedHashSet<>();
+        who.add(owner);
+        who.addAll(com.jetvalley.magiaclover.magic.Party.onlineMembers(owner));
+        for (ServerPlayer p : who) {
+            com.jetvalley.magiaclover.block.AcidBlock.grantImmunity(p);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, com.jetvalley.magiaclover.block.AcidBlock.IMMUNITY_TICKS, 0, false, false, true));
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("\u00a7a\u2698 Inmune al \u00e1cido durante 1 minuto"), true);
+        }
+    }
+
     private static void acidPit(ServerLevel level, Vec3 center, ServerPlayer owner) {
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
@@ -585,6 +596,7 @@ public final class UltimateSpells {
                 lv.playSound(null, pos.x, pos.y + 20, pos.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 12.0f, 0.4f);
             }
             if (age == IMPACT) {
+                grantAcidImmunity(player);
                 acidPit(lv, pos, player);
                 changeBiome(lv, pos, 36, net.minecraft.world.level.biome.Biomes.BASALT_DELTAS);
                 lv.playSound(null, pos.x, pos.y, pos.z, ModSounds.NOCHE_IMPACT.get(), SoundSource.PLAYERS, 16.0f, 1.0f);

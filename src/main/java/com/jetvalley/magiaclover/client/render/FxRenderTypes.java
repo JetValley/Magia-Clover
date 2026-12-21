@@ -24,6 +24,25 @@ public final class FxRenderTypes extends RenderType {
         super(n, f, m, b, a, s, x, y);
     }
 
+    private static final Map<ResourceLocation, RenderType> ADD_TOP = new HashMap<>();
+
+    /** Brillo aditivo que se dibuja siempre por encima (sin prueba de profundidad), p. ej. el portal sobre las páginas. */
+    public static RenderType additiveOnTop(ResourceLocation tex) {
+        return ADD_TOP.computeIfAbsent(tex, t -> {
+            RenderType rt = RenderType.create("magia_fx_add_top", DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 1536, false, true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorTexShader))
+                            .setTextureState(new RenderStateShard.TextureStateShard(t, true, false))
+                            .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .setDepthTestState(NO_DEPTH_TEST)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .createCompositeState(false));
+            FIXED.put(rt, new BufferBuilder(262144));
+            return rt;
+        });
+    }
+
     private static RenderType make(String name, ResourceLocation tex, RenderStateShard.TransparencyStateShard transparency, boolean depth) {
         RenderType rt = RenderType.create(name, DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 1536, false, true,
                 RenderType.CompositeState.builder()

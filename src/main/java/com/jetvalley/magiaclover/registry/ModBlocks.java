@@ -29,6 +29,26 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)
                     .lightLevel(state -> 6)));
 
+    /** Sello mágico que cierra la puerta de la torre mientras dura el combate con el Guardián. */
+    public static final RegistryObject<Block> TOWER_SEAL = BLOCKS.register("sello_torre",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(state -> 10)));
+
+    /** Portal de las mazmorras: en las ruinas del mundo lleva a la mazmorra, dentro de ella te saca. */
+    public static final RegistryObject<Block> DUNGEON_PORTAL = BLOCKS.register("portal_mazmorra",
+            () -> new com.jetvalley.magiaclover.block.DungeonPortalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .noCollission()
+                    .noOcclusion()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(state -> 13)));
+
     private ModBlocks() {
     }
 }

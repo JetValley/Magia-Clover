@@ -14,6 +14,20 @@ public final class ModEvents {
         event.register(PlayerMagic.class);
     }
 
+    @SubscribeEvent
+    public static void attributes(net.minecraftforge.event.entity.EntityAttributeCreationEvent event) {
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get(),
+                com.jetvalley.magiaclover.entity.GuardianEntity.attributes().build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.YGGRA.get(), com.jetvalley.magiaclover.entity.YggraEntity.attributes().build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.MORVATH.get(), com.jetvalley.magiaclover.entity.MorvathEntity.attributes().build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.BROTE.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.BROTE).build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.ESPORA.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.ESPORA).build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.ENT_MENOR.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.ENT_MENOR).build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.CUERVO.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CUERVO).build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.CULTISTA.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CULTISTA).build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.CABALLERO.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CABALLERO).build());
+    }
+
     private ModEvents() {
     }
 }

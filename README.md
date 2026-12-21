@@ -3,6 +3,9 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.11.6
+- Easter eggs: 5% + 5% de las veces el título de expulsión cambia por una broma interna.
+
 ## Novedades de la v0.11.5
 - Cesta de Flores Sanadoras: modelo 3D rehecho, ahora solo flores que brotan del suelo en anillos (mucho más ligero, sin lag).
 - Cortina de Flores: el escudo de absorción dura lo mismo que su cooldown (15 s).

@@ -164,6 +164,16 @@ public final class DungeonManager {
         return sp.getPersistentData().getInt("magia_expel") > 0;
     }
 
+    private static String eggTitle(int roll) {
+        if (roll < 5) {
+            return "NO ERES DIGNO DE QUE SEA TU CF";
+        }
+        if (roll < 10) {
+            return "NO ERES DIGNO DE MIS PASES";
+        }
+        return "NO ERES DIGNO";
+    }
+
     public static void beginExpel(ServerPlayer sp) {
         boolean forest = sp.level().dimension() == DIM_FOREST;
         sp.getPersistentData().putInt("magia_expel", EXPEL_TICKS);
@@ -178,7 +188,7 @@ public final class DungeonManager {
         sp.hurtMarked = true;
         sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(8, 55, 25));
         sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(forest ? "§2El bosque te devuelve a la tierra..." : "§5La noche te escupe de su catedral...")));
-        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal(forest ? "§a§lNO ERES DIGNO" : "§4§lNO ERES DIGNO")));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal((forest ? "§a§l" : "§4§l") + eggTitle(sp.level().random.nextInt(100)))));
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 1.6f, 0.5f);
         sp.level().playSound(null, sp.blockPosition(), forest ? SoundEvents.WITHER_AMBIENT : SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.2f, 0.5f);
     }

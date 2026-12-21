@@ -48,7 +48,16 @@ import java.util.Map;
 /** Cerebro de las mazmorras: instancias, portales, activación de salas, trampas, descanso, recompensas y ruinas. */
 public final class DungeonManager {
     public static final ResourceKey<Level> DIM = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "mazmorra"));
+    public static final ResourceKey<Level> DIM_FOREST = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "bosque"));
     public static final int REGION = 384;
+
+    public static boolean isDungeonDim(ResourceKey<Level> k) {
+        return k == DIM || k == DIM_FOREST;
+    }
+
+    public static ServerLevel dimFor(MinecraftServer server, int theme) {
+        return server.getLevel(theme == 0 ? DIM_FOREST : DIM);
+    }
     private static final Map<Integer, DungeonBuilder.Job> JOBS = new HashMap<>();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
@@ -78,7 +87,7 @@ public final class DungeonManager {
     }
 
     private static void startJob(MinecraftServer server, DungeonData.Instance in) {
-        ServerLevel dl = dimension(server);
+        ServerLevel dl = dimFor(server, in.theme);
         if (dl == null) {
             return;
         }
@@ -90,7 +99,7 @@ public final class DungeonManager {
 
     public static void enter(ServerPlayer sp, DungeonData.Instance in) {
         MinecraftServer server = sp.getServer();
-        ServerLevel dl = dimension(server);
+        ServerLevel dl = dimFor(server, in.theme);
         if (dl == null) {
             sp.displayClientMessage(Component.literal("La dimensión de mazmorras no está disponible."), false);
             return;
@@ -117,7 +126,7 @@ public final class DungeonManager {
 
     public static void usePortal(ServerPlayer sp, BlockPos pos, int theme) {
         MinecraftServer server = sp.getServer();
-        if (sp.level().dimension() == DIM) {
+        if (isDungeonDim(sp.level().dimension())) {
             leave(sp, Math.floorDiv(sp.getBlockX(), DungeonBuilder.SLOT));
             return;
         }
@@ -148,14 +157,21 @@ public final class DungeonManager {
 
     // ============================================================ tick
     public static void tick(MinecraftServer server) {
-        ServerLevel dl = dimension(server);
         DungeonData d = DungeonData.get(server);
         long t = server.overworld().getGameTime();
+        tickDim(server, dimFor(server, 0), 0, d, t);
+        tickDim(server, dimFor(server, 1), 1, d, t);
+        if (t % 100 == 50) {
+            scanRuins(server, d);
+        }
+    }
+
+    private static void tickDim(MinecraftServer server, ServerLevel dl, int theme, DungeonData d, long t) {
         if (dl != null) {
             // reanuda construcciones interrumpidas
             if (t % 100 == 5) {
                 for (DungeonData.Instance in : d.instances) {
-                    if (!in.built && !JOBS.containsKey(in.id)) {
+                    if (in.theme == theme && !in.built && !JOBS.containsKey(in.id)) {
                         startJob(server, in);
                     }
                 }
@@ -163,6 +179,10 @@ public final class DungeonManager {
             Iterator<Map.Entry<Integer, DungeonBuilder.Job>> it = JOBS.entrySet().iterator();
             while (it.hasNext()) {
                 var e = it.next();
+                DungeonData.Instance own = d.byId(e.getKey());
+                if (own == null || own.theme != theme) {
+                    continue;
+                }
                 if (DungeonBuilder.step(e.getValue(), 14_000_000L)) {
                     DungeonData.Instance in = d.byId(e.getKey());
                     it.remove();
@@ -198,14 +218,11 @@ public final class DungeonManager {
                 }
                 for (var e : by.entrySet()) {
                     DungeonData.Instance in = d.byId(e.getKey());
-                    if (in != null && in.built) {
+                    if (in != null && in.built && in.theme == theme) {
                         tickInstance(dl, d, in, e.getValue(), t);
                     }
                 }
             }
-        }
-        if (t % 100 == 50) {
-            scanRuins(server, d);
         }
     }
 
@@ -224,6 +241,19 @@ public final class DungeonManager {
         }
         if (t % 5 == 0) {
             tickRooms(dl, d, in, ps);
+        }
+        if (t % 4 == 0) {
+            RandomSource rn = dl.random;
+            for (ServerPlayer p : ps) {
+                for (int i = 0; i < 3; i++) {
+                    double x = p.getX() + (rn.nextDouble() - 0.5) * 36, y = p.getY() + rn.nextDouble() * 12 - 2, z = p.getZ() + (rn.nextDouble() - 0.5) * 36;
+                    if (in.theme == 0) {
+                        dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.FALLING_SPORE_BLOSSOM : ParticleTypes.END_ROD, x, y, z, 1, 0.2, 0.2, 0.2, 0.01);
+                    } else {
+                        dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.SOUL : ParticleTypes.WHITE_ASH, x, y, z, 2, 0.5, 0.4, 0.5, 0.01);
+                    }
+                }
+            }
         }
         if (t % 20 == 0 && in.rest != BlockPos.ZERO) {
             for (ServerPlayer p : ps) {
@@ -413,7 +443,7 @@ public final class DungeonManager {
 
     // ============================================================ salas
     private static boolean inside(DungeonData.Room r, ServerPlayer p, int mx, int mz) {
-        return p.getX() >= r.x1 + mx && p.getX() <= r.x2 + 1 - mx && p.getZ() >= r.z1 + mz && p.getZ() <= r.z2 + 1 - mz && p.getY() >= r.y1 - 12 && p.getY() <= r.y2 + 2;
+        return p.getX() >= r.x1 + mx && p.getX() <= r.x2 + 1 - mx && p.getZ() >= r.z1 + mz && p.getZ() <= r.z2 + 1 - mz && p.getY() >= r.y1 - (r.type == DungeonData.T_PIT ? 12 : 3) && p.getY() <= r.y2 + 2;
     }
 
     private static String tagOf(DungeonData.Instance in, int idx) {
@@ -435,9 +465,14 @@ public final class DungeonManager {
         }
     }
 
+    static BlockState gateBlock(int theme) {
+        return theme == 0 ? net.minecraft.world.level.block.Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : Blocks.IRON_BARS.defaultBlockState();
+    }
+
     private static void setGates(ServerLevel dl, DungeonData.Room r, boolean closed) {
+        int theme = dl.dimension() == DIM_FOREST ? 0 : 1;
         for (int[] g : r.gates) {
-            fillRect(dl, g, closed ? Blocks.IRON_BARS.defaultBlockState() : AIR);
+            fillRect(dl, g, closed ? gateBlock(theme) : AIR);
         }
         if (!r.gates.isEmpty()) {
             int[] g = r.gates.get(0);
@@ -447,15 +482,15 @@ public final class DungeonManager {
 
     public static void sealBoss(ServerLevel any, int id, boolean sealed) {
         MinecraftServer server = any.getServer();
-        ServerLevel dl = dimension(server);
         DungeonData d = DungeonData.get(server);
         DungeonData.Instance in = d.byId(id);
+        ServerLevel dl = in == null ? null : dimFor(server, in.theme);
         if (dl == null || in == null) {
             return;
         }
         in.bossSealed = sealed;
         for (int[] g : in.bossGate) {
-            fillRect(dl, g, sealed ? Blocks.IRON_BARS.defaultBlockState() : AIR);
+            fillRect(dl, g, sealed ? gateBlock(in.theme) : AIR);
         }
         if (!in.bossGate.isEmpty()) {
             int[] g = in.bossGate.get(0);
@@ -680,7 +715,7 @@ public final class DungeonManager {
         RandomSource rnd = dl.random;
         for (int tries = 0; tries < 14; tries++) {
             double x, z;
-            double y = DungeonBuilder.FY;
+            double y = r.sy;
             if (center) {
                 x = (r.x1 + r.x2) / 2.0 + 0.5;
                 z = (r.z1 + r.z2) / 2.0 + 0.5;
@@ -689,8 +724,8 @@ public final class DungeonManager {
                 z = r.z1 + 3 + rnd.nextInt(Math.max(1, r.z2 - r.z1 - 5)) + 0.5;
             }
             if (r.type == DungeonData.T_PIT) {
-                y = type == ModEntities.ESPORA.get() || type == ModEntities.CUERVO.get() ? DungeonBuilder.FY + 4 : DungeonBuilder.FY;
-                if (y == DungeonBuilder.FY) {
+                y = type == ModEntities.ESPORA.get() || type == ModEntities.CUERVO.get() ? r.sy + 4 : r.sy;
+                if (y == r.sy) {
                     z = r.z1 + 2 + rnd.nextInt(4) + 0.5;
                 }
             }

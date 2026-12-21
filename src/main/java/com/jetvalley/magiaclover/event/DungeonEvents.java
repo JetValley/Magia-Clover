@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = MagiaClover.MODID)
 public final class DungeonEvents {
     private static boolean inDungeon(Object level) {
-        return level instanceof ServerLevel sl && sl.dimension() == DungeonManager.DIM;
+        return level instanceof ServerLevel sl && DungeonManager.isDungeonDim(sl.dimension());
     }
 
     @SubscribeEvent
@@ -48,6 +48,14 @@ public final class DungeonEvents {
     public static void onChorus(EntityTeleportEvent.ChorusFruit event) {
         if (inDungeon(event.getEntity().level())) {
             event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onNaturalSpawn(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
+        var t = event.getSpawnType();
+        if (inDungeon(event.getLevel().getLevel()) && (t == net.minecraft.world.entity.MobSpawnType.NATURAL || t == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION || t == net.minecraft.world.entity.MobSpawnType.REINFORCEMENT || t == net.minecraft.world.entity.MobSpawnType.PATROL)) {
+            event.setSpawnCancelled(true);
         }
     }
 

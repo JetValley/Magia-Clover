@@ -28,6 +28,7 @@ public class DungeonData extends SavedData {
         public int x1, y1, z1, x2, y2, z2;
         public boolean cleared, active;
         public int wave;
+        public int sy;
         public final List<int[]> gates = new ArrayList<>();
         public BlockPos chest;
         // transitorios
@@ -132,6 +133,7 @@ public class DungeonData extends SavedData {
                 r.cleared = rc.getBoolean("cleared");
                 r.active = rc.getBoolean("active");
                 r.wave = rc.getInt("wave");
+                r.sy = rc.contains("sy") ? rc.getInt("sy") : r.y1;
                 if (rc.contains("chest")) {
                     r.chest = pos(rc, "chest");
                 }
@@ -200,6 +202,7 @@ public class DungeonData extends SavedData {
                 rc.putBoolean("cleared", r.cleared);
                 rc.putBoolean("active", r.active);
                 rc.putInt("wave", r.wave);
+                rc.putInt("sy", r.sy);
                 if (r.chest != null) {
                     putPos(rc, "chest", r.chest);
                 }

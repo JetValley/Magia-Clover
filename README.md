@@ -3,6 +3,11 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.11.0 — mazmorras temáticas
+- **Plantas**: isla flotante de bosque mágico (senda, claro de combate, pantano venenoso, claro del mini-jefe, manantial) y el **Gran Árbol**: se sube por dentro 4 pisos (combate, trampas, mini-jefe, descanso) hasta la copa, donde está Yggra.
+- **Cuervos**: isla árida bajo noche estrellada (cementerio, camino, pueblo medieval, iglesia), descenso a la catedral gótica subterránea y, al fondo, Morvath.
+- Dos dimensiones separadas (`magiaclover:bosque` de día, `magiaclover:mazmorra` de noche), arenas de jefe mucho más amplias (radio 46), partículas ambientales, cofres secretos.
+
 ## Estado: etapa 3 (v0.3.0): visuales y animaciones
 
 Incluye:

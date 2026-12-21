@@ -29,7 +29,7 @@ import java.util.List;
 public final class DungeonBuilder {
     public static final int SLOT = 160;
     public static final int FY = 64; // primer bloque de aire sobre el suelo
-    public static final int ARENA_R = 34;
+    public static final int ARENA_R = 46;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
@@ -43,6 +43,7 @@ public final class DungeonBuilder {
         final RandomSource r;
         final int cx;
         public boolean done;
+        int by = FY;
 
         Job(ServerLevel lv, DungeonData.Instance in) {
             this.lv = lv;
@@ -121,7 +122,7 @@ public final class DungeonBuilder {
         return j.q.size();
     }
 
-    private static void flush(Job j) {
+    static void flush(Job j) {
         if (j.sets.isEmpty()) {
             return;
         }
@@ -134,14 +135,14 @@ public final class DungeonBuilder {
         });
     }
 
-    private static void set(Job j, int x, int y, int z, BlockState s) {
+    static void set(Job j, int x, int y, int z, BlockState s) {
         j.sets.add(new Object[]{new BlockPos(x, y, z), s});
         if (j.sets.size() >= 1500) {
             flush(j);
         }
     }
 
-    private static void box(Job j, int x1, int y1, int z1, int x2, int y2, int z2, BlockState s) {
+    static void box(Job j, int x1, int y1, int z1, int x2, int y2, int z2, BlockState s) {
         int ax = Math.min(x1, x2), bx = Math.max(x1, x2), ay = Math.min(y1, y2), by = Math.max(y1, y2), az = Math.min(z1, z2), bz = Math.max(z1, z2);
         for (int y = ay; y <= by; y++) {
             for (int x = ax; x <= bx; x++) {
@@ -152,7 +153,7 @@ public final class DungeonBuilder {
         }
     }
 
-    private static void boxWall(Job j, int x1, int y1, int z1, int x2, int y2, int z2) {
+    static void boxWall(Job j, int x1, int y1, int z1, int x2, int y2, int z2) {
         int ax = Math.min(x1, x2), bx = Math.max(x1, x2), ay = Math.min(y1, y2), by = Math.max(y1, y2), az = Math.min(z1, z2), bz = Math.max(z1, z2);
         for (int y = ay; y <= by; y++) {
             for (int x = ax; x <= bx; x++) {
@@ -164,11 +165,12 @@ public final class DungeonBuilder {
     }
 
     // ------------------------------------------------------------ estancias
-    private static DungeonData.Room addRoom(Job j, int type, int x1, int y1, int z1, int x2, int y2, int z2) {
+    static DungeonData.Room addRoom(Job j, int type, int x1, int y1, int z1, int x2, int y2, int z2) {
         DungeonData.Room r = new DungeonData.Room();
         r.type = type;
         r.x1 = x1;
         r.y1 = y1;
+        r.sy = j.by;
         r.z1 = z1;
         r.x2 = x2;
         r.y2 = y2;
@@ -177,38 +179,113 @@ public final class DungeonBuilder {
         return r;
     }
 
-    /** Casco: suelo, techo y cuatro muros. */
-    private static void shell(Job j, int hw, int z0, int len, int h) {
+    /** Casco: suelo, techo y cuatro muros. En el tema gótico el techo es una bóveda con nervaduras y hay vitrales. */
+    static void shell(Job j, int hw, int z0, int len, int h) {
         int cx = j.cx;
         int xa = cx - hw - 1, xb = cx + hw + 1, zb = z0 + len - 1;
+        boolean goth = j.p.theme == 1;
         for (int x = xa; x <= xb; x++) {
+            int dx = Math.abs(x - cx);
+            int top = goth ? h + Math.max(0, (hw - dx) / 2) : h;
             for (int z = z0; z <= zb; z++) {
-                set(j, x, FY - 1, z, (x + z) % 7 == 0 && j.r.nextInt(3) == 0 ? j.p.floor2 : j.p.floor);
-                set(j, x, FY + h, z, j.p.ceil);
+                set(j, x, j.by - 1, z, (x + z) % 7 == 0 && j.r.nextInt(3) == 0 ? j.p.floor2 : j.p.floor);
+                set(j, x, j.by + top, z, j.p.ceil);
+                if (goth) {
+                    set(j, x, j.by + top + 1, z, j.p.ceil);
+                    if (z % 6 == 0 && dx <= hw) {
+                        set(j, x, j.by + top - 1, z, j.p.pillar);
+                    }
+                }
             }
         }
-        boxWall(j, xa, FY, z0, xa, FY + h - 1, zb);
-        boxWall(j, xb, FY, z0, xb, FY + h - 1, zb);
-        boxWall(j, xa, FY, z0, xb, FY + h - 1, z0);
-        boxWall(j, xa, FY, zb, xb, FY + h - 1, zb);
+        boxWall(j, xa, j.by, z0, xa, j.by + h - 1, zb);
+        boxWall(j, xb, j.by, z0, xb, j.by + h - 1, zb);
+        boxWall(j, xa, j.by, z0, xb, j.by + h - 1, z0);
+        boxWall(j, xa, j.by, zb, xb, j.by + h - 1, zb);
+        if (goth && hw >= 4) {
+            gothicDetail(j, hw, z0, len, h);
+        }
         flush(j);
     }
 
-    private static void light(Job j, int x, int y, int z) {
+    static final BlockState[] GLASS = {Blocks.BLUE_STAINED_GLASS.defaultBlockState(), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(),
+            Blocks.MAGENTA_STAINED_GLASS.defaultBlockState(), Blocks.CYAN_STAINED_GLASS.defaultBlockState()};
+
+    /** Vitrales con luz detrás, pilastras, candelabros y candelabros colgantes. */
+    static void gothicDetail(Job j, int hw, int z0, int len, int h) {
+        int cx = j.cx, zb = z0 + len - 1;
+        int k = 0;
+        for (int z = z0 + 4; z < zb - 3; z += 6) {
+            for (int side : new int[]{-1, 1}) {
+                int wx = cx + side * (hw + 1);
+                BlockState g = GLASS[(k++) % GLASS.length];
+                int top = Math.min(h - 2, 9);
+                for (int y = 2; y <= top; y++) {
+                    int half = y > top - 3 ? (top - y) : 1; // punta ojival
+                    for (int dz = -half; dz <= half; dz++) {
+                        set(j, wx, j.by + y, z + dz, g);
+                    }
+                }
+                set(j, wx + side, j.by + 5, z, Blocks.SEA_LANTERN.defaultBlockState());
+                // pilastras entre ventanas
+                for (int y = 0; y < h - 1; y++) {
+                    set(j, wx - side, j.by + y, z + 3, j.p.pillar);
+                }
+                // candelabro
+                if (z % 12 == 4) {
+                    int cxx = wx - side * 2;
+                    candelabra(j, cxx, z);
+                }
+            }
+        }
+        for (int z = z0 + 8; z < zb - 6; z += 12) {
+            chandelier(j, cx, z, j.by + h + hw / 2);
+        }
+    }
+
+    static void candelabra(Job j, int x, int z) {
+        set(j, x, j.by, z, Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState());
+        set(j, x, j.by + 1, z, Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState());
+        set(j, x, j.by + 2, z, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 4).setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+    }
+
+    /** Lámpara colgante: cadena, cruz de barras y farolillos de almas. */
+    static void chandelier(Job j, int x, int z, int ceilY) {
+        for (int y = ceilY - 1; y >= ceilY - 4; y--) {
+            set(j, x, y, z, Blocks.CHAIN.defaultBlockState());
+        }
+        int ay = ceilY - 5;
+        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        set(j, x, ay, z, bars);
+        for (int d = 1; d <= 2; d++) {
+            set(j, x + d, ay, z, bars);
+            set(j, x - d, ay, z, bars);
+            set(j, x, ay, z + d, bars);
+            set(j, x, ay, z - d, bars);
+        }
+        BlockState lan = Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true);
+        set(j, x, ay - 1, z, lan);
+        set(j, x + 2, ay - 1, z, lan);
+        set(j, x - 2, ay - 1, z, lan);
+        set(j, x, ay - 1, z + 2, lan);
+        set(j, x, ay - 1, z - 2, lan);
+    }
+
+    static void light(Job j, int x, int y, int z) {
         set(j, x, y, z, j.p.light);
     }
 
-    private static void pillar(Job j, int x, int z, int h, int size) {
+    static void pillar(Job j, int x, int z, int h, int size) {
         for (int dx = 0; dx < size; dx++) {
             for (int dz = 0; dz < size; dz++) {
                 for (int y = 0; y < h; y++) {
-                    set(j, x + dx, FY + y, z + dz, j.p.pillar);
+                    set(j, x + dx, j.by + y, z + dz, j.p.pillar);
                 }
             }
         }
     }
 
-    private static void trap(Job j, int type, int x, int y, int z, int dx, int dz, int a, int b, int phase) {
+    static void trap(Job j, int type, int x, int y, int z, int dx, int dz, int a, int b, int phase) {
         DungeonData.Trap t = new DungeonData.Trap();
         t.type = type;
         t.x = x;
@@ -222,18 +299,18 @@ public final class DungeonBuilder {
         j.in.traps.add(t);
     }
 
-    private static void sideLights(Job j, int hw, int z0, int len, int h, int every, int y) {
+    static void sideLights(Job j, int hw, int z0, int len, int h, int every, int y) {
         for (int z = z0 + 3; z < z0 + len - 2; z += every) {
-            light(j, j.cx - hw - 1, FY + y, z);
-            light(j, j.cx + hw + 1, FY + y, z);
+            light(j, j.cx - hw - 1, j.by + y, z);
+            light(j, j.cx + hw + 1, j.by + y, z);
         }
     }
 
-    private static void decorCeiling(Job j, int hw, int z0, int len, int h, int count) {
+    static void decorCeiling(Job j, int hw, int z0, int len, int h, int count) {
         for (int i = 0; i < count; i++) {
             int x = j.cx - hw + j.r.nextInt(2 * hw + 1);
             int z = z0 + 1 + j.r.nextInt(len - 2);
-            int y = FY + h - 1;
+            int y = j.by + h - 1;
             if (j.p.theme == 0) {
                 if (j.r.nextBoolean()) {
                     set(j, x, y, z, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
@@ -250,28 +327,28 @@ public final class DungeonBuilder {
         }
     }
 
-    private static void floorPatch(Job j, int hw, int z0, int len, int count) {
+    static void floorPatch(Job j, int hw, int z0, int len, int count) {
         for (int i = 0; i < count; i++) {
             int x = j.cx - hw + j.r.nextInt(2 * hw + 1);
             int z = z0 + 1 + j.r.nextInt(len - 2);
             if (j.p.theme == 0) {
-                set(j, x, FY - 1, z, j.r.nextBoolean() ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.PODZOL.defaultBlockState());
+                set(j, x, j.by - 1, z, j.r.nextBoolean() ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.PODZOL.defaultBlockState());
                 if (j.r.nextInt(3) == 0) {
-                    set(j, x, FY, z, Blocks.MOSS_CARPET.defaultBlockState());
+                    set(j, x, j.by, z, Blocks.MOSS_CARPET.defaultBlockState());
                 }
             } else {
-                set(j, x, FY - 1, z, j.r.nextBoolean() ? Blocks.BLACKSTONE.defaultBlockState() : Blocks.GILDED_BLACKSTONE.defaultBlockState());
+                set(j, x, j.by - 1, z, j.r.nextBoolean() ? Blocks.BLACKSTONE.defaultBlockState() : Blocks.GILDED_BLACKSTONE.defaultBlockState());
                 if (j.r.nextInt(4) == 0) {
-                    set(j, x, FY, z, Blocks.BONE_BLOCK.defaultBlockState());
+                    set(j, x, j.by, z, Blocks.BONE_BLOCK.defaultBlockState());
                 }
             }
         }
     }
 
-    private static void chest(Job j, int x, int z, Direction face, DungeonData.Room room) {
-        j.sets.add(new Object[]{new BlockPos(x, FY, z), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face)});
+    static void chest(Job j, int x, int z, Direction face, DungeonData.Room room) {
+        j.sets.add(new Object[]{new BlockPos(x, j.by, z), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face)});
         flush(j);
-        final BlockPos cp = new BlockPos(x, FY, z);
+        final BlockPos cp = new BlockPos(x, j.by, z);
         final int tier = room == null ? 1 : room.type == DungeonData.T_MINI ? 2 : 1;
         j.q.add(() -> DungeonManager.fillLoot(j.lv, cp, j.p.theme, tier, j.r));
         if (room != null && room.chest == null) {
@@ -281,244 +358,63 @@ public final class DungeonBuilder {
 
     // ------------------------------------------------------------ plan completo
     private static void plan(Job j) {
-        DungeonData.Instance in = j.in;
-        int cx = j.cx;
-        int z = in.origin.getZ();
-        Pal p = j.p;
-        List<int[]> doors = new ArrayList<>(); // {zRow1, zRow2, halfWidth, height}
-
-        // 1. ENTRADA
-        int hw = 10, len = 23, h = 12;
-        shell(j, hw, z, len, h);
-        addRoom(j, DungeonData.T_ENTRY, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        entryDecor(j, hw, z, len, h);
-        in.spawn = new BlockPos(cx, FY, z + 9);
-        int prevEnd = z + len - 1;
-        int zc = z + len;
-
-        // 2. PASILLO A: dardos y pinchos
-        int[] segs = new int[]{0};
-        z = zc;
-        len = 30;
-        h = 6;
-        hw = 2;
-        shell(j, hw, z, len, h);
-        addRoom(j, DungeonData.T_CORR, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        sideLights(j, hw, z, len, h, 6, 4);
-        for (int i = 0; i < 4; i++) {
-            int tz = z + 4 + i * 6;
-            int side = i % 2 == 0 ? 1 : -1;
-            dispenser(j, cx + side * (hw + 1), FY + 1, tz, -side, 0, i * 17);
+        if (j.in.theme == 0) {
+            ForestBuilder.plan(j);
+        } else {
+            CrowBuilder.plan(j);
         }
-        for (int i = 0; i < 3; i++) {
-            spikePad(j, cx - 2, z + 7 + i * 7, 5, 2, i * 30);
-        }
-        flush(j);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 3. SALA DE COMBATE (oleadas)
-        z = zc;
-        hw = 15;
-        len = 35;
-        h = 14;
-        shell(j, hw, z, len, h);
-        DungeonData.Room combat = addRoom(j, DungeonData.T_COMBAT, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        combatDecor(j, hw, z, len, h, combat);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        gate(j, combat, cx, z, 2, 4);
-        gate(j, combat, cx, z + len - 1, 2, 4);
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 4. PASILLO B: llamas y dardos
-        z = zc;
-        len = 32;
-        h = 6;
-        hw = 2;
-        shell(j, hw, z, len, h);
-        addRoom(j, DungeonData.T_CORR, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        sideLights(j, hw, z, len, h, 8, 4);
-        for (int i = 0; i < 4; i++) {
-            int tz = z + 5 + i * 7;
-            int side = i % 2 == 0 ? 1 : -1;
-            flameVent(j, cx + side * (hw + 1), FY, tz, -side, 0, i * 23);
-            if (i % 2 == 1) {
-                dispenser(j, cx - side * (hw + 1), FY + 1, tz + 3, side, 0, i * 11);
-            }
-        }
-        flush(j);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 5. FOSO DE ÁCIDO
-        z = zc;
-        hw = 13;
-        len = 47;
-        h = 16;
-        pitRoom(j, hw, z, len, h);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 6. PASILLO C: aplastadores y pinchos
-        z = zc;
-        len = 30;
-        h = 7;
-        hw = 2;
-        shell(j, hw, z, len, h);
-        addRoom(j, DungeonData.T_CORR, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        sideLights(j, hw, z, len, h, 6, 4);
-        for (int i = 0; i < 3; i++) {
-            crushPad(j, cx - 2, z + 5 + i * 8, 5, 3, i * 33, h);
-        }
-        for (int i = 0; i < 2; i++) {
-            spikePad(j, cx - 2, z + 9 + i * 8, 5, 2, 20 + i * 40);
-        }
-        flush(j);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 7. MINIJEFE
-        z = zc;
-        hw = 17;
-        len = 43;
-        h = 18;
-        shell(j, hw, z, len, h);
-        DungeonData.Room mini = addRoom(j, DungeonData.T_MINI, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        miniDecor(j, hw, z, len, h, mini);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        gate(j, mini, cx, z, 2, 4);
-        gate(j, mini, cx, z + len - 1, 2, 4);
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 8. GALERÍA (trampas + enemigos)
-        z = zc;
-        hw = 3;
-        len = 54;
-        h = 8;
-        shell(j, hw, z, len, h);
-        addRoom(j, DungeonData.T_GAUNT, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        sideLights(j, hw, z, len, h, 5, 5);
-        decorCeiling(j, hw, z, len, h, 12);
-        for (int i = 0; i < 8; i++) {
-            int tz = z + 4 + i * 6;
-            switch (i % 4) {
-                case 0 -> dispenser(j, cx + (hw + 1), FY + 1, tz, -1, 0, i * 9);
-                case 1 -> spikePad(j, cx - 3, tz, 7, 2, i * 25);
-                case 2 -> flameVent(j, cx - (hw + 1), FY, tz, 1, 0, i * 13);
-                default -> crushPad(j, cx - 3, tz, 7, 3, i * 19, h);
-            }
-        }
-        flush(j);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 9. ANTESALA DE DESCANSO
-        z = zc;
-        hw = 9;
-        len = 23;
-        h = 10;
-        shell(j, hw, z, len, h);
-        addRoom(j, DungeonData.T_ANTE, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        anteDecor(j, hw, z, len, h);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        prevEnd = z + len - 1;
-        zc = z + len;
-
-        // 10. PASILLO AL JEFE
-        z = zc;
-        hw = 4;
-        len = 26;
-        h = 10;
-        shell(j, hw, z, len, h);
-        addRoom(j, DungeonData.T_BOSSCORR, cx - hw, FY, z + 1, cx + hw, FY + h - 1, z + len - 2);
-        for (int zz = z + 4; zz < z + len - 3; zz += 6) {
-            pillar(j, cx - hw, zz, h - 1, 1);
-            pillar(j, cx + hw, zz, h - 1, 1);
-            light(j, cx - hw - 1, FY + 6, zz);
-            light(j, cx + hw + 1, FY + 6, zz);
-        }
-        decorCeiling(j, hw, z, len, h, 12);
-        flush(j);
-        doors.add(new int[]{prevEnd, z, 2, 5});
-        int bossCorrEnd = z + len - 1;
-        // la puerta del jefe: se cierra al despertar
-        in.bossGate.add(new int[]{cx - 4, FY, z + len - 2, cx + 4, FY + 9, z + len - 2});
-        zc = z + len;
-
-        // 11. ARENA
-        arena(j, cx, zc, bossCorrEnd);
-
-        // abrir todos los umbrales al final
-        for (int[] d : doors) {
-            final int[] dd = d;
-            j.late.add(() -> carveDoor(j, dd[0], dd[1], dd[2], dd[3]));
-        }
-        flush(j);
-        for (Runnable r : j.late) {
-            j.q.add(r);
-        }
-        j.q.add(() -> {
-            // bloquea la huella de las salas con un marcador de "construida" (solo el registro)
-        });
     }
 
-    private static void carveDoor(Job j, int zA, int zB, int hw, int height) {
+    static void carveDoor(Job j, int zA, int zB, int hw, int height) {
         int cx = j.cx;
         for (int zz = Math.min(zA, zB); zz <= Math.max(zA, zB); zz++) {
             for (int x = cx - hw; x <= cx + hw; x++) {
-                for (int y = FY; y < FY + height; y++) {
+                for (int y = j.by; y < j.by + height; y++) {
                     j.lv.setBlock(new BlockPos(x, y, zz), AIR, 2 | 16 | 32);
                 }
             }
         }
     }
 
-    private static void gate(Job j, DungeonData.Room r, int cx, int zRow, int hw, int height) {
-        r.gates.add(new int[]{cx - hw, FY, zRow, cx + hw, FY + height - 1, zRow});
+    static void gate(Job j, DungeonData.Room r, int cx, int zRow, int hw, int height) {
+        r.gates.add(new int[]{cx - hw, j.by, zRow, cx + hw, j.by + height - 1, zRow});
     }
 
     // ------------------------------------------------------------ trampas
-    private static void dispenser(Job j, int x, int y, int z, int dx, int dz, int phase) {
+    static void dispenser(Job j, int x, int y, int z, int dx, int dz, int phase) {
         Direction face = dx > 0 ? Direction.EAST : dx < 0 ? Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
         set(j, x, y, z, Blocks.DISPENSER.defaultBlockState().setValue(DirectionalBlock.FACING, face));
         trap(j, DungeonData.TR_DART, x, y, z, dx, dz, 0, 0, phase);
     }
 
-    private static void flameVent(Job j, int x, int y, int z, int dx, int dz, int phase) {
+    static void flameVent(Job j, int x, int y, int z, int dx, int dz, int phase) {
         Direction face = dx > 0 ? Direction.EAST : dx < 0 ? Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
         set(j, x, y, z, Blocks.BLAST_FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.BlastFurnaceBlock.FACING, face));
         set(j, x, y + 1, z, j.p.floor2);
         trap(j, DungeonData.TR_FLAME, x, y, z, dx, dz, 0, 0, phase);
     }
 
-    private static void spikePad(Job j, int x, int z, int sx, int sz, int phase) {
+    static void spikePad(Job j, int x, int z, int sx, int sz, int phase) {
         for (int dx = 0; dx < sx; dx++) {
             for (int dz = 0; dz < sz; dz++) {
-                set(j, x + dx, FY - 1, z + dz, dx % 2 == dz % 2 ? j.p.floor2 : Blocks.COBBLESTONE.defaultBlockState());
+                set(j, x + dx, j.by - 1, z + dz, dx % 2 == dz % 2 ? j.p.floor2 : Blocks.COBBLESTONE.defaultBlockState());
             }
         }
-        trap(j, DungeonData.TR_SPIKES, x, FY, z, 0, 0, sx, sz, phase);
+        trap(j, DungeonData.TR_SPIKES, x, j.by, z, 0, 0, sx, sz, phase);
     }
 
-    private static void crushPad(Job j, int x, int z, int sx, int sz, int phase, int h) {
+    static void crushPad(Job j, int x, int z, int sx, int sz, int phase, int h) {
         for (int dx = 0; dx < sx; dx++) {
             for (int dz = 0; dz < sz; dz++) {
-                set(j, x + dx, FY - 1, z + dz, dx % 2 == dz % 2 ? Blocks.DEEPSLATE_TILES.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-                set(j, x + dx, FY + h - 1, z + dz, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+                set(j, x + dx, j.by - 1, z + dz, dx % 2 == dz % 2 ? Blocks.DEEPSLATE_TILES.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                set(j, x + dx, j.by + h - 1, z + dz, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
             }
         }
-        trap(j, DungeonData.TR_CRUSH, x, FY, z, 0, 0, sx, sz, phase);
+        trap(j, DungeonData.TR_CRUSH, x, j.by, z, 0, 0, sx, sz, phase);
     }
 
     // ------------------------------------------------------------ decorados
-    private static void entryDecor(Job j, int hw, int z0, int len, int h) {
+    static void entryDecor(Job j, int hw, int z0, int len, int h) {
         int cx = j.cx;
         Pal p = j.p;
         // anillo rúnico en el suelo
@@ -526,31 +422,31 @@ public final class DungeonBuilder {
             for (int dz = 1; dz < len - 1; dz++) {
                 double d = Math.hypot(dx, dz - len / 2.0);
                 if (d >= 6 && d < 7.2) {
-                    set(j, cx + dx, FY - 1, z0 + dz, p.floor2);
+                    set(j, cx + dx, j.by - 1, z0 + dz, p.floor2);
                 } else if (d < 2.5) {
-                    set(j, cx + dx, FY - 1, z0 + dz, p.trim);
+                    set(j, cx + dx, j.by - 1, z0 + dz, p.trim);
                 }
             }
         }
         // marco del portal de regreso (pared del fondo)
         int pz = z0 + 1;
         for (int y = 0; y <= 6; y++) {
-            set(j, cx - 3, FY + y, pz, p.pillar);
-            set(j, cx - 2, FY + y, pz, p.pillar);
-            set(j, cx + 2, FY + y, pz, p.pillar);
-            set(j, cx + 3, FY + y, pz, p.pillar);
+            set(j, cx - 3, j.by + y, pz, p.pillar);
+            set(j, cx - 2, j.by + y, pz, p.pillar);
+            set(j, cx + 2, j.by + y, pz, p.pillar);
+            set(j, cx + 3, j.by + y, pz, p.pillar);
         }
         for (int x = -3; x <= 3; x++) {
-            set(j, cx + x, FY + 6, pz, p.trim);
-            set(j, cx + x, FY + 7, pz, p.trim);
+            set(j, cx + x, j.by + 6, pz, p.trim);
+            set(j, cx + x, j.by + 7, pz, p.trim);
         }
         for (int x = -1; x <= 1; x++) {
             for (int y = 0; y <= 4; y++) {
-                set(j, cx + x, FY + y, pz, ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, p.theme));
+                set(j, cx + x, j.by + y, pz, ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, p.theme));
             }
         }
-        light(j, cx - 3, FY + 7, pz + 1);
-        light(j, cx + 3, FY + 7, pz + 1);
+        light(j, cx - 3, j.by + 7, pz + 1);
+        light(j, cx + 3, j.by + 7, pz + 1);
         for (int zz : new int[]{z0 + 1, z0 + len - 2}) {
             pillar(j, cx - hw, zz, h - 1, 1);
             pillar(j, cx + hw, zz, h - 1, 1);
@@ -561,7 +457,7 @@ public final class DungeonBuilder {
         flush(j);
     }
 
-    private static void combatDecor(Job j, int hw, int z0, int len, int h, DungeonData.Room room) {
+    static void combatDecor(Job j, int hw, int z0, int len, int h, DungeonData.Room room) {
         int cx = j.cx;
         int zc = z0 + len / 2;
         Pal p = j.p;
@@ -569,16 +465,16 @@ public final class DungeonBuilder {
             for (int dz = -len / 2 + 1; dz < len / 2; dz++) {
                 double d = Math.hypot(dx, dz);
                 if ((d >= 11 && d < 12) || (d >= 5 && d < 6)) {
-                    set(j, cx + dx, FY - 1, zc + dz, p.floor2);
+                    set(j, cx + dx, j.by - 1, zc + dz, p.floor2);
                 } else if (d < 2) {
-                    set(j, cx + dx, FY - 1, zc + dz, p.trim);
+                    set(j, cx + dx, j.by - 1, zc + dz, p.trim);
                 }
             }
         }
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
                 pillar(j, cx + sx * 8 - (sx > 0 ? 0 : 1), zc + sz * 8 - (sz > 0 ? 0 : 1), h, 2);
-                set(j, cx + sx * (hw - 1), FY, zc + sz * (len / 2 - 3), p.brazier);
+                set(j, cx + sx * (hw - 1), j.by, zc + sz * (len / 2 - 3), p.brazier);
             }
         }
         sideLights(j, hw, z0, len, h, 5, 7);
@@ -588,7 +484,7 @@ public final class DungeonBuilder {
         flush(j);
     }
 
-    private static void miniDecor(Job j, int hw, int z0, int len, int h, DungeonData.Room room) {
+    static void miniDecor(Job j, int hw, int z0, int len, int h, DungeonData.Room room) {
         int cx = j.cx;
         int zc = z0 + len / 2;
         Pal p = j.p;
@@ -596,9 +492,9 @@ public final class DungeonBuilder {
             for (int dz = -len / 2 + 1; dz < len / 2; dz++) {
                 double d = Math.hypot(dx, dz);
                 if (d < 7) {
-                    set(j, cx + dx, FY - 1, zc + dz, d < 5.5 ? p.floor2 : p.trim);
+                    set(j, cx + dx, j.by - 1, zc + dz, d < 5.5 ? p.floor2 : p.trim);
                 } else if (d >= 12 && d < 13) {
-                    set(j, cx + dx, FY - 1, zc + dz, p.floor2);
+                    set(j, cx + dx, j.by - 1, zc + dz, p.floor2);
                 }
             }
         }
@@ -607,20 +503,20 @@ public final class DungeonBuilder {
             int px = cx + (int) Math.round(Math.cos(a) * 12);
             int pz = zc + (int) Math.round(Math.sin(a) * 12);
             pillar(j, px, pz, h - 1, 2);
-            set(j, px, FY + h - 2, pz, p.light);
+            set(j, px, j.by + h - 2, pz, p.light);
         }
         sideLights(j, hw, z0, len, h, 6, 8);
         decorCeiling(j, hw, z0, len, h, 50);
         floorPatch(j, hw, z0, len, 50);
         // sitio del cofre de recompensa (aparece al vencer al minijefe)
-        room.chest = new BlockPos(cx, FY, z0 + len - 4);
+        room.chest = new BlockPos(cx, j.by, z0 + len - 4);
         for (int sx : new int[]{-1, 1}) {
-            set(j, cx + sx * 3, FY, z0 + len - 3, p.brazier);
+            set(j, cx + sx * 3, j.by, z0 + len - 3, p.brazier);
         }
         flush(j);
     }
 
-    private static void anteDecor(Job j, int hw, int z0, int len, int h) {
+    static void anteDecor(Job j, int hw, int z0, int len, int h) {
         int cx = j.cx;
         int zc = z0 + len / 2;
         Pal p = j.p;
@@ -628,7 +524,7 @@ public final class DungeonBuilder {
             for (int dz = -len / 2 + 1; dz < len / 2; dz++) {
                 double d = Math.hypot(dx, dz);
                 if (d < 4.5) {
-                    set(j, cx + dx, FY - 1, zc + dz, d < 2 ? p.light : (d < 3.4 ? p.trim : p.floor2));
+                    set(j, cx + dx, j.by - 1, zc + dz, d < 2 ? p.light : (d < 3.4 ? p.trim : p.floor2));
                 }
             }
         }
@@ -637,48 +533,50 @@ public final class DungeonBuilder {
             int px = cx + (int) Math.round(Math.cos(a) * 6);
             int pz = zc + (int) Math.round(Math.sin(a) * 6);
             pillar(j, px, pz, 5, 1);
-            set(j, px, FY + 5, pz, p.theme == 0 ? Blocks.LANTERN.defaultBlockState() : Blocks.SOUL_LANTERN.defaultBlockState());
+            set(j, px, j.by + 5, pz, p.theme == 0 ? Blocks.LANTERN.defaultBlockState() : Blocks.SOUL_LANTERN.defaultBlockState());
         }
         sideLights(j, hw, z0, len, h, 6, 5);
         decorCeiling(j, hw, z0, len, h, 20);
         floorPatch(j, hw, z0, len, 18);
-        j.in.rest = new BlockPos(cx, FY, zc);
+        j.in.rest = new BlockPos(cx, j.by, zc);
         chest(j, cx - hw, zc, Direction.EAST, null);
         flush(j);
     }
 
-    private static void pitRoom(Job j, int hw, int z0, int len, int h) {
+    static void pitRoom(Job j, int hw, int z0, int len, int h) {
         int cx = j.cx;
         Pal p = j.p;
         int zb = z0 + len - 1;
         // casco (sin suelo en el foso)
-        for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
-            for (int z = z0; z <= zb; z++) {
-                set(j, x, FY + h, z, p.ceil);
+        if (p.theme == 1) {
+            for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
+                for (int z = z0; z <= zb; z++) {
+                    set(j, x, j.by + h, z, p.ceil);
+                }
             }
         }
         int ledgeA = z0 + 7, ledgeB = zb - 7; // el foso va entre estas filas
-        int pitBottom = FY - 9;
+        int pitBottom = j.by - 9;
         for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
             for (int z = z0; z <= zb; z++) {
                 boolean pit = z > ledgeA && z < ledgeB && x >= cx - hw && x <= cx + hw;
                 if (pit) {
                     set(j, x, pitBottom, z, Blocks.DEEPSLATE_BRICKS.defaultBlockState());
-                    for (int y = pitBottom + 1; y <= FY - 5; y++) {
+                    for (int y = pitBottom + 1; y <= j.by - 5; y++) {
                         set(j, x, y, z, ModFluids.ACID_BLOCK.get().defaultBlockState());
                     }
                 } else {
-                    set(j, x, FY - 1, z, (x + z) % 5 == 0 ? p.floor2 : p.floor);
+                    set(j, x, j.by - 1, z, (x + z) % 5 == 0 ? p.floor2 : p.floor);
                 }
             }
         }
-        boxWall(j, cx - hw - 1, pitBottom, z0, cx - hw - 1, FY + h - 1, zb);
-        boxWall(j, cx + hw + 1, pitBottom, z0, cx + hw + 1, FY + h - 1, zb);
-        boxWall(j, cx - hw - 1, FY, z0, cx + hw + 1, FY + h - 1, z0);
-        boxWall(j, cx - hw - 1, FY, zb, cx + hw + 1, FY + h - 1, zb);
+        boxWall(j, cx - hw - 1, pitBottom, z0, cx - hw - 1, j.by + h - 1, zb);
+        boxWall(j, cx + hw + 1, pitBottom, z0, cx + hw + 1, j.by + h - 1, zb);
+        boxWall(j, cx - hw - 1, j.by, z0, cx + hw + 1, j.by + h - 1, z0);
+        boxWall(j, cx - hw - 1, j.by, zb, cx + hw + 1, j.by + h - 1, zb);
         // pared del foso (visible bajo el borde)
-        boxWall(j, cx - hw, pitBottom, ledgeA, cx + hw, FY - 2, ledgeA);
-        boxWall(j, cx - hw, pitBottom, ledgeB, cx + hw, FY - 2, ledgeB);
+        boxWall(j, cx - hw, pitBottom, ledgeA, cx + hw, j.by - 2, ledgeA);
+        boxWall(j, cx - hw, pitBottom, ledgeB, cx + hw, j.by - 2, ledgeB);
         // escalera para salir del ácido (pared oeste, sube hacia la repisa de entrada)
         for (int i = 0; i < 8; i++) {
             int y = pitBottom + 1 + i;
@@ -698,14 +596,14 @@ public final class DungeonBuilder {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     int x = cx + off + dx, zz = z + dz;
-                    set(j, x, FY - 1, zz, safe ? p.floor : p.crumble);
-                    for (int yy = FY - 4; yy < FY - 1; yy++) {
+                    set(j, x, j.by - 1, zz, safe ? p.floor : p.crumble);
+                    for (int yy = j.by - 4; yy < j.by - 1; yy++) {
                         if (safe) {
                             set(j, x, yy, zz, p.wall);
                         }
                     }
                     if (!safe) {
-                        trap(j, DungeonData.TR_CRUMBLE, x, FY - 1, zz, 0, 0, 0, 0, 0);
+                        trap(j, DungeonData.TR_CRUMBLE, x, j.by - 1, zz, 0, 0, 0, 0, 0);
                         j.in.traps.get(j.in.traps.size() - 1).block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(p.crumble.getBlock()).toString();
                     }
                 }
@@ -716,29 +614,31 @@ public final class DungeonBuilder {
         for (int side : new int[]{-1, 1}) {
             for (int z = ledgeA + 6; z < ledgeB - 4; z += 12) {
                 for (int dz = 0; dz < 3; dz++) {
-                    set(j, cx + side * hw, FY - 1, z + dz, p.wall);
-                    set(j, cx + side * (hw - 1), FY - 1, z + dz, p.wall);
+                    set(j, cx + side * hw, j.by - 1, z + dz, p.wall);
+                    set(j, cx + side * (hw - 1), j.by - 1, z + dz, p.wall);
                 }
             }
         }
         for (int zz = z0 + 3; zz < zb; zz += 7) {
-            light(j, cx - hw - 1, FY + 8, zz);
-            light(j, cx + hw + 1, FY + 8, zz);
+            light(j, cx - hw - 1, j.by + 8, zz);
+            light(j, cx + hw + 1, j.by + 8, zz);
         }
-        decorCeiling(j, hw, z0, len, h, 30);
+        if (p.theme == 1) {
+            decorCeiling(j, hw, z0, len, h, 30);
+        }
         // cofre al fondo
         flush(j);
-        DungeonData.Room room = addRoom(j, DungeonData.T_PIT, cx - hw, FY - 9, z0 + 1, cx + hw, FY + h - 1, zb - 1);
+        DungeonData.Room room = addRoom(j, DungeonData.T_PIT, cx - hw, j.by - 9, z0 + 1, cx + hw, j.by + h - 1, zb - 1);
         chest(j, cx + hw - 1, zb - 2, Direction.WEST, room);
     }
 
-    private static void arena(Job j, int cx, int zStart, int corrEnd) {
+    static void arena(Job j, int cx, int zStart, int corrEnd) {
         Pal p = j.p;
         int R = ARENA_R;
         int zc = zStart + R + 1;
-        int floorTop = FY - 1;
+        int floorTop = j.by - 1;
         DungeonData.Instance in = j.in;
-        in.arenaCenter = new BlockPos(cx, FY, zc);
+        in.arenaCenter = new BlockPos(cx, j.by, zc);
         in.arenaR = R;
         in.floorY = floorTop;
         for (int dx = -R - 2; dx <= R + 2; dx++) {
@@ -753,33 +653,33 @@ public final class DungeonBuilder {
                     set(j, cx + dx, floorTop - 3, zc + dz, Blocks.BEDROCK.defaultBlockState());
                 }
                 if (d > R + 0.5 && d <= R + 2.0) {
-                    int ch = (int) (26 + 14 * (1 - Math.pow((R + 0.5) / (double) R, 2)));
-                    for (int y = floorTop - 3; y <= FY + 28; y++) {
+                    int ch = (int) (36 + 16 * (1 - Math.pow((R + 0.5) / (double) R, 2)));
+                    for (int y = floorTop - 3; y <= j.by + 38; y++) {
                         set(j, cx + dx, y, zc + dz, j.p.mixWall(j.r));
                     }
                     // luces en el muro
                     if (d <= R + 1.2 && (Math.round(Math.toDegrees(Math.atan2(dz, dx)) / 12.0) * 12) % 24 == 0) {
-                        for (int y : new int[]{FY + 5, FY + 13, FY + 21}) {
+                        for (int y : new int[]{j.by + 5, j.by + 13, j.by + 21}) {
                             set(j, cx + dx, y, zc + dz, p.light);
                         }
                     }
                 }
                 if (d <= R + 2.0) {
                     double k = Math.min(1.0, d / R);
-                    int ch = (int) (26 + 14 * (1 - k * k));
-                    set(j, cx + dx, FY + ch, zc + dz, p.ceil);
-                    for (int y = FY + ch + 1; y <= FY + 41 && d > R; y++) {
+                    int ch = (int) (36 + 16 * (1 - k * k));
+                    set(j, cx + dx, j.by + ch, zc + dz, p.ceil);
+                    for (int y = j.by + ch + 1; y <= j.by + 52 && d > R; y++) {
                         set(j, cx + dx, y, zc + dz, p.wall);
                     }
                     if (d <= R && d > 6 && (dx + dz) % 9 == 0 && j.r.nextInt(2) == 0) {
-                        set(j, cx + dx, FY + ch, zc + dz, p.light);
+                        set(j, cx + dx, j.by + ch, zc + dz, p.light);
                     }
                     if (d <= R && j.r.nextInt(90) == 0) {
                         if (p.theme == 0) {
-                            set(j, cx + dx, FY + ch - 1, zc + dz, Blocks.HANGING_ROOTS.defaultBlockState());
-                            set(j, cx + dx, FY + ch - 2, zc + dz, Blocks.HANGING_ROOTS.defaultBlockState());
+                            set(j, cx + dx, j.by + ch - 1, zc + dz, Blocks.HANGING_ROOTS.defaultBlockState());
+                            set(j, cx + dx, j.by + ch - 2, zc + dz, Blocks.HANGING_ROOTS.defaultBlockState());
                         } else {
-                            set(j, cx + dx, FY + ch - 1, zc + dz, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
+                            set(j, cx + dx, j.by + ch - 1, zc + dz, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
                         }
                     }
                 }
@@ -789,16 +689,16 @@ public final class DungeonBuilder {
         // columnas destructibles en anillo
         for (int i = 0; i < 8; i++) {
             double a = i * Math.PI / 4 + Math.PI / 8;
-            int px = cx + (int) Math.round(Math.cos(a) * 23) - 1;
-            int pz = zc + (int) Math.round(Math.sin(a) * 23) - 1;
+            int px = cx + (int) Math.round(Math.cos(a) * 31) - 1;
+            int pz = zc + (int) Math.round(Math.sin(a) * 31) - 1;
             for (int dx = 0; dx < 3; dx++) {
                 for (int dz = 0; dz < 3; dz++) {
                     for (int y = 0; y < 18; y++) {
-                        set(j, px + dx, FY + y, pz + dz, y == 0 || y == 17 ? p.trim : (dx == 1 && dz == 1 ? p.light : p.pillar));
+                        set(j, px + dx, j.by + y, pz + dz, y == 0 || y == 17 ? p.trim : (dx == 1 && dz == 1 ? p.light : p.pillar));
                     }
                 }
             }
-            set(j, px + 1, FY + 18, pz + 1, p.brazier);
+            set(j, px + 1, j.by + 18, pz + 1, p.brazier);
         }
         // hogueras y vegetación/hueso
         for (int i = 0; i < 60; i++) {
@@ -806,9 +706,9 @@ public final class DungeonBuilder {
             double d = 6 + j.r.nextDouble() * (R - 8);
             int x = cx + (int) Math.round(Math.cos(a) * d), z = zc + (int) Math.round(Math.sin(a) * d);
             if (p.theme == 0) {
-                set(j, x, FY, z, j.r.nextInt(3) == 0 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : Blocks.MOSS_CARPET.defaultBlockState());
+                set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : Blocks.MOSS_CARPET.defaultBlockState());
             } else {
-                set(j, x, FY, z, j.r.nextInt(3) == 0 ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.BLACK_CARPET.defaultBlockState());
+                set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.BLACK_CARPET.defaultBlockState());
             }
         }
         flush(j);
@@ -817,26 +717,26 @@ public final class DungeonBuilder {
         j.late.add(() -> {
             for (int zz = corrEnd; zz <= zc - R + 1; zz++) {
                 for (int x = cx - 4; x <= cx + 4; x++) {
-                    for (int y = FY; y < FY + 9; y++) {
+                    for (int y = j.by; y < j.by + 9; y++) {
                         j.lv.setBlock(new BlockPos(x, y, zz), AIR, 2 | 16 | 32);
                     }
                 }
             }
         });
         // jefe dormido
-        final BlockPos bossPos = new BlockPos(cx, FY, zc + 6);
+        final BlockPos bossPos = new BlockPos(cx, j.by, zc + 6);
         j.late.add(() -> spawnBoss(j, bossPos, zc));
-        DungeonData.Room r = addRoom(j, DungeonData.T_BOSS, cx - R, FY, zc - R, cx + R, FY + 40, zc + R);
+        DungeonData.Room r = addRoom(j, DungeonData.T_BOSS, cx - R, j.by, zc - R, cx + R, j.by + 40, zc + R);
     }
 
-    private static void spawnBoss(Job j, BlockPos pos, int zc) {
+    static void spawnBoss(Job j, BlockPos pos, int zc) {
         ServerLevel lv = j.lv;
         lv.getChunk(pos);
         if (j.p.theme == 0) {
             YggraEntity b = ModEntities.YGGRA.get().create(lv);
             if (b != null) {
                 b.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
-                b.setArena(new BlockPos(j.cx, FY, zc), ARENA_R, FY - 1, j.in.id);
+                b.setArena(new BlockPos(j.cx, j.by, zc), ARENA_R, j.by - 1, j.in.id);
                 b.setDormant(true);
                 b.setPersistenceRequired();
                 lv.addFreshEntity(b);
@@ -845,7 +745,7 @@ public final class DungeonBuilder {
             MorvathEntity b = ModEntities.MORVATH.get().create(lv);
             if (b != null) {
                 b.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
-                b.setArena(new BlockPos(j.cx, FY, zc), ARENA_R, FY - 1, j.in.id);
+                b.setArena(new BlockPos(j.cx, j.by, zc), ARENA_R, j.by - 1, j.in.id);
                 b.setDormant(true);
                 b.setPersistenceRequired();
                 lv.addFreshEntity(b);

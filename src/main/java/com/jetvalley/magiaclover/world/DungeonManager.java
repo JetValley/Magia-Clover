@@ -155,10 +155,153 @@ public final class DungeonManager {
         enter(sp, in);
     }
 
+
+    // ============================================================ "No eres digno": en vez de morir te expulsan
+    private static final int EXPEL_TICKS = 90;
+    private static final List<Object[]> CLOSE_ANIMS = new ArrayList<>();
+
+    public static boolean isExpelling(ServerPlayer sp) {
+        return sp.getPersistentData().getInt("magia_expel") > 0;
+    }
+
+    public static void beginExpel(ServerPlayer sp) {
+        boolean forest = sp.level().dimension() == DIM_FOREST;
+        sp.getPersistentData().putInt("magia_expel", EXPEL_TICKS);
+        sp.setHealth(Math.max(4.0f, sp.getMaxHealth() * 0.3f));
+        sp.removeAllEffects();
+        sp.setSecondsOnFire(0);
+        sp.fallDistance = 0;
+        sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, EXPEL_TICKS + 10, 5, false, false));
+        sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, EXPEL_TICKS, 6, false, false));
+        sp.addEffect(new MobEffectInstance(MobEffects.DARKNESS, EXPEL_TICKS, 0, false, false));
+        sp.setDeltaMovement(0, 0, 0);
+        sp.hurtMarked = true;
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(8, 55, 25));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(forest ? "§2El bosque te devuelve a la tierra..." : "§5La noche te escupe de su catedral...")));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal(forest ? "§a§lNO ERES DIGNO" : "§4§lNO ERES DIGNO")));
+        sp.level().playSound(null, sp.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 1.6f, 0.5f);
+        sp.level().playSound(null, sp.blockPosition(), forest ? SoundEvents.WITHER_AMBIENT : SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.2f, 0.5f);
+    }
+
+    public static void tickExpel(ServerPlayer sp) {
+        int left = sp.getPersistentData().getInt("magia_expel");
+        if (left <= 0) {
+            return;
+        }
+        boolean forest = sp.level().dimension() == DIM_FOREST;
+        sp.getPersistentData().putInt("magia_expel", left - 1);
+        if (sp.getHealth() < 4.0f) {
+            sp.setHealth(4.0f);
+        }
+        if (!(sp.level() instanceof ServerLevel lv)) {
+            return;
+        }
+        if (!isDungeonDim(lv.dimension())) {
+            sp.getPersistentData().putInt("magia_expel", 0);
+            return;
+        }
+        double prog = 1.0 - left / (double) EXPEL_TICKS;
+        for (int i = 0; i < 3; i++) {
+            double a = (EXPEL_TICKS - left) * 0.35 + i * Math.PI * 2 / 3;
+            double rad = 2.4 - prog * 1.8;
+            double x = sp.getX() + Math.cos(a) * rad, z = sp.getZ() + Math.sin(a) * rad, y = sp.getY() + prog * 2.4 + i * 0.3;
+            if (forest) {
+                lv.sendParticles(i == 0 ? ParticleTypes.CHERRY_LEAVES : i == 1 ? ParticleTypes.FALLING_SPORE_BLOSSOM : ParticleTypes.COMPOSTER, x, y, z, 2, 0.05, 0.05, 0.05, 0.02);
+            } else {
+                lv.sendParticles(i == 0 ? ParticleTypes.SOUL : i == 1 ? ParticleTypes.WHITE_ASH : ParticleTypes.SQUID_INK, x, y, z, 2, 0.05, 0.05, 0.05, 0.02);
+            }
+        }
+        if (left == 50) {
+            lv.playSound(null, sp.blockPosition(), forest ? SoundEvents.AZALEA_LEAVES_BREAK : SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.5f, 0.6f);
+        }
+        if (left == 1) {
+            finishExpel(sp, forest);
+        }
+    }
+
+    private static void finishExpel(ServerPlayer sp, boolean forest) {
+        MinecraftServer server = sp.getServer();
+        int id = Math.floorDiv(sp.getBlockX(), DungeonBuilder.SLOT);
+        DungeonData.Instance in = DungeonData.get(server).byId(id);
+        BlockPos r = in != null ? in.returnPos : server.overworld().getSharedSpawnPos();
+        ServerLevel ow = server.overworld();
+        sp.removeAllEffects();
+        sp.teleportTo(ow, r.getX() + 0.5, r.getY(), r.getZ() + 0.5, 180, 0);
+        sp.setHealth(Math.max(6.0f, sp.getMaxHealth() * 0.5f));
+        sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 4));
+        sp.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 60, 0));
+        sp.getPersistentData().putLong("magia_portal_ban", ow.getGameTime() + 20 * 45);
+        sp.displayClientMessage(Component.literal(forest ? "§7El portal se marchita ante ti. §8Podrás volver a intentarlo en 45 segundos." : "§7Las puertas de la catedral se cierran tras de ti. §8Podrás volver a intentarlo en 45 segundos."), false);
+        // el portal de la ruina se marchita / se sella
+        List<BlockPos> ps = new ArrayList<>();
+        for (BlockPos q : BlockPos.betweenClosed(r.offset(-12, -4, -12), r.offset(12, 10, 12))) {
+            if (ow.getBlockState(q).is(com.jetvalley.magiaclover.registry.ModBlocks.DUNGEON_PORTAL.get())) {
+                ps.add(q.immutable());
+            }
+        }
+        if (!ps.isEmpty()) {
+            CLOSE_ANIMS.add(new Object[]{ps, forest, 70});
+        }
+    }
+
+    private static void tickCloseAnims(MinecraftServer server) {
+        ServerLevel ow = server.overworld();
+        Iterator<Object[]> it = CLOSE_ANIMS.iterator();
+        while (it.hasNext()) {
+            Object[] a = it.next();
+            @SuppressWarnings("unchecked") List<BlockPos> ps = (List<BlockPos>) a[0];
+            boolean forest = (Boolean) a[1];
+            int left = (Integer) a[2];
+            a[2] = left - 1;
+            double prog = 1.0 - left / 70.0;
+            int top = Integer.MIN_VALUE, bot = Integer.MAX_VALUE;
+            for (BlockPos q : ps) {
+                top = Math.max(top, q.getY());
+                bot = Math.min(bot, q.getY());
+            }
+            for (BlockPos q : ps) {
+                if (left % 2 == 0 && ow.random.nextDouble() < 0.5) {
+                    double h = (q.getY() - bot) / (double) Math.max(1, top - bot);
+                    double wither = h > 1 - prog ? 3 : 1; // se marchita de arriba hacia abajo
+                    if (forest) {
+                        ow.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, (int) wither, 0.4, 0.4, 0.4, 0.0);
+                        ow.sendParticles(ParticleTypes.COMPOSTER, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 1, 0.4, 0.4, 0.4, 0.0);
+                        ow.sendParticles(ParticleTypes.ASH, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, (int) wither, 0.4, 0.4, 0.4, 0.0);
+                    } else {
+                        ow.sendParticles(ParticleTypes.SOUL, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, (int) wither, 0.4, 0.5, 0.4, 0.01);
+                        ow.sendParticles(ParticleTypes.SMOKE, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 1, 0.4, 0.4, 0.4, 0.0);
+                    }
+                }
+            }
+            BlockPos c = ps.get(ps.size() / 2);
+            if (left == 69) {
+                ow.playSound(null, c, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 2.0f, 0.5f);
+            }
+            if (left == 8) {
+                ow.playSound(null, c, forest ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 3.0f, 0.4f);
+                ow.sendParticles(ParticleTypes.POOF, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 30, 1.0, 1.5, 1.0, 0.05);
+            }
+            if (left <= 1) {
+                it.remove();
+            }
+        }
+    }
+
+    public static boolean portalBanned(ServerPlayer sp) {
+        long ban = sp.getPersistentData().getLong("magia_portal_ban");
+        if (sp.level().getGameTime() < ban) {
+            sp.displayClientMessage(Component.literal("§8El portal te rechaza... aún no eres digno §7(" + ((ban - sp.level().getGameTime()) / 20 + 1) + "s)"), true);
+            return true;
+        }
+        return false;
+    }
+
     // ============================================================ tick
     public static void tick(MinecraftServer server) {
         DungeonData d = DungeonData.get(server);
         long t = server.overworld().getGameTime();
+        tickCloseAnims(server);
+        ExitPortals.tick(server);
         tickDim(server, dimFor(server, 0), 0, d, t);
         tickDim(server, dimFor(server, 1), 1, d, t);
         if (t % 100 == 50) {
@@ -255,15 +398,20 @@ public final class DungeonManager {
                 }
             }
         }
-        if (t % 20 == 0 && in.rest != BlockPos.ZERO) {
-            for (ServerPlayer p : ps) {
-                if (p.distanceToSqr(in.rest.getX() + 0.5, in.rest.getY(), in.rest.getZ() + 0.5) < 5.2 * 5.2) {
-                    p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 2));
-                    p.getFoodData().eat(2, 0.5f);
-                    dl.sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.8, p.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
+        if (t % 20 == 0) {
+            for (BlockPos rp : new BlockPos[]{in.rest, in.rest2}) {
+                if (rp.equals(BlockPos.ZERO)) {
+                    continue;
                 }
+                for (ServerPlayer p : ps) {
+                    if (p.distanceToSqr(rp.getX() + 0.5, rp.getY(), rp.getZ() + 0.5) < 5.2 * 5.2) {
+                        p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 2));
+                        p.getFoodData().eat(2, 0.5f);
+                        dl.sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.8, p.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
+                    }
+                }
+                dl.sendParticles(in.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.SOUL_FIRE_FLAME, rp.getX() + 0.5, rp.getY() + 0.3, rp.getZ() + 0.5, 12, 3, 0.1, 3, 0.01);
             }
-            dl.sendParticles(in.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.SOUL_FIRE_FLAME, in.rest.getX() + 0.5, in.rest.getY() + 0.3, in.rest.getZ() + 0.5, 12, 3, 0.1, 3, 0.01);
         }
     }
 
@@ -758,7 +906,10 @@ public final class DungeonManager {
         MinecraftServer server = sl.getServer();
         DungeonData d = DungeonData.get(server);
         DungeonData.Instance in = id >= 0 ? d.byId(id) : null;
-        BookPortalEntity portal = ModEntities.BOOK_PORTAL.get().create(sl);
+        if (in != null) {
+            ExitPortals.spawn(sl, arena, floorY, in.theme);
+        }
+        BookPortalEntity portal = in != null ? null : ModEntities.BOOK_PORTAL.get().create(sl);
         if (portal != null) {
             portal.exitInstance = in != null ? id : -1;
             if (in == null) {

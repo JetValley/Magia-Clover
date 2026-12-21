@@ -90,6 +90,15 @@ public final class MagiaCommand {
                                     pl.teleportTo(pl.serverLevel(), (r.x1 + r.x2) / 2.0 + 0.5, r.y1 + (r.type == com.jetvalley.magiaclover.world.DungeonData.T_PIT ? 9 : 0), r.z1 + 3.5, 0, 0);
                                     return 1;
                                 })))
+                        .then(Commands.literal("salida").executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            var in = com.jetvalley.magiaclover.world.DungeonData.get(ctx.getSource().getServer()).byId(Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));
+                            if (in == null) {
+                                return 0;
+                            }
+                            com.jetvalley.magiaclover.world.ExitPortals.spawn(pl.serverLevel(), in.arenaCenter, in.floorY, in.theme);
+                            return 1;
+                        }))
                         .then(Commands.literal("jefe").executes(ctx -> {
                             var pl = ctx.getSource().getPlayerOrException();
                             var d = com.jetvalley.magiaclover.world.DungeonData.get(ctx.getSource().getServer());

@@ -601,7 +601,7 @@ final class ForestBuilder {
                 }
             }
         }
-        in.rest = new BlockPos(cx, yf[3], zt);
+        in.rest2 = new BlockPos(cx, yf[3], zt);
         j.by = yf[3];
         chest(j, cx + 7, zt, Direction.WEST, null);
         flush(j);

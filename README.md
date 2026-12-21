@@ -3,6 +3,17 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.11.3
+- Plantas: el manantial del bosque ahora también cura (antes solo curaba el piso de descanso del árbol). Las mazmorras ya creadas conservan su único punto de descanso; las nuevas tienen los dos.
+
+## Novedades de la v0.11.2
+- Salidas únicas por jefe: **Plantas** = arco de raíces vivas que crece del suelo junto a un estanque con nenúfares y portal verde; **Cuervos** = portal gótico apuntado con círculo rúnico, cuervos de piedra y linternas de almas. Se construyen animadas al vencer al jefe y se desvanecen a los 5 minutos. El Guardián de la Torre conserva su libro.
+- Comando de depuración: `/magiaclover mazmorra salida`.
+
+## Novedades de la v0.11.1
+- **"No eres digno"**: en las mazmorras ya no se muere. El golpe mortal te deja en pie unos segundos (título, partículas y sonido temáticos) y te expulsa a la entrada de la ruina, mientras el portal se marchita (Plantas) o se sella (Cuervos). Conservas tu inventario; recibes Debilidad 1 min y el portal te rechaza 45 s.
+- El libro-portal de salida de los jefes ahora desaparece a los 5 minutos de tiempo de juego aunque nadie esté cerca.
+
 ## Novedades de la v0.11.0 — mazmorras temáticas
 - **Plantas**: isla flotante de bosque mágico (senda, claro de combate, pantano venenoso, claro del mini-jefe, manantial) y el **Gran Árbol**: se sube por dentro 4 pisos (combate, trampas, mini-jefe, descanso) hasta la copa, donde está Yggra.
 - **Cuervos**: isla árida bajo noche estrellada (cementerio, camino, pueblo medieval, iglesia), descenso a la catedral gótica subterránea y, al fondo, Morvath.

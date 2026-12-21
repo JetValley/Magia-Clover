@@ -21,6 +21,8 @@ public class BookPortalEntity extends Entity {
     public static final int LIFETIME = 6000;
     /** Si es >= 0, este libro es la salida de esa mazmorra (en vez de la salida de la torre). */
     public int exitInstance = -1;
+    /** Tiempo de juego (no de carga) en que apareció: el portal caduca aunque nadie esté cerca. */
+    public long bornGameTime = -1;
     /** Línea de tiempo (ticks): baja, se endereza y abre, pasa las hojas y forma el portal. */
     public static final int T_DESCEND = 110;
     public static final int T_STAND = 105;
@@ -45,12 +47,14 @@ public class BookPortalEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         tickCount = tag.getInt("age");
+        bornGameTime = tag.contains("born") ? tag.getLong("born") : -1;
         exitInstance = tag.contains("exitInstance") ? tag.getInt("exitInstance") : -1;
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("age", tickCount);
+        tag.putLong("born", bornGameTime);
         tag.putInt("exitInstance", exitInstance);
     }
 
@@ -89,7 +93,12 @@ public class BookPortalEntity extends Entity {
             return;
         }
         ServerLevel sl = (ServerLevel) level();
-        if (tickCount >= LIFETIME) {
+        if (bornGameTime < 0) {
+            bornGameTime = sl.getGameTime() - tickCount;
+        }
+        if (tickCount >= LIFETIME || sl.getGameTime() - bornGameTime >= LIFETIME) {
+            sl.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1, getZ(), 40, 1.2, 1.0, 1.2, 0.05);
+            sl.playSound(null, blockPosition(), SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 2.0f, 0.6f);
             discard();
             return;
         }

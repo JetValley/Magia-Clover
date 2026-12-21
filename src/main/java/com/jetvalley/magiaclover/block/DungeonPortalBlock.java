@@ -67,6 +67,9 @@ public class DungeonPortalBlock extends Block {
         if (now < cd) {
             return;
         }
+        if (!DungeonManager.isDungeonDim(sp.level().dimension()) && DungeonManager.portalBanned(sp)) {
+            return;
+        }
         sp.getPersistentData().putLong("magia_portal_cd", now + 60);
         DungeonManager.usePortal(sp, pos, state.getValue(THEME));
     }

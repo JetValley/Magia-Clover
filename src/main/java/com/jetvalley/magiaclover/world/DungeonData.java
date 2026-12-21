@@ -47,6 +47,8 @@ public class DungeonData extends SavedData {
         public BlockPos spawn = BlockPos.ZERO;
         public BlockPos returnPos = BlockPos.ZERO;
         public BlockPos rest = BlockPos.ZERO;
+        /** Segundo punto de descanso (p. ej. el piso de descanso del Gran Árbol). */
+        public BlockPos rest2 = BlockPos.ZERO;
         public BlockPos arenaCenter = BlockPos.ZERO;
         public int arenaR, floorY;
         public boolean built, bossDead;
@@ -111,6 +113,7 @@ public class DungeonData extends SavedData {
             i.spawn = pos(c, "spawn");
             i.returnPos = pos(c, "ret");
             i.rest = pos(c, "rest");
+            i.rest2 = c.contains("rest2") ? pos(c, "rest2") : BlockPos.ZERO;
             i.arenaCenter = pos(c, "arena");
             i.arenaR = c.getInt("arenaR");
             i.floorY = c.getInt("floorY");
@@ -186,6 +189,7 @@ public class DungeonData extends SavedData {
             putPos(c, "spawn", i.spawn);
             putPos(c, "ret", i.returnPos);
             putPos(c, "rest", i.rest);
+            putPos(c, "rest2", i.rest2);
             putPos(c, "arena", i.arenaCenter);
             c.putInt("arenaR", i.arenaR);
             c.putInt("floorY", i.floorY);

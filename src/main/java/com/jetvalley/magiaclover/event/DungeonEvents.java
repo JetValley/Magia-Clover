@@ -59,6 +59,26 @@ public final class DungeonEvents {
         }
     }
 
+    /** En las mazmorras no se muere: el golpe mortal activa la expulsión "No eres digno". */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onLethal(net.minecraftforge.event.entity.living.LivingDamageEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp && inDungeon(sp.level()) && !sp.isCreative() && !sp.isSpectator()) {
+            if (DungeonManager.isExpelling(sp)) {
+                event.setCanceled(true);
+            } else if (sp.getHealth() + sp.getAbsorptionAmount() - event.getAmount() <= 0) {
+                event.setCanceled(true);
+                DungeonManager.beginExpel(sp);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && event.player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            DungeonManager.tickExpel(sp);
+        }
+    }
+
     private DungeonEvents() {
     }
 }

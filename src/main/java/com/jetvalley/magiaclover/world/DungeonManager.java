@@ -404,10 +404,10 @@ public final class DungeonManager {
         if (t % 5 == 0) {
             tickRooms(dl, d, in, ps);
         }
-        if (t % 4 == 0) {
+        if (t % 10 == 0) {
             RandomSource rn = dl.random;
             for (ServerPlayer p : ps) {
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < 2; i++) {
                     double x = p.getX() + (rn.nextDouble() - 0.5) * 36, y = p.getY() + rn.nextDouble() * 12 - 2, z = p.getZ() + (rn.nextDouble() - 0.5) * 36;
                     if (in.theme == 0) {
                         dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.FALLING_SPORE_BLOSSOM : ParticleTypes.END_ROD, x, y, z, 1, 0.2, 0.2, 0.2, 0.01);

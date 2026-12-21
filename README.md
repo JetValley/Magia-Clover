@@ -3,6 +3,11 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.11.11
+- Las ultimates ya no modifican el terreno dentro de las mazmorras (sin pozo de ácido, cráter, cambio de bioma ni devastación); el daño y los efectos visuales siguen igual.
+- Círculos de hechizo propios en primera persona mucho más transparentes para poder apuntar.
+- Menos partículas ambientales en las mazmorras para aligerar el servidor.
+
 ## Novedades de la v0.11.10
 - Clic derecho al grimorio o a la escoba los equipa solos en su ranura de Curios.
 - Ultimates: solo se lanzan con la mitad de vida o menos, y la barra se carga ~3 veces más lento (poder intacto).

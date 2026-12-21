@@ -55,6 +55,9 @@ public final class UltimateSpells {
     }
 
     private static void crater(ServerLevel level, Vec3 center, int radius) {
+        if (com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(level.dimension())) {
+            return; // en las mazmorras las ultimates no modifican el mapa
+        }
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }
@@ -94,6 +97,9 @@ public final class UltimateSpells {
     }
 
     private static void devastate(ServerLevel level, Vec3 center, int radius, int depthMax) {
+        if (com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(level.dimension())) {
+            return; // en las mazmorras las ultimates no modifican el mapa
+        }
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }
@@ -289,6 +295,9 @@ public final class UltimateSpells {
 
     /** Cubre de hierba y flores el terreno quemado cerca del centro, en un anillo del radio indicado. */
     private static void regrow(ServerLevel level, Vec3 center, int radius) {
+        if (com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(level.dimension())) {
+            return; // en las mazmorras las ultimates no modifican el mapa
+        }
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }
@@ -319,6 +328,9 @@ public final class UltimateSpells {
 
     /** Cambia el bioma de una zona circular (columna completa) y lo reenvía a los clientes. */
     private static void changeBiome(ServerLevel level, Vec3 center, int radius, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> key) {
+        if (com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(level.dimension())) {
+            return; // en las mazmorras las ultimates no modifican el mapa
+        }
         var holder = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(key);
         int cx = Mth.floor(center.x);
         int cz = Mth.floor(center.z);
@@ -344,6 +356,9 @@ public final class UltimateSpells {
 
     /** Cráter corrosivo: profundidades alternas 3,4,1,2, más hondo al centro, suelo ennegrecido y sin rastro de construcciones. */
     private static void corrode(ServerLevel level, Vec3 center, int radius) {
+        if (com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(level.dimension())) {
+            return; // en las mazmorras las ultimates no modifican el mapa
+        }
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }
@@ -405,6 +420,9 @@ public final class UltimateSpells {
     }
 
     private static void acidPit(ServerLevel level, Vec3 center, ServerPlayer owner) {
+        if (com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(level.dimension())) {
+            return; // en las mazmorras las ultimates no modifican el mapa
+        }
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             return;
         }

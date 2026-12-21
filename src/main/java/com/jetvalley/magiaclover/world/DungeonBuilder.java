@@ -726,7 +726,7 @@ public final class DungeonBuilder {
         // jefe dormido
         final BlockPos bossPos = new BlockPos(cx, j.by, zc + 6);
         j.late.add(() -> spawnBoss(j, bossPos, zc));
-        DungeonData.Room r = addRoom(j, DungeonData.T_BOSS, cx - R, j.by, zc - R, cx + R, j.by + 40, zc + R);
+        DungeonData.Room r = addRoom(j, DungeonData.T_BOSS, cx - R, j.by, zc - R, cx + R, j.by + 52, zc + R);
     }
 
     static void spawnBoss(Job j, BlockPos pos, int zc) {

@@ -180,8 +180,8 @@ public final class PlantSpells {
     public static int cortina(ServerPlayer player, PlayerMagic magic, SpellDef def) {
         ServerLevel level = player.serverLevel();
         for (Player ally : level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(8.0), p -> com.jetvalley.magiaclover.magic.Party.friendly(p, player))) {
-            ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 2));
-            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "cortina_flores", ally.position(), ally.position(), 600);
+            ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, def.cooldown, 2));
+            com.jetvalley.magiaclover.network.SpellFxPacket.send(level, "cortina_flores", ally.position(), ally.position(), def.cooldown);
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8.0;
                 level.sendParticles(PINK, ally.getX() + Math.cos(a) * 1.0, ally.getY() + 0.2 + (i % 4) * 0.5,

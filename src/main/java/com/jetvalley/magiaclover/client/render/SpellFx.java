@@ -753,78 +753,32 @@ public final class SpellFx {
             return;
         }
         VertexConsumer vc = buffers.getBuffer(FxRenderTypes.solid(tex("sf_stem")));
-        VertexConsumer lvc = buffers.getBuffer(FxRenderTypes.solid(tex("sf_leaf")));
-        final float grow = ss(t / 16f);
-        final float H = 2.3f;
-        // costillas verticales tejidas (se curvan hacia afuera como un cuenco)
-        int ribs = 18;
-        for (int i = 0; i < ribs; i++) {
-            final float a0 = i * (float) Math.PI * 2 / ribs;
-            final float wv = (i % 2 == 0) ? 1 : -1;
-            tube(vc, m, (u, out) -> {
-                float r = 2.6f + 2.7f * (float) Math.pow(u, 0.75f);
-                float aa = a0 + u * 0.55f * wv;
-                float weave = (float) Math.sin(u * 14f) * 0.09f * wv;
-                out.set((float) Math.cos(aa) * (r + weave), u * H * grow, (float) Math.sin(aa) * (r + weave));
-            }, u -> 0.075f * gAll, 18, 5, 3f, 0.75f, 0.95f, 0.65f, 1f, 0.1f);
-        }
-        // aros horizontales que entran y salen entre las costillas
-        for (int k = 0; k < 4; k++) {
-            final float u = 0.18f + k * 0.24f;
-            final float ph = k * 0.7f;
-            final float r0 = 2.6f + 2.7f * (float) Math.pow(u, 0.75f);
-            tube(vc, m, (s, out) -> {
-                float aa = s * (float) Math.PI * 2;
-                float rr = r0 + (float) Math.sin(aa * ribs + ph * 3) * 0.1f;
-                out.set((float) Math.cos(aa) * rr, u * H * grow, (float) Math.sin(aa) * rr);
-            }, s -> 0.07f * gAll, 96, 5, 14f, 0.7f, 0.9f, 0.6f, 1f, 0.1f);
-        }
-        // borde grueso con flores y hojas
-        final float rimR = 5.3f;
-        tube(vc, m, (s, out) -> {
-            float aa = s * (float) Math.PI * 2;
-            out.set((float) Math.cos(aa) * rimR, H * grow + (float) Math.sin(aa * 6) * 0.06f, (float) Math.sin(aa) * rimR);
-        }, s -> 0.16f * gAll, 120, 6, 18f, 0.8f, 1f, 0.7f, 1f, 0.1f);
-        int nf = 26;
-        for (int i = 0; i < nf; i++) {
-            float ang = i * (float) Math.PI * 2 / nf;
-            float gi = ss((t - i * 0.5f) / 12f) * gAll;
-            if (gi < 0.02f) {
-                continue;
-            }
-            float ca = (float) Math.cos(ang);
-            float sa = (float) Math.sin(ang);
-            Vector3f at = new Vector3f(ca * rimR, H * grow + 0.05f, sa * rimR);
-            Vector3f out = new Vector3f(ca, 0.7f, sa).normalize();
-            if (i % 3 == 2) {
-                leaf(lvc, m, at, out, new Vector3f(-sa, 0, ca), 0.8f * gi, 0.3f * gi, 0.5f, t + i, 1, 0.1f);
-            } else {
-                flower(buffers, m, at.add(0, 0.12f, 0), out, 0.13f + 0.05f * (i % 2), ss((t - 6 - i * 0.5f) / 10f), t, in.seed + i * 3, i % 3, gi, 0.25f);
-            }
-        }
-        // asa: arco de enredadera con flores
-        tube(vc, m, (s, out) -> {
-            float aa = s * (float) Math.PI;
-            out.set((float) Math.cos(aa) * rimR, H * grow + (float) Math.sin(aa) * 3.4f * grow, 0);
-        }, s -> 0.13f * gAll, 40, 6, 6f, 0.85f, 1f, 0.7f, 1f, 0.1f);
-        for (int k = 1; k < 7; k++) {
-            float aa = k * (float) Math.PI / 7;
-            Vector3f at = new Vector3f((float) Math.cos(aa) * rimR, H * grow + (float) Math.sin(aa) * 3.4f * grow, 0);
-            flower(buffers, m, at, new Vector3f(0, 0, 1), 0.14f, ss((t - 10 - k) / 10f), t, in.seed + k * 5, k % 3, gAll, 0.25f);
-        }
-        // flores que brotan del centro y suben girando
-        for (int i = 0; i < 14; i++) {
-            float ph = (t * 0.018f + i / 14f) % 1f;
-            float ang = i * 2.4f + t * 0.03f;
-            float rr = 0.4f + 3.6f * (float) Math.abs(Math.sin(i * 1.7f));
-            Vector3f c = new Vector3f((float) Math.cos(ang) * rr, 0.3f + ph * 3.2f, (float) Math.sin(ang) * rr);
-            float gi = ss(ph * 5f) * (1 - ss((ph - 0.75f) * 4f)) * gAll * grow;
-            if (gi > 0.03f) {
-                flower(buffers, m, c, new Vector3f(0, 1, 0.2f).normalize(), 0.08f, 1f, t, in.seed + i, i % 3, gi, 0.35f);
+        // solo flores: tres anillos que brotan del suelo hacia afuera, más una flor grande en el centro
+        int[] counts = {1, 9, 15, 22};
+        float[] radii = {0f, 2.0f, 3.9f, 5.7f};
+        float[] heights = {1.5f, 0.75f, 0.6f, 0.5f};
+        float[] sizes = {0.55f, 0.24f, 0.2f, 0.17f};
+        for (int ring = 0; ring < 4; ring++) {
+            for (int i = 0; i < counts[ring]; i++) {
+                float ang = i * (float) Math.PI * 2 / counts[ring] + ring * 0.6f;
+                float delay = ring * 5f + i * 0.35f;
+                float gi = ss((t - delay) / 12f) * gAll;
+                if (gi < 0.02f) {
+                    continue;
+                }
+                float sway = (float) Math.sin(t * 0.07f + i * 1.3f + ring) * 0.07f;
+                float h = heights[ring] * (0.85f + 0.3f * ((i * 37 + ring * 11) % 10) / 10f) * gi;
+                final float bx = (float) Math.cos(ang) * radii[ring];
+                final float bz = (float) Math.sin(ang) * radii[ring];
+                final float fh = h;
+                final float sw = sway;
+                tube(vc, m, (u, out) -> out.set(bx + sw * u * u, u * fh, bz + sw * u * u), u -> 0.035f * gi, 4, 4, 1f, 0.7f, 0.95f, 0.6f, 1f, 0.1f);
+                Vector3f at = new Vector3f(bx + sway, h, bz);
+                flower(buffers, m, at, new Vector3f(sway * 2, 1, 0).normalize(), sizes[ring], ss((t - delay - 4f) / 10f), t, in.seed + ring * 31 + i, (i + ring) % 3, gi, 0.3f);
             }
         }
         VertexConsumer gv = buffers.getBuffer(FxRenderTypes.additive(tex("sf_glow")));
-        SunflowerFx.billboard(gv, m, new Vector3f(0, 1.0f, 0), camL, 8f * gAll, 0, 190, 255, 190, (int) (45 * gAll));
+        SunflowerFx.billboard(gv, m, new Vector3f(0, 0.8f, 0), camL, 7f * gAll, 0, 190, 255, 190, (int) (35 * gAll));
     }
 
     private static void tunica(MultiBufferSource.BufferSource buffers, Matrix4f m, Vector3f camL, float t, Inst in) {

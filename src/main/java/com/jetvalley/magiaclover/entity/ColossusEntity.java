@@ -265,10 +265,36 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
         if (isDormant()) {
             getNavigation().stop();
             if (tickCount % 10 == 0) {
-                for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(wakeRange(), 25, wakeRange()))) {
-                    if (p.isAlive() && !p.isSpectator() && p instanceof ServerPlayer) {
+                if (instanceId >= 0) {
+                    // en las mazmorras despierta solo cuando TODO el grupo ya está dentro de la arena
+                    int inside = 0, outside = 0;
+                    for (ServerPlayer sp : sl.players()) {
+                        if (!sp.isAlive() || sp.isSpectator() || Math.floorDiv(sp.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT) != instanceId) {
+                            continue;
+                        }
+                        double dx = sp.getX() - arenaCenter.getX(), dz = sp.getZ() - arenaCenter.getZ();
+                        boolean in = dx * dx + dz * dz < (arenaR - 3.0) * (arenaR - 3.0) && sp.getY() > floorY + 0.9 && sp.getY() < floorY + 40;
+                        if (in) {
+                            inside++;
+                        } else {
+                            outside++;
+                        }
+                    }
+                    if (inside > 0 && outside == 0) {
                         awaken(sl);
-                        break;
+                    } else if (inside > 0 && tickCount % 40 == 0) {
+                        for (ServerPlayer sp : sl.players()) {
+                            if (sp.isAlive() && Math.floorDiv(sp.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT) == instanceId) {
+                                sp.displayClientMessage(Component.literal("§7El coloso duerme... aguarda a que todo el grupo entre (§f" + outside + "§7 faltan)"), true);
+                            }
+                        }
+                    }
+                } else {
+                    for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(wakeRange(), 25, wakeRange()))) {
+                        if (p.isAlive() && !p.isSpectator() && p instanceof ServerPlayer) {
+                            awaken(sl);
+                            break;
+                        }
                     }
                 }
             }

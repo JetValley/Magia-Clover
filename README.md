@@ -3,6 +3,14 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.11.5
+- Cesta de Flores Sanadoras: modelo 3D rehecho, ahora solo flores que brotan del suelo en anillos (mucho más ligero, sin lag).
+- Cortina de Flores: el escudo de absorción dura lo mismo que su cooldown (15 s).
+- Sala del jefe de Cuervos: techo del área de la sala ajustado a la nueva altura.
+
+## Novedades de la v0.11.4
+- Los jefes de mazmorra ya no despiertan al acercarse: despiertan solo cuando **todo el grupo** está dentro de la arena (y sellan la entrada entonces). Mientras faltan aliados aparece un aviso. Arregla que Yggra despertara y sellara la escalera con el jugador todavía subiendo.
+
 ## Novedades de la v0.11.3
 - Plantas: el manantial del bosque ahora también cura (antes solo curaba el piso de descanso del árbol). Las mazmorras ya creadas conservan su único punto de descanso; las nuevas tienen los dos.
 

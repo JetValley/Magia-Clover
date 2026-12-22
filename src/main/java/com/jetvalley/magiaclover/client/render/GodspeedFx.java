@@ -78,11 +78,42 @@ public final class GodspeedFx {
         int end;
         Vec3 last = Vec3.ZERO;
         int cool;
+        Vec3 center = Vec3.ZERO;
     }
 
     private static final class Hold {
         String id;
         int last;
+        int phase;
+        int t0;
+    }
+
+    /** Sonido de carga ligado al jugador mientras mantiene R (rayo cinético / estampida). */
+    private static final class HoldSound extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+        private final Entity owner;
+        private final Hold hold;
+
+        HoldSound(net.minecraft.sounds.SoundEvent ev, Entity owner, Hold hold, boolean loop) {
+            super(ev, net.minecraft.sounds.SoundSource.PLAYERS, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom());
+            this.owner = owner;
+            this.hold = hold;
+            this.looping = loop;
+            this.volume = 1.0f;
+            this.x = owner.getX();
+            this.y = owner.getY();
+            this.z = owner.getZ();
+        }
+
+        @Override
+        public void tick() {
+            if (owner.isRemoved() || HOLDS.get(owner.getId()) != hold) {
+                stop();
+                return;
+            }
+            this.x = owner.getX();
+            this.y = owner.getY();
+            this.z = owner.getZ();
+        }
     }
 
     private static final List<Inst> LIST = new ArrayList<>();
@@ -121,6 +152,7 @@ public final class GodspeedFx {
                 Aura au = new Aura();
                 au.mode = (int) p.bx;
                 au.end = clock + p.life;
+                au.center = a;
                 AURAS.put(p.followId, au);
                 return;
             }
@@ -218,7 +250,7 @@ public final class GodspeedFx {
             g.skin = mc.player.getSkinTextureLocation();
             g.slim = "slim".equals(mc.player.getModelName());
         }
-        if (GHOSTS.size() > 90) {
+        if (GHOSTS.size() > 150) {
             GHOSTS.remove(0);
         }
         GHOSTS.add(g);
@@ -326,6 +358,21 @@ public final class GodspeedFx {
         }
         // cargas con saltos laterales
         HOLDS.values().removeIf(h -> clock - h.last > 24);
+        for (Map.Entry<Integer, Hold> he : HOLDS.entrySet()) {
+            Hold hh = he.getValue();
+            Entity he2 = lv.getEntity(he.getKey());
+            if (he2 == null) {
+                continue;
+            }
+            if (hh.phase == 0) {
+                mc.getSoundManager().play(new HoldSound(com.jetvalley.magiaclover.registry.ModSounds.GS_CHARGE.get(), he2, hh, false));
+                hh.phase = 1;
+                hh.t0 = clock;
+            } else if (hh.phase == 1 && clock - hh.t0 >= 32) {
+                mc.getSoundManager().play(new HoldSound(com.jetvalley.magiaclover.registry.ModSounds.GS_CHARGE_LOOP.get(), he2, hh, true));
+                hh.phase = 2;
+            }
+        }
         for (Map.Entry<Integer, Hold> e : HOLDS.entrySet()) {
             Entity ent = lv.getEntity(e.getKey());
             if (ent == null) {
@@ -358,6 +405,18 @@ public final class GodspeedFx {
                         ent.getZ() + (R.nextDouble() - 0.5) * 1.1, (R.nextDouble() - 0.5) * 0.2, (R.nextDouble() - 0.5) * 0.2, (R.nextDouble() - 0.5) * 0.2);
             }
             Vec3 pos = ent.position();
+            if (au.mode == 2 && au.center.lengthSqr() > 1 && ent.position().distanceToSqr(au.center) > 36) {
+                // torbellino: imágenes residuales por todo el círculo, delante del corredor y alrededor
+                double dx = pos.x - au.center.x, dz = pos.z - au.center.z;
+                double rad = Math.hypot(dx, dz), ang0 = Math.atan2(dz, dx);
+                for (int k = 0; k < 5; k++) {
+                    double aa = k < 2 ? ang0 + (k + 1) * 0.16 + R.nextDouble() * 0.1 : ang0 + R.nextDouble() * Math.PI * 2;
+                    double rr = k < 2 ? rad : rad * (0.45 + R.nextDouble() * 0.6);
+                    double gx = au.center.x + Math.cos(aa) * rr, gz = au.center.z + Math.sin(aa) * rr;
+                    Vec3 tan = new Vec3(-Math.sin(aa), 0, Math.cos(aa));
+                    ghost(e.getKey(), new Vec3(gx, pos.y, gz), yawOf(Vec3.ZERO, tan), 0, 6 + R.nextInt(6), R.nextFloat(), 0);
+                }
+            }
             double moved = pos.distanceTo(au.last);
             if (au.last.equals(Vec3.ZERO) || moved > 30) {
                 au.last = pos;
@@ -913,6 +972,11 @@ public final class GodspeedFx {
 
     private static void applyPose(PlayerModel<AbstractClientPlayer> mo, Ghost g, float t) {
         float rad = (float) (Math.PI / 180);
+        mo.young = false;
+        mo.crouching = false;
+        mo.riding = false;
+        mo.attackTime = 0;
+        mo.swimAmount = 0;
         mo.head.xRot = 0;
         mo.head.yRot = 0;
         mo.head.zRot = 0;
@@ -1005,7 +1069,7 @@ public final class GodspeedFx {
                 ps.pushPose();
                 ps.translate(g.pos.x - cam.x, g.pos.y - cam.y, g.pos.z - cam.z);
                 ps.mulPose(Axis.YP.rotationDegrees(180f - g.yaw));
-                float sc = (pass == 0 ? 1f : 1.025f) * 1.06f;
+                float sc = (pass == 0 ? 1f : 1.012f) * 0.9375f;
                 ps.scale(-sc, -sc, sc);
                 ps.translate(0, -1.501f, 0);
                 VertexConsumer vc = pass == 0 ? main.getBuffer(RenderType.entityTranslucent(g.skin))

@@ -114,5 +114,6 @@
   "entity.magiaclover.chispa_veloz": "Chispa Veloz",
   "entity.magiaclover.corredor_electrico": "Corredor Eléctrico",
   "entity.magiaclover.centinela_trueno": "Centinela del Trueno",
-  "entity.magiaclover.kairos": "Kairós, el Corredor Eterno"
+  "entity.magiaclover.kairos": "Kairós, el Corredor Eterno",
+  "subtitles.magiaclover.gs_charge": "Energía cargándose"
 }

@@ -79,18 +79,22 @@ final class SpeedBuilder {
         int prevEnd = z + len - 1;
         z += len;
 
-        // ------------------------------------------------------------ 2. CARRIL DE IMPULSO
-        len = 60;
+        // ------------------------------------------------------------ 2. CARRIL DE IMPULSO (largo)
+        len = 230;
         hw = 4;
         h = 8;
         shell(j, hw, z, len, h);
         addRoom(j, DungeonData.T_CORR, cx - hw, by, z + 1, cx + hw, by + h - 1, z + len - 2);
         sideLights(j, hw, z, len, h, 5, 4);
-        sweepLane(j, cx - hw, z + 6, 2 * hw + 1, 50, 0);
-        sweepLane(j, cx - hw, z + 6, 2 * hw + 1, 50, 55);
-        boostPad(j, cx - 2, z + 2, 5, 2, 0, 1);
-        boostPad(j, cx - 2, z + 31, 5, 2, 0, 1);
-        for (int i = 0; i < 4; i++) {
+        for (int s0 = 6; s0 < len - 14; s0 += 100) {
+            int sl = Math.min(100, len - 8 - s0);
+            sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 0);
+            sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 55);
+        }
+        for (int pz = 2; pz < len - 12; pz += 34) {
+            boostPad(j, cx - 2, z + pz, 5, 2, 0, 1);
+        }
+        for (int i = 0; z + 12 + i * 11 < z + len - 14; i++) {
             dispenser(j, cx + (i % 2 == 0 ? hw + 1 : -(hw + 1)), by + 1, z + 12 + i * 11, i % 2 == 0 ? -1 : 1, 0, i * 17);
         }
         decorCeiling(j, hw, z, len, h, 14);
@@ -112,19 +116,39 @@ final class SpeedBuilder {
         prevEnd = z + len - 1;
         z += len;
 
-        // ------------------------------------------------------------ 4. CIRCUITO DE SALTOS (placas de impulso sobre agua cargada)
-        len = 60;
+        // ------------------------------------------------------------ 4. CIRCUITO DE SALTOS (placas de impulso sobre agua cargada, largo)
         hw = 9;
         h = 15;
-        int zb = z + len - 1;
         int pitBottom = by - 9;
+        // trazado: plataforma de descanso (7) + 4 islas (hueco 8 + isla 4) por sección; 5 secciones y plataforma final
+        List<int[]> islands = new ArrayList<>();
+        List<Integer> pads = new ArrayList<>();
+        List<Integer> restStarts = new ArrayList<>();
+        int t = z + 1;
+        final int sections = 5;
+        for (int sec = 0; sec < sections; sec++) {
+            restStarts.add(t);
+            islands.add(new int[]{t, t + 6});
+            pads.add(t + 5);
+            t += 7;
+            for (int k = 0; k < 4; k++) {
+                int a0 = t + 8;
+                islands.add(new int[]{a0, a0 + 3});
+                pads.add(a0 + 2);
+                t += 12;
+            }
+            t += 8;
+        }
+        restStarts.add(t);
+        islands.add(new int[]{t, t + 6});
+        t += 7;
+        int zb = t + 1;
+        len = zb - z + 1;
         for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
             for (int zz = z; zz <= zb; zz++) {
                 set(j, x, by + h, zz, j.p.ceil);
             }
         }
-        // tramos: salida (7), 3 islas separadas por huecos de 8, llegada (7)
-        int[][] islands = {{z + 1, z + 7}, {z + 16, z + 19}, {z + 28, z + 31}, {z + 40, z + 43}, {z + 52, z + 58}};
         for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
             for (int zz = z; zz <= zb; zz++) {
                 boolean wallCol = x == cx - hw - 1 || x == cx + hw + 1;
@@ -154,21 +178,22 @@ final class SpeedBuilder {
         boxWall(j, cx + hw + 1, pitBottom, z, cx + hw + 1, by + h - 1, zb);
         boxWall(j, cx - hw - 1, pitBottom, z, cx + hw + 1, by + h - 1, z);
         boxWall(j, cx - hw - 1, pitBottom, zb, cx + hw + 1, by + h - 1, zb);
-        // rampa de servicio en la pared oeste: sube poco a poco hacia la salida para volver tras una caída
-        for (int zz = z + 8; zz <= zb - 8; zz++) {
-            int lvl = pitBottom + 1 + (zb - 8 - zz) / 6;
-            lvl = Math.min(lvl, by - 1);
-            for (int xx = cx - hw; xx <= cx - hw + 1; xx++) {
-                for (int y = pitBottom + 1; y <= lvl; y++) {
-                    set(j, xx, y, zz, y == lvl ? j.p.floor : j.p.wall);
+        // una rampa de servicio por sección (pared oeste): sube hacia la plataforma de descanso de esa sección
+        for (int sec = 0; sec < sections; sec++) {
+            int rs = restStarts.get(sec) + 8;
+            int re = restStarts.get(sec + 1) - 2;
+            for (int zz = rs; zz <= re; zz++) {
+                int lvl = Math.min(pitBottom + 1 + (re - zz) / 6, by - 1);
+                for (int xx = cx - hw; xx <= cx - hw + 1; xx++) {
+                    for (int y = pitBottom + 1; y <= lvl; y++) {
+                        set(j, xx, y, zz, y == lvl ? j.p.floor : j.p.wall);
+                    }
                 }
             }
         }
-        // placas al final de cada isla (la última no)
-        boostPad(j, cx - 2, z + 5, 5, 2, 0, 1);
-        boostPad(j, cx - 2, z + 18, 5, 2, 0, 1);
-        boostPad(j, cx - 2, z + 30, 5, 2, 0, 1);
-        boostPad(j, cx - 2, z + 42, 5, 2, 0, 1);
+        for (int pz : pads) {
+            boostPad(j, cx - 2, pz, 5, 2, 0, 1);
+        }
         for (int zz = z + 3; zz < zb; zz += 7) {
             light(j, cx - hw - 1, by + 8, zz);
             light(j, cx + hw + 1, by + 8, zz);
@@ -198,20 +223,24 @@ final class SpeedBuilder {
         prevEnd = z + len - 1;
         z += len;
 
-        // ------------------------------------------------------------ 6. GALERÍA DEL TRUENO
-        len = 66;
+        // ------------------------------------------------------------ 6. GALERÍA DEL TRUENO (larga)
+        len = 210;
         hw = 4;
         h = 9;
         shell(j, hw, z, len, h);
         addRoom(j, DungeonData.T_GAUNT, cx - hw, by, z + 1, cx + hw, by + h - 1, z + len - 2);
         sideLights(j, hw, z, len, h, 5, 5);
         decorCeiling(j, hw, z, len, h, 16);
-        sweepLane(j, cx - hw, z + 6, 2 * hw + 1, 56, 0);
-        sweepLane(j, cx - hw, z + 6, 2 * hw + 1, 56, 37);
-        sweepLane(j, cx - hw, z + 6, 2 * hw + 1, 56, 74);
-        boostPad(j, cx - 2, z + 2, 5, 2, 0, 1);
-        boostPad(j, cx - 2, z + 36, 5, 2, 0, 1);
-        for (int i = 0; i < 5; i++) {
+        for (int s0 = 6; s0 < len - 14; s0 += 100) {
+            int sl = Math.min(100, len - 8 - s0);
+            sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 0);
+            sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 37);
+            sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 74);
+        }
+        for (int pz = 2; pz < len - 12; pz += 32) {
+            boostPad(j, cx - 2, z + pz, 5, 2, 0, 1);
+        }
+        for (int i = 0; z + 10 + i * 10 < z + len - 12; i++) {
             dispenser(j, cx + (i % 2 == 0 ? hw + 1 : -(hw + 1)), by + 1, z + 10 + i * 10, i % 2 == 0 ? -1 : 1, 0, i * 13);
         }
         flush(j);
@@ -230,8 +259,8 @@ final class SpeedBuilder {
         prevEnd = z + len - 1;
         z += len;
 
-        // ------------------------------------------------------------ 8. PISTA DE ACELERACIÓN (hacia el jefe)
-        len = 32;
+        // ------------------------------------------------------------ 8. PISTA DE ACELERACIÓN (hacia el jefe, larga)
+        len = 160;
         hw = 5;
         h = 11;
         shell(j, hw, z, len, h);
@@ -242,8 +271,14 @@ final class SpeedBuilder {
             light(j, cx - hw - 1, by + 6, zz);
             light(j, cx + hw + 1, by + 6, zz);
         }
-        boostPad(j, cx - 2, z + 5, 5, 2, 0, 1);
-        boostPad(j, cx - 2, z + 15, 5, 2, 0, 1);
+        for (int s0 = 10; s0 < len - 20; s0 += 70) {
+            int sl = Math.min(70, len - 18 - s0);
+            sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 0);
+            sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 55);
+        }
+        for (int pz = 5; pz < len - 8; pz += 18) {
+            boostPad(j, cx - 2, z + pz, 5, 2, 0, 1);
+        }
         flush(j);
         door(doors, prevEnd, z);
         int bossCorrEnd = z + len - 1;

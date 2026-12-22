@@ -33,6 +33,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> CESTA_BLOOM = reg("cesta_bloom");
     public static final RegistryObject<SoundEvent> GS_BOOM = reg("gs_boom");
     public static final RegistryObject<SoundEvent> GS_ZAP = reg("gs_zap");
+    public static final RegistryObject<SoundEvent> GS_CHARGE = reg("gs_charge");
+    public static final RegistryObject<SoundEvent> GS_CHARGE_LOOP = reg("gs_charge_loop");
     public static final RegistryObject<SoundEvent> GS_THEME = reg("gs_theme");
 
     private ModSounds() {

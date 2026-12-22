@@ -111,5 +111,17 @@
     "stream": true
    }
   ]
+ },
+ "gs_charge": {
+  "subtitle": "subtitles.magiaclover.gs_charge",
+  "sounds": [
+   "magiaclover:gs_charge"
+  ]
+ },
+ "gs_charge_loop": {
+  "subtitle": "subtitles.magiaclover.gs_charge",
+  "sounds": [
+   "magiaclover:gs_charge_loop"
+  ]
  }
 }

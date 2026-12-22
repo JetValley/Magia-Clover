@@ -3,6 +3,13 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.13.1
+
+- **Sonido de carga** (síntesis propia, parecido a un remolino que acelera con chispas) al mantener R en Estampida Relámpago y Rayo Cinético.
+- **Afterimages al tamaño exacto del jugador** (el modelo fantasma usaba proporciones de bebé).
+- **Torbellino Godspeed**: al terminar vuelves exactamente al punto donde lo lanzaste; dentro de una mazmorra corres siempre sobre el suelo de la sala (ya no sales por encima del domo) y los jefes ya no salen despedidos. Imágenes residuales por todo el círculo y delante del corredor.
+- **Mazmorra de Godspeed mucho más larga**: carril de impulso (230), circuito de saltos (~260, 5 secciones con plataformas de descanso), galería del trueno (210) y pista de aceleración (160), con más pads y pulsos.
+
 ## Novedades de la v0.13.0
 
 - **Mazmorra de Godspeed completa** (dimensión `velocidad`): circuito flotante de cuarzo y cobre con 9 salas (hangar, carril de impulso, arena, circuito de saltos, centinela, galería del trueno, descanso, pista de aceleración y arena del jefe). Ruina de entrada en el overworld y portal de salida.

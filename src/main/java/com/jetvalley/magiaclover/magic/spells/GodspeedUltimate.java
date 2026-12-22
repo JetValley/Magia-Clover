@@ -63,6 +63,9 @@ public final class GodspeedUltimate {
         final int cx = Mth.floor(center.x);
         final int cz = Mth.floor(center.z);
         final double baseY = center.y;
+        final float startYaw = player.getYRot();
+        final float startPitch = player.getXRot();
+        final boolean dungeon = com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(level.dimension());
 
         GodspeedSpells.protect(player, DURATION + 10);
         GodspeedSpells.fx(level, "gs_tornado", center, new Vec3(TORNADO_MAX, HEIGHT, 0), DURATION + 30, player.getId());
@@ -82,15 +85,30 @@ public final class GodspeedUltimate {
                 double run = Math.max(16.0, r + 10.0);
                 double speed = 2.1;
                 ang[0] += speed / run;
-                double x = cx + 0.5 + Math.cos(ang[0]) * run;
-                double z = cz + 0.5 + Math.sin(ang[0]) * run;
-                if (lv.hasChunkAt(new net.minecraft.core.BlockPos((int) x, 64, (int) z))) {
-                    double y = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
-                    y = Math.max(y, lv.getMinBuildHeight() + 2);
-                    float yaw = (float) Math.toDegrees(Math.atan2(-Math.cos(ang[0] + Math.PI / 2), Math.sin(ang[0] + Math.PI / 2)));
-                    player.connection.teleport(x, y, z, yaw, 12.0f);
+                float yaw = (float) Math.toDegrees(Math.atan2(-Math.cos(ang[0] + Math.PI / 2), Math.sin(ang[0] + Math.PI / 2)));
+                if (dungeon) {
+                    // dentro de una mazmorra: el círculo se encoge hasta caber en la sala y se corre siempre sobre el suelo real
+                    for (double f = 1.0; f > 0.1; f -= 0.12) {
+                        double x = cx + 0.5 + Math.cos(ang[0]) * run * f;
+                        double z = cz + 0.5 + Math.sin(ang[0]) * run * f;
+                        double y = standY(lv, x, z, baseY);
+                        if (!Double.isNaN(y)) {
+                            player.connection.teleport(x, y, z, yaw, 12.0f);
+                            break;
+                        }
+                    }
                     player.setDeltaMovement(Vec3.ZERO);
                     player.fallDistance = 0;
+                } else {
+                    double x = cx + 0.5 + Math.cos(ang[0]) * run;
+                    double z = cz + 0.5 + Math.sin(ang[0]) * run;
+                    if (lv.hasChunkAt(new net.minecraft.core.BlockPos((int) x, 64, (int) z))) {
+                        double y = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+                        y = Math.max(y, lv.getMinBuildHeight() + 2);
+                        player.connection.teleport(x, y, z, yaw, 12.0f);
+                        player.setDeltaMovement(Vec3.ZERO);
+                        player.fallDistance = 0;
+                    }
                 }
             } else if (age < WIND) {
                 player.setDeltaMovement(Vec3.ZERO);
@@ -140,9 +158,11 @@ public final class GodspeedUltimate {
                                 Mth.clamp(v.y * 0.6 + lift, -0.5, 0.75),
                                 v.z * 0.55 + (in.z * 0.06 + tang.z * 0.62) * 0.9);
                     }
-                    e.setDeltaMovement(v);
+                    if (!(e instanceof com.jetvalley.magiaclover.entity.ColossusEntity)) {
+                        e.setDeltaMovement(v);
+                        e.hurtMarked = true;
+                    }
                     e.fallDistance = 0;
-                    e.hurtMarked = true;
                     // muchos golpes en poco tiempo
                     if (age % 2 == 0 && dist < r + 5) {
                         float dmg = (0.9f + 2.1f * prog) * pow;
@@ -170,20 +190,39 @@ public final class GodspeedUltimate {
                     }
                     double a = lv.random.nextDouble() * Math.PI * 2;
                     double sp = 2.2 + lv.random.nextDouble() * 1.6;
-                    e.setDeltaMovement(Math.cos(a) * sp, 1.0 + lv.random.nextDouble() * 0.9, Math.sin(a) * sp);
-                    e.hurtMarked = true;
+                    if (!(e instanceof com.jetvalley.magiaclover.entity.ColossusEntity)) {
+                        e.setDeltaMovement(Math.cos(a) * sp, 1.0 + lv.random.nextDouble() * 0.9, Math.sin(a) * sp);
+                        e.hurtMarked = true;
+                    }
                     e.invulnerableTime = 0;
                     MagicManager.hurtNoCharge(e, lv.damageSources().indirectMagic(player, player), 70.0f * pow);
                     lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), e.getY() + 1.0, e.getZ(), 30, 0.5, 0.7, 0.5, 0.6);
                 }
-                // el corredor frena en el centro
-                double gy = lv.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
-                player.connection.teleport(cx + 0.5, Math.max(gy, baseY - 2), cz + 0.5, player.getYRot(), 20.0f);
+                // el corredor vuelve exactamente al punto donde empezó
+                player.connection.teleport(center.x, center.y, center.z, startYaw, startPitch);
                 player.setDeltaMovement(Vec3.ZERO);
+                player.fallDistance = 0;
                 com.jetvalley.magiaclover.network.SpellAnimPacket.send(player, "gs_slam");
             }
         });
         return def.cooldown;
+    }
+
+    /** Altura donde se puede estar de pie en esa columna cerca de refY (NaN si no hay suelo con 2 bloques de aire). */
+    private static double standY(ServerLevel lv, double x, double z, double refY) {
+        int bx = Mth.floor(x), bz = Mth.floor(z);
+        if (!lv.hasChunkAt(new net.minecraft.core.BlockPos(bx, (int) refY, bz))) {
+            return Double.NaN;
+        }
+        for (int y = (int) refY + 4; y >= (int) refY - 6; y--) {
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(bx, y, bz);
+            if (!lv.getBlockState(p.below()).getCollisionShape(lv, p.below()).isEmpty()
+                    && lv.getBlockState(p).getCollisionShape(lv, p).isEmpty()
+                    && lv.getBlockState(p.above()).getCollisionShape(lv, p.above()).isEmpty()) {
+                return y;
+            }
+        }
+        return Double.NaN;
     }
 
     private GodspeedUltimate() {

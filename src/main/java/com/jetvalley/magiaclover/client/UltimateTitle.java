@@ -34,8 +34,9 @@ public final class UltimateTitle {
         }
         float t = age + partial;
         boolean sun = id.equals("girasol");
-        String text = sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
-        String sub = sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
+        boolean gs = id.equals("torbellino_godspeed");
+        String text = gs ? "TORBELLINO GODSPEED" : sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
+        String sub = gs ? "\u26A1  M\u00E1s all\u00E1 de la luz  \u26A1" : sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
         float in = Mth.clamp(t / 8f, 0, 1);
         float out = Mth.clamp((LIFE - t) / 18f, 0, 1);
         float a = in * out;
@@ -44,10 +45,10 @@ public final class UltimateTitle {
         int cy = h / 3;
         float scale = 4.2f * pop;
         // resplandor
-        int glow = sun ? argb((int) (60 * a), 255, 200, 40) : argb((int) (70 * a), 150, 60, 255);
+        int glow = gs ? argb((int) (70 * a), 0, 140, 255) : sun ? argb((int) (60 * a), 255, 200, 40) : argb((int) (70 * a), 150, 60, 255);
         int bw = (int) (font.width(text) * scale / 2) + 60;
         gfx.fill(w / 2 - bw, cy - 34, w / 2 + bw, cy + 34, glow);
-        gfx.fill(w / 2 - bw, cy - 2, w / 2 + bw, cy + 2, sun ? argb((int) (200 * a), 255, 230, 120) : argb((int) (200 * a), 190, 130, 255));
+        gfx.fill(w / 2 - bw, cy - 2, w / 2 + bw, cy + 2, gs ? argb((int) (220 * a), 120, 225, 255) : sun ? argb((int) (200 * a), 255, 230, 120) : argb((int) (200 * a), 190, 130, 255));
         // letras con onda de color
         gfx.pose().pushPose();
         gfx.pose().translate(w / 2f, cy, 0);
@@ -57,7 +58,9 @@ public final class UltimateTitle {
             String ch = String.valueOf(text.charAt(i));
             float wave = (float) Math.sin(t * 0.25f - i * 0.6f);
             int col;
-            if (sun) {
+            if (gs) {
+                col = argb((int) (255 * a), 80 + (int) (60 * wave), 200 + (int) (50 * wave), 255);
+            } else if (sun) {
                 col = argb((int) (255 * a), 255, 200 + (int) (50 * wave), 40 + (int) (40 * wave));
             } else {
                 col = argb((int) (255 * a), 170 + (int) (60 * wave), 90 + (int) (40 * wave), 255);
@@ -73,7 +76,7 @@ public final class UltimateTitle {
         gfx.pose().pushPose();
         gfx.pose().translate(w / 2f, cy + 24, 0);
         gfx.pose().scale(1.6f, 1.6f, 1);
-        gfx.drawCenteredString(font, sub, 0, 0, sun ? argb((int) (255 * a), 255, 240, 170) : argb((int) (255 * a), 220, 190, 255));
+        gfx.drawCenteredString(font, sub, 0, 0, gs ? argb((int) (255 * a), 170, 235, 255) : sun ? argb((int) (255 * a), 255, 240, 170) : argb((int) (255 * a), 220, 190, 255));
         gfx.pose().popPose();
         // decoración: girasoles alrededor del texto / plumas, y pétalos o plumas que caen
         int n = 26;
@@ -84,11 +87,16 @@ public final class UltimateTitle {
             float py = ((t * speed + R.nextFloat() * h * 1.2f) % (h * 0.7f)) + h * 0.1f;
             float sway = (float) Math.sin(t * 0.1f + i) * 14f;
             int sz = 3 + R.nextInt(4);
-            int c = sun ? argb((int) (210 * a), 255, 150 + R.nextInt(60), 190 + R.nextInt(50))
+            int c = gs ? argb((int) (220 * a), 40 + R.nextInt(60), 170 + R.nextInt(80), 255)
+                    : sun ? argb((int) (210 * a), 255, 150 + R.nextInt(60), 190 + R.nextInt(50))
                     : argb((int) (210 * a), 60 + R.nextInt(60), 20, 110 + R.nextInt(100));
             int X = (int) (px + sway);
             int Y = (int) py;
-            if (sun) {
+            if (gs) {
+                // rayitas diagonales que cruzan la pantalla
+                gfx.fill(X, Y, X + 1, Y + sz * 3, c);
+                gfx.fill(X + 1, Y + sz, X + 2, Y + sz * 3, c);
+            } else if (sun) {
                 gfx.fill(X, Y, X + sz, Y + sz - 1, c);
                 gfx.fill(X + 1, Y - 1, X + sz - 1, Y, c);
             } else {
@@ -97,7 +105,15 @@ public final class UltimateTitle {
             }
         }
         float orb = (float) Math.sin(t * 0.1f) * 3;
-        if (sun) {
+        if (gs) {
+            for (int k = -1; k <= 1; k += 2) {
+                gfx.pose().pushPose();
+                gfx.pose().translate(w / 2f + k * (bw - 10), cy - 8 + orb, 0);
+                gfx.pose().scale(4f, 4f, 1);
+                gfx.drawCenteredString(font, "\u26A1", 0, 0, argb((int) (255 * a), 120, 225, 255));
+                gfx.pose().popPose();
+            }
+        } else if (sun) {
             String flower = "\u273F";
             for (int k = 0; k < 5; k++) {
                 gfx.pose().pushPose();

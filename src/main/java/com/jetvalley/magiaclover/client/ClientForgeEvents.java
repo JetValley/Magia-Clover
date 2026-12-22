@@ -33,6 +33,7 @@ public final class ClientForgeEvents {
         com.jetvalley.magiaclover.client.render.SunflowerFx.tick();
         com.jetvalley.magiaclover.client.render.SpellFx.tick();
         com.jetvalley.magiaclover.client.render.PlayerAnims.tick();
+        com.jetvalley.magiaclover.client.render.GodspeedFx.tick();
         com.jetvalley.magiaclover.client.render.BroomAnims.tick();
         com.jetvalley.magiaclover.client.UltimateTitle.tick();
         if (mc.player == null) {
@@ -85,25 +86,33 @@ public final class ClientForgeEvents {
                 holdTicks = Math.max(holdTicks, 1);
             }
             if (ClientModEvents.CAST.isDown() && holdTicks > 0) {
-                holdTicks = Math.min(HOLD_MAX, holdTicks + 1);
+                int holdMax = holdMax(sel.id);
+                holdTicks = Math.min(holdMax, holdTicks + 1);
+                if (holdTicks == 2 || holdTicks % 10 == 0) {
+                    ModNetwork.CHANNEL.sendToServer(new com.jetvalley.magiaclover.network.HoldPacket(sel.id, true));
+                }
                 net.minecraft.world.phys.Vec3 aim = null;
                 if (aimOnly) {
                     var hr = mc.player.pick(14.0, 1.0f, false);
                     aim = hr.getLocation();
                     mc.player.displayClientMessage(Component.literal("Apunta donde brotará la planta y suelta R"), true);
                 } else {
-                    int n = Math.round(10f * holdTicks / HOLD_MAX);
+                    int n = Math.round(10f * holdTicks / holdMax);
                     mc.player.displayClientMessage(Component.literal("Carga  " + "\u25AE".repeat(n) + "\u25AF".repeat(10 - n)
-                            + (holdTicks >= HOLD_MAX ? "  \u00A1MAX!" : "")), true);
+                            + (holdTicks >= holdMax ? "  \u00A1MAX!" : "")), true);
                 }
-                com.jetvalley.magiaclover.client.render.MagicCircles.setHold(sel.book.id, holdTicks <= 3 ? 0f : holdTicks / (float) HOLD_MAX, aim);
+                com.jetvalley.magiaclover.client.render.MagicCircles.setHold(sel.book.id, holdTicks <= 3 ? 0f : holdTicks / (float) holdMax, aim);
             } else if (holdTicks > 0) {
                 com.jetvalley.magiaclover.client.render.MagicCircles.clearHold();
-                int charge = holdTicks <= 4 ? 0 : Math.round(100f * holdTicks / HOLD_MAX);
+                int charge = holdTicks <= 4 ? 0 : Math.round(100f * holdTicks / holdMax(sel.id));
+                ModNetwork.CHANNEL.sendToServer(new com.jetvalley.magiaclover.network.HoldPacket(sel.id, false));
                 ModNetwork.CHANNEL.sendToServer(new CastPacket(sel.id, charge));
                 holdTicks = 0;
             }
         } else {
+            if (holdTicks > 0) {
+                ModNetwork.CHANNEL.sendToServer(new com.jetvalley.magiaclover.network.HoldPacket("x", false));
+            }
             holdTicks = 0;
             com.jetvalley.magiaclover.client.render.MagicCircles.clearHold();
             while (ClientModEvents.CAST.consumeClick()) {
@@ -121,6 +130,14 @@ public final class ClientForgeEvents {
 
     private static int holdTicks;
     private static final int HOLD_MAX = 30;
+
+    private static int holdMax(String id) {
+        return switch (id) {
+            case "estampida_relampago" -> 70;
+            case "rayo_cinetico" -> 55;
+            default -> HOLD_MAX;
+        };
+    }
 
     /** Marca pequeña (trébol verde) delante del nombre de los aliados del grupo. */
     @SubscribeEvent
@@ -146,7 +163,8 @@ public final class ClientForgeEvents {
 
     @SubscribeEvent
     public static void onCameraAngles(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
-        float sh = com.jetvalley.magiaclover.client.render.SunflowerFx.shake(event.getCamera().getPosition());
+        float sh = com.jetvalley.magiaclover.client.render.SunflowerFx.shake(event.getCamera().getPosition())
+                + com.jetvalley.magiaclover.client.render.GodspeedFx.shake(event.getCamera().getPosition());
         if (sh > 0.01f) {
             java.util.Random r = new java.util.Random();
             event.setYaw(event.getYaw() + (r.nextFloat() - 0.5f) * sh * 2f);
@@ -164,6 +182,9 @@ public final class ClientForgeEvents {
             com.jetvalley.magiaclover.client.render.SpellFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.GodspeedFx.render(event.getPoseStack(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
+                    event.getCamera().getPosition(), event.getPartialTick());
             com.jetvalley.magiaclover.client.render.SunflowerFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
@@ -174,10 +195,12 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onLivingPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         com.jetvalley.magiaclover.client.render.PlayerAnims.pre(event);
+        com.jetvalley.magiaclover.client.render.GodspeedFx.pre(event);
     }
 
     @SubscribeEvent
     public static void onLivingPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
+        com.jetvalley.magiaclover.client.render.GodspeedFx.post(event);
         com.jetvalley.magiaclover.client.render.PlayerAnims.post(event);
     }
 
@@ -199,6 +222,7 @@ public final class ClientForgeEvents {
         com.jetvalley.magiaclover.client.render.MagicCircles.clear();
         com.jetvalley.magiaclover.client.render.SunflowerFx.clear();
         com.jetvalley.magiaclover.client.render.SpellFx.clear();
+        com.jetvalley.magiaclover.client.render.GodspeedFx.clear();
     }
 
     private static void announceSelected(Minecraft mc) {

@@ -31,6 +31,9 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DIONEA_BITE = reg("dionea_bite");
     public static final RegistryObject<SoundEvent> OJO_DIVE = reg("ojo_dive");
     public static final RegistryObject<SoundEvent> CESTA_BLOOM = reg("cesta_bloom");
+    public static final RegistryObject<SoundEvent> GS_BOOM = reg("gs_boom");
+    public static final RegistryObject<SoundEvent> GS_ZAP = reg("gs_zap");
+    public static final RegistryObject<SoundEvent> GS_THEME = reg("gs_theme");
 
     private ModSounds() {
     }

@@ -343,6 +343,8 @@ public class GrimoireScreen extends Screen {
                     .withStyle(ChatFormatting.GRAY));
             String hint = def.book == com.jetvalley.magiaclover.magic.BookType.PLANTAS
                     ? "Pista: la magia de la naturaleza florece cuando cuidas a los demás."
+                    : def.book == com.jetvalley.magiaclover.magic.BookType.GODSPEED
+                    ? "Pista: la velocidad se demuestra con cientos de golpes que nadie vio venir."
                     : "Pista: la peste cobra muchas vidas antes de que aparezca el doctor.";
             lines.add(Component.literal(hint).withStyle(ChatFormatting.DARK_PURPLE));
             return lines;

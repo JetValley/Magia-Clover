@@ -24,10 +24,17 @@ public final class CircleStyles {
             Map.entry("peste_negra", CircleFxPacket.GROUND),
             Map.entry("remedio_doctor", CircleFxPacket.GROUND),
             Map.entry("torbellino_cuervos", CircleFxPacket.GROUND),
-            Map.entry("doctor_cuervo", CircleFxPacket.GROUND));
+            Map.entry("doctor_cuervo", CircleFxPacket.GROUND),
+            Map.entry("estampida_relampago", CircleFxPacket.TUNNEL),
+            Map.entry("rayo_cinetico", CircleFxPacket.FRONT),
+            Map.entry("mil_golpes", CircleFxPacket.FRONT),
+            Map.entry("camara_lenta", CircleFxPacket.GROUND),
+            Map.entry("estela_electrica", CircleFxPacket.GROUND),
+            Map.entry("agarre_downslam", CircleFxPacket.FRONT),
+            Map.entry("fuerza_velocidad", CircleFxPacket.GROUND));
 
     private static final java.util.Set<String> FOLLOW = java.util.Set.of("torbellino_cuervos", "remedio_doctor",
-            "tunica_princesa", "doctor_cuervo", "cortina_flores", "poste_flores");
+            "tunica_princesa", "doctor_cuervo", "cortina_flores", "poste_flores", "camara_lenta", "estela_electrica", "fuerza_velocidad");
 
     public static void send(ServerPlayer player, SpellDef def) {
         int style = def.kind == SpellKind.ULTIMATE ? CircleFxPacket.ULTIMATE

@@ -38,14 +38,14 @@ public final class MagicCircles {
     }
 
     private static final List<Circle> CIRCLES = new ArrayList<>();
-    private static final ResourceLocation[][] TEX = new ResourceLocation[3][5];
+    private static final ResourceLocation[][] TEX = new ResourceLocation[4][5];
     private static final String[] NAMES = {"disc", "disc2", "star", "ring1", "ring2"};
 
     private static ResourceLocation tex(int book, int layer) {
-        int b = book == 2 ? 2 : 1;
+        int b = book == 3 ? 3 : book == 2 ? 2 : 1;
         if (TEX[b][layer] == null) {
             TEX[b][layer] = new ResourceLocation(MagiaClover.MODID,
-                    "textures/fx/circle_" + (b == 1 ? "plantas" : "cuervos") + "_" + NAMES[layer] + ".png");
+                    "textures/fx/circle_" + (b == 1 ? "plantas" : b == 3 ? "godspeed" : "cuervos") + "_" + NAMES[layer] + ".png");
         }
         return TEX[b][layer];
     }
@@ -262,7 +262,7 @@ public final class MagicCircles {
             g.radius = 2.6f * grow;
             drawCircle(g, ps, buffers, cam, t, 0.85f, 1);
         }
-        for (int book = 1; book <= 2; book++) {
+        for (int book = 1; book <= 3; book++) {
             for (int l = 0; l < 5; l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
@@ -323,7 +323,7 @@ public final class MagicCircles {
             layer(buffers, m, b, c, 4, c.roll - t * 0.022f * dir, sc, al, true);
             ps.popPose();
         }
-        for (int book = 1; book <= 2; book++) {
+        for (int book = 1; book <= 3; book++) {
             for (int l = 0; l < 5; l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));

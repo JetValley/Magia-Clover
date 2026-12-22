@@ -90,5 +90,26 @@
   "sounds": [
    "magiaclover:cesta_bloom"
   ]
+ },
+ "gs_boom": {
+  "subtitle": "subtitles.magiaclover.gs_boom",
+  "sounds": [
+   "magiaclover:gs_boom"
+  ]
+ },
+ "gs_zap": {
+  "subtitle": "subtitles.magiaclover.gs_zap",
+  "sounds": [
+   "magiaclover:gs_zap"
+  ]
+ },
+ "gs_theme": {
+  "subtitle": "subtitles.magiaclover.gs_theme",
+  "sounds": [
+   {
+    "name": "magiaclover:gs_theme",
+    "stream": true
+   }
+  ]
  }
 }

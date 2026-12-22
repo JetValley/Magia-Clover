@@ -4,7 +4,8 @@ import net.minecraft.network.chat.Component;
 
 public enum BookType {
     PLANTAS(1, "plantas", 0x4CAF50),
-    CUERVOS(2, "cuervos", 0x9C6BFF);
+    CUERVOS(2, "cuervos", 0x9C6BFF),
+    GODSPEED(3, "godspeed", 0x3CC8FF);
 
     public final int id;
     public final String key;

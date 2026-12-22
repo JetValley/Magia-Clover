@@ -56,6 +56,10 @@ public class BroomRenderer extends EntityRenderer<BroomEntity> {
             tr = 0.62f;
             tg = 0.55f;
             tb = 0.75f;
+        } else if (kind == BookType.GODSPEED) {
+            tr = 0.75f;
+            tg = 0.9f;
+            tb = 1.15f;
         }
         Matrix4f m = ps.last().pose();
         if (kind == BookType.CUERVOS) {

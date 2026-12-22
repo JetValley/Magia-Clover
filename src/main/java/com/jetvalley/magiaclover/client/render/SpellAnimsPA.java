@@ -124,6 +124,132 @@ public final class SpellAnimsPA {
                         t("leftArm", 0, 0, 0, 0, 0.1f, -175, 6, -8, 0.55f, -178, 0, -8, 0.65f, -95, 0, 0, 0.78f, -92, 0, 0, 0.92f, -40, 0, 0, 1, 0, 0, 0),
                         t("rightLeg", 0, 0, 0, 0, 0.55f, 0, 0, 3, 0.65f, -20, 0, 3, 0.9f, -20, 0, 3, 1, 0, 0, 0),
                         t("leftLeg", 0, 0, 0, 0, 0.55f, 0, 0, -3, 0.65f, 24, 0, -3, 0.9f, 24, 0, -3, 1, 0, 0, 0)};
+            case "estampida_relampago":
+                return new Track[]{
+                        t("body", 0, 0, 0, 0, 0.25f, 42, 0, 0, 0.7f, 42, 0, 0, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.25f, -38, 0, 0, 0.7f, -38, 0, 0, 1, 0, 0, 0),
+                        t("rightArm", 0, 0, 0, 0, 0.25f, 75, 0, 0, 0.7f, 75, 0, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.25f, 75, 0, 0, 0.7f, 75, 0, 0, 1, 0, 0, 0),
+                        t("rightLeg", 0, 0, 0, 0, 0.25f, -60, 0, 0, 0.7f, -60, 0, 0, 1, 0, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.25f, 45, 0, 0, 0.7f, 45, 0, 0, 1, 0, 0, 0)};
+            case "hold_estampida_relampago":
+                return new Track[]{
+                        t("body", 0, 0, 0, 0, 0.1f, 38, 0, 0, 0.5f, 42, 0, 0, 1, 42, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.1f, -34, 0, 0, 1, -36, 0, 0),
+                        t("rightArm", 0, 0, 0, 0, 0.1f, 70, 0, -8, 0.5f, 78, 0, -10, 1, 78, 0, -10),
+                        t("leftArm", 0, 0, 0, 0, 0.1f, 70, 0, 8, 0.5f, 78, 0, 10, 1, 78, 0, 10),
+                        t("rightLeg", 0, 0, 0, 0, 0.1f, -52, 0, 0, 1, -52, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.1f, 42, 0, 0, 1, 42, 0, 0)};
+            case "rayo_cinetico":
+                return new Track[]{
+                        t("rightArm", 0, -92, 0, 0, 0.2f, -100, 0, 0, 0.45f, -86, 0, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, -25, 0, 14, 0.4f, -30, 0, 16, 1, 0, 0, 0),
+                        t("body", 0, 0, 0, 0, 0.2f, -8, 0, 0, 1, 0, 0, 0)};
+            case "hold_rayo_cinetico": {
+                float[] rb = new float[0];
+                float[] bd = new float[0];
+                float[] lg = new float[0];
+                int n = 20;
+                rb = new float[(n + 1) * 4];
+                bd = new float[(n + 1) * 4];
+                lg = new float[(n + 1) * 4];
+                for (int i = 0; i <= n; i++) {
+                    float f = i / (float) n;
+                    float sw = (i % 2 == 0 ? 1 : -1);
+                    rb[i * 4] = f; rb[i * 4 + 1] = -92; rb[i * 4 + 2] = 0; rb[i * 4 + 3] = 0;
+                    bd[i * 4] = f; bd[i * 4 + 1] = 6; bd[i * 4 + 2] = 0; bd[i * 4 + 3] = 16 * sw;
+                    lg[i * 4] = f; lg[i * 4 + 1] = 28 * sw; lg[i * 4 + 2] = 0; lg[i * 4 + 3] = 8 * sw;
+                }
+                float[] rl = lg.clone();
+                for (int i = 0; i <= n; i++) {
+                    rl[i * 4 + 1] = -rl[i * 4 + 1];
+                }
+                return new Track[]{new Track("rightArm", rb), new Track("body", bd), new Track("rightLeg", lg), new Track("leftLeg", rl),
+                        t("leftArm", 0, -25, 0, 12, 1, -25, 0, 12)};
+            }
+            case "gs_flurry": {
+                int n = 16;
+                float[] ra = new float[(n + 1) * 4];
+                float[] la = new float[(n + 1) * 4];
+                float[] bd = new float[(n + 1) * 4];
+                for (int i = 0; i <= n; i++) {
+                    float f = i / (float) n;
+                    boolean r = i % 2 == 0;
+                    ra[i * 4] = f; ra[i * 4 + 1] = r ? -95 : 20; ra[i * 4 + 2] = r ? -10 : 0; ra[i * 4 + 3] = 0;
+                    la[i * 4] = f; la[i * 4 + 1] = r ? 20 : -95; la[i * 4 + 2] = r ? 0 : 10; la[i * 4 + 3] = 0;
+                    bd[i * 4] = f; bd[i * 4 + 1] = 18; bd[i * 4 + 2] = r ? -22 : 22; bd[i * 4 + 3] = 0;
+                }
+                ra[n * 4 + 1] = 0; la[n * 4 + 1] = 0; bd[n * 4 + 1] = 0; bd[n * 4 + 2] = 0;
+                return new Track[]{new Track("rightArm", ra), new Track("leftArm", la), new Track("body", bd),
+                        t("rightLeg", 0, 0, 0, 0, 0.1f, -25, 0, 0, 0.9f, -25, 0, 0, 1, 0, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.1f, 22, 0, 0, 0.9f, 22, 0, 0, 1, 0, 0, 0)};
+            }
+            case "camara_lenta":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.5f, -12, 0, -78, 0.85f, -12, 0, -78, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.5f, -12, 0, 78, 0.85f, -12, 0, 78, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.5f, -12, 0, 0, 0.85f, -12, 0, 0, 1, 0, 0, 0)};
+            case "estela_electrica":
+                return new Track[]{
+                        t("body", 0, 0, 0, 0, 0.3f, 34, 0, 0, 0.85f, 34, 0, 0, 1, 0, 0, 0),
+                        t("rightArm", 0, 0, 0, 0, 0.3f, 70, 0, 0, 0.85f, 70, 0, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.3f, 62, 0, 0, 0.85f, 62, 0, 0, 1, 0, 0, 0),
+                        t("rightLeg", 0, 0, 0, 0, 0.3f, -55, 0, 0, 0.85f, -55, 0, 0, 1, 0, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.3f, 40, 0, 0, 0.85f, 40, 0, 0, 1, 0, 0, 0)};
+            case "gs_grab":
+                return new Track[]{
+                        t("body", 0, 0, 0, 0, 0.35f, 30, 0, 0, 1, 0, 0, 0),
+                        t("rightArm", 0, 40, 0, 0, 0.35f, -105, -6, 0, 0.7f, -100, 0, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, 40, 0, 0, 0.35f, 40, 0, 0, 1, 0, 0, 0),
+                        t("rightLeg", 0, 0, 0, 0, 0.4f, -40, 0, 0, 1, 0, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.4f, 32, 0, 0, 1, 0, 0, 0)};
+            case "gs_wait":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.12f, -172, -6, 6, 0.9f, -176, -6, 6, 1, -176, -6, 6),
+                        t("leftArm", 0, 0, 0, 0, 0.12f, -172, 6, -6, 0.9f, -176, 6, -6, 1, -176, 6, -6),
+                        t("body", 0, 0, 0, 0, 0.12f, -8, 0, 0, 1, -8, 0, 0),
+                        t("rightLeg", 0, 0, 0, 0, 0.12f, -10, 0, 0, 1, -10, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.12f, 12, 0, 0, 1, 12, 0, 0)};
+            case "gs_slam":
+                return new Track[]{
+                        t("rightArm", 0, -176, -6, 6, 0.35f, -176, -6, 6, 0.7f, 55, 0, 0, 1, 20, 0, 0),
+                        t("leftArm", 0, -176, 6, -6, 0.35f, -176, 6, -6, 0.7f, 55, 0, 0, 1, 20, 0, 0),
+                        t("body", 0, -8, 0, 0, 0.35f, -12, 0, 0, 0.7f, 38, 0, 0, 1, 20, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.7f, -25, 0, 0, 1, 0, 0, 0),
+                        t("rightLeg", 0, -10, 0, 0, 0.7f, -30, 0, 0, 1, -10, 0, 0),
+                        t("leftLeg", 0, 12, 0, 0, 0.7f, 28, 0, 0, 1, 12, 0, 0)};
+            case "fuerza_velocidad":
+                return new Track[]{
+                        t("body", 0, 0, 0, 0, 0.35f, 28, 0, 0, 0.55f, -14, 0, 0, 1, 0, 0, 0),
+                        t("rightArm", 0, 0, 0, 0, 0.35f, 60, 0, -10, 0.55f, -20, 0, -105, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.35f, 60, 0, 10, 0.55f, -20, 0, 105, 1, 0, 0, 0),
+                        t("rightLeg", 0, 0, 0, 0, 0.35f, -30, 0, 8, 1, 0, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.35f, 30, 0, -8, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.55f, -22, 0, 0, 1, 0, 0, 0)};
+            case "torbellino_godspeed":
+                return new Track[]{
+                        t("body", 0, 0, 0, 0, 0.4f, 36, 0, 0, 1, 36, 0, 0),
+                        t("rightArm", 0, 0, 0, 0, 0.4f, 72, 0, 0, 1, 72, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.4f, 72, 0, 0, 1, 72, 0, 0),
+                        t("rightLeg", 0, 0, 0, 0, 0.4f, -58, 0, 0, 1, -58, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.4f, 44, 0, 0, 1, 44, 0, 0)};
+            case "gs_ult": {
+                int n = 50;
+                float[] ra = new float[(n + 1) * 4];
+                float[] la = new float[(n + 1) * 4];
+                float[] rl = new float[(n + 1) * 4];
+                float[] ll = new float[(n + 1) * 4];
+                float[] bd = new float[(n + 1) * 4];
+                for (int i = 0; i <= n; i++) {
+                    float f = i / (float) n;
+                    float sw = i % 2 == 0 ? 1 : -1;
+                    ra[i * 4] = la[i * 4] = rl[i * 4] = ll[i * 4] = bd[i * 4] = f;
+                    ra[i * 4 + 1] = 60 * sw; la[i * 4 + 1] = -60 * sw;
+                    rl[i * 4 + 1] = -62 * sw; ll[i * 4 + 1] = 62 * sw;
+                    bd[i * 4 + 1] = 36; bd[i * 4 + 3] = 10;
+                }
+                return new Track[]{new Track("rightArm", ra), new Track("leftArm", la), new Track("rightLeg", rl), new Track("leftLeg", ll), new Track("body", bd)};
+            }
             case "subir_escoba":
                 return new Track[]{
                         t("rightArm", 0, 0, 0, 0, 0.4f, -80, -6, 0, 1, -60, 0, 0),
@@ -176,6 +302,14 @@ public final class SpellAnimsPA {
         if (layer instanceof ModifierLayer<?> ml) {
             ((ModifierLayer<IAnimation>) ml).replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(3, Ease.OUTSINE),
                     new KeyframeAnimationPlayer(anim));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void stop(AbstractClientPlayer p) {
+        IAnimation layer = PlayerAnimationAccess.getPlayerAssociatedData(p).get(LAYER);
+        if (layer instanceof ModifierLayer<?> ml) {
+            ((ModifierLayer<IAnimation>) ml).replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(4, Ease.OUTSINE), null);
         }
     }
 

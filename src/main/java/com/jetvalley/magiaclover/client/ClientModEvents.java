@@ -92,6 +92,9 @@ public final class ClientModEvents {
         });
         event.registerAboveAll("magia_title", (gui, graphics, partialTick, width, height) ->
                 UltimateTitle.render(graphics, partialTick, width, height));
+        event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.VIGNETTE.id(), "magia_slowmo",
+                (gui, graphics, partialTick, width, height) ->
+                        com.jetvalley.magiaclover.client.render.GodspeedFx.overlay(graphics, partialTick, width, height));
     }
 
     @SubscribeEvent

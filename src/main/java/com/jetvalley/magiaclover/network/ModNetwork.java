@@ -80,6 +80,11 @@ public final class ModNetwork {
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();
+        CHANNEL.messageBuilder(HoldPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(buf -> new HoldPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
         CHANNEL.messageBuilder(BroomActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .decoder(buf -> new BroomActionPacket(buf))
                 .encoder((msg, buf) -> msg.encode(buf))

@@ -25,12 +25,28 @@ public final class MagiaCommand {
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .then(Commands.argument("libro", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                                new String[]{"plantas", "cuervos"}, builder))
+                                                new String[]{"plantas", "cuervos", "godspeed"}, builder))
                                         .then(Commands.argument("hojas", IntegerArgumentType.integer(3, 4))
                                                 .executes(ctx -> give(ctx.getSource(),
                                                         EntityArgument.getPlayer(ctx, "jugador"),
                                                         StringArgumentType.getString(ctx, "libro"),
                                                         IntegerArgumentType.getInteger(ctx, "hojas")))))))
+                .then(Commands.literal("todo")
+                        .then(Commands.argument("jugador", EntityArgument.player())
+                                .executes(ctx -> {
+                                    ServerPlayer sp = EntityArgument.getPlayer(ctx, "jugador");
+                                    PlayerMagic pm = MagicCapability.of(sp);
+                                    if (pm.hasBook()) {
+                                        pm.level = 50;
+                                        for (com.jetvalley.magiaclover.magic.SpellDef d : com.jetvalley.magiaclover.magic.Spells.forBook(pm.bookType())) {
+                                            pm.unlocked.add(d.id);
+                                        }
+                                        pm.mana = pm.maxMana();
+                                        pm.ultCharge = 100.0f;
+                                        MagicManager.sync(sp);
+                                    }
+                                    return 1;
+                                })))
                 .then(Commands.literal("reiniciar")
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> reset(ctx.getSource(), EntityArgument.getPlayer(ctx, "jugador")))))
@@ -237,7 +253,7 @@ public final class MagiaCommand {
                                                     var a = net.minecraft.commands.arguments.coordinates.Vec3Argument.getVec3(ctx, "a");
                                                     var b = net.minecraft.commands.arguments.coordinates.Vec3Argument.getVec3(ctx, "b");
                                                     com.jetvalley.magiaclover.network.SpellFxPacket.send(ctx.getSource().getLevel(), id, a, b,
-                                                            id.equals("dionea_voraz") ? 160 : id.equals("canon_flor") ? 16 : id.equals("ojo_cuervo") ? 160 : id.equals("torbellino_cuervos") ? 100 : id.equals("tunica_princesa") ? 600 : id.equals("cesta_flores") ? 120 : id.equals("bandada_fugaz") ? 16 : id.equals("plumas_afiladas") ? 14 : id.equals("poste_flores") ? 70 : 50);
+                                                            id.equals("dionea_voraz") ? 160 : id.equals("canon_flor") ? 16 : id.equals("ojo_cuervo") ? 160 : id.equals("torbellino_cuervos") ? 100 : id.equals("tunica_princesa") ? 600 : id.equals("cesta_flores") ? 120 : id.equals("bandada_fugaz") ? 16 : id.equals("plumas_afiladas") ? 14 : id.equals("poste_flores") ? 70 : id.equals("gs_tornado") ? 340 : id.equals("gs_crack") ? 100 : 50);
                                                     return 1;
                                                 })))))
                 .then(Commands.literal("anim")
@@ -285,7 +301,7 @@ public final class MagiaCommand {
             }
         }
         if (type == null) {
-            source.sendFailure(Component.literal("Libro desconocido. Usa: plantas o cuervos."));
+            source.sendFailure(Component.literal("Libro desconocido. Usa: plantas, cuervos o godspeed."));
             return 0;
         }
         MagicManager.giveBook(target, type, leaves);

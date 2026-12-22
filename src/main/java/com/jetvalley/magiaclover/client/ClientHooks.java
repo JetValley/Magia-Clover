@@ -20,6 +20,10 @@ public final class ClientHooks {
     }
 
     public static void spellFx(com.jetvalley.magiaclover.network.SpellFxPacket packet) {
+        if (packet.id.startsWith("gs_")) {
+            com.jetvalley.magiaclover.client.render.GodspeedFx.spawn(packet);
+            return;
+        }
         com.jetvalley.magiaclover.client.render.SpellFx.spawn(packet);
     }
 

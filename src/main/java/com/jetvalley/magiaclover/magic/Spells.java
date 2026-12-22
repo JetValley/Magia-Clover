@@ -1,6 +1,7 @@
 package com.jetvalley.magiaclover.magic;
 
 import com.jetvalley.magiaclover.magic.spells.CrowSpells;
+import com.jetvalley.magiaclover.magic.spells.GodspeedSpells;
 import com.jetvalley.magiaclover.magic.spells.PlantSpells;
 import com.jetvalley.magiaclover.magic.spells.UltimateSpells;
 
@@ -44,6 +45,20 @@ public final class Spells {
         reg(new SpellDef("doctor_cuervo", c, SpellKind.SECRET, 60, 1800, 3, 0, 0).caster(CrowSpells::doctor));
         reg(new SpellDef("noche_mil_alas", c, SpellKind.ULTIMATE, 0, 100, 4, 0, 4, "bandada_fugaz", "torbellino_cuervos")
                 .leaves(4).caster(UltimateSpells::noche));
+
+        // ---- Libro Godspeed ----
+        BookType g = BookType.GODSPEED;
+        reg(new SpellDef("estampida_relampago", g, n, 14, 40, 0, 0, 0).caster(GodspeedSpells::estampida)
+                .dynamicCost(GodspeedSpells::estampidaCost));
+        reg(new SpellDef("rayo_cinetico", g, n, 12, 30, 1, -1, 1, "estampida_relampago").caster(GodspeedSpells::rayo)
+                .dynamicCost(GodspeedSpells::rayoCost));
+        reg(new SpellDef("mil_golpes", g, n, 28, 160, 2, -1, 2, "rayo_cinetico").caster(GodspeedSpells::milGolpes));
+        reg(new SpellDef("camara_lenta", g, n, 25, 260, 1, 1, 1, "estampida_relampago").caster(GodspeedSpells::camaraLenta));
+        reg(new SpellDef("estela_electrica", g, n, 22, 240, 2, 1, 2, "camara_lenta").caster(GodspeedSpells::estela));
+        reg(new SpellDef("agarre_downslam", g, n, 35, 300, 3, 0, 2, "mil_golpes", "estela_electrica").caster(GodspeedSpells::agarre));
+        reg(new SpellDef("fuerza_velocidad", g, SpellKind.SECRET, 60, 1500, 3, 0, 0).caster(GodspeedSpells::fuerza));
+        reg(new SpellDef("torbellino_godspeed", g, SpellKind.ULTIMATE, 0, 100, 4, 0, 4, "agarre_downslam", "mil_golpes")
+                .leaves(4).caster(com.jetvalley.magiaclover.magic.spells.GodspeedUltimate::torbellino));
     }
 
     public static SpellDef get(String id) {

@@ -35,6 +35,7 @@ public final class MagicManager {
     public static final float HEAL_FOR_SECRET = 300f;
     /** Enemigos que deben morir bajo tu Peste Negra para descubrir al Doctor Cuervo. */
     public static final int PLAGUE_KILLS_FOR_SECRET = 50;
+    public static final float HITS_FOR_SECRET = 200f;
 
     public static final float ULT_MAX = 100f;
     public static final float CHARGE_PER_DAMAGE = 0.15f;
@@ -103,7 +104,7 @@ public final class MagicManager {
             return;
         }
         magic.secretProgress += amount;
-        float needed = required == BookType.PLANTAS ? HEAL_FOR_SECRET : PLAGUE_KILLS_FOR_SECRET;
+        float needed = required == BookType.PLANTAS ? HEAL_FOR_SECRET : required == BookType.GODSPEED ? HITS_FOR_SECRET : PLAGUE_KILLS_FOR_SECRET;
         if (magic.secretProgress >= needed) {
             magic.unlocked.add(secret.id);
             player.displayClientMessage(Component.literal("¡Descubriste un hechizo secreto: ")
@@ -211,7 +212,7 @@ public final class MagicManager {
     public static final int QUEST_B = 30;
 
     public static String questNameA(BookType type) {
-        return type == BookType.PLANTAS ? "Flores sembradas" : "Presas cazadas de noche";
+        return type == BookType.PLANTAS ? "Flores sembradas" : type == BookType.GODSPEED ? "Golpes veloces conectados" : "Presas cazadas de noche";
     }
 
     public static String questNameB(BookType type) {
@@ -514,7 +515,7 @@ public final class MagicManager {
     /** Hechizos que se pueden cargar manteniendo R: más daño y alcance a cambio de más maná. */
     public static boolean chargeable(String id) {
         return switch (id) {
-            case "canon_flor", "latigo_vides", "plumas_afiladas", "bandada_fugaz" -> true;
+            case "canon_flor", "latigo_vides", "plumas_afiladas", "bandada_fugaz", "estampida_relampago", "rayo_cinetico" -> true;
             default -> false;
         };
     }

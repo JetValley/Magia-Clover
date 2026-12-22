@@ -3,6 +3,19 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.12.1
+
+- Animaciones articuladas (Player Animator) para todos los hechizos de Godspeed: embestida, carga del dash, carga y disparo del Rayo Cinético (saltos laterales), lluvia de golpes alternados, cámara lenta, carrera de la estela, agarre, espera en el aire, remate de Downslam, Fuerza de la Velocidad y la carrera del Torbellino.
+
+## Novedades de la v0.12.0
+
+- **Libro 3: Godspeed** (velocidad extrema, rayos AZURE e imágenes residuales azul/moradas). Aparece en el altar junto a Plantas y Cuervos.
+  - Estampida Relámpago (dash cargable de 6 a ~50 bloques), Rayo Cinético (saltos laterales mientras cargas, rompe bloques a carga máxima fuera de mazmorras), Ráfaga de Mil Golpes, Cámara Lenta, Estela Eléctrica (corre sobre el agua) y **Agarre: Downslam** (uppercut + remate con grieta visual, sin romper el suelo).
+  - Secreto: Fuerza de la Velocidad (200 enemigos golpeados con Godspeed). Ultimate: Torbellino Godspeed (radio 90, tornado translúcido, no modifica el terreno).
+  - Extras: Impulso (encadenar hechizos reduce enfriamientos) y Estática (marca que potencia el siguiente golpe).
+- Comando de pruebas `/magiaclover todo <jugador>` (op).
+- Nota: la música de la ultimate es para uso privado; quítala si el mod se publica.
+
 ## Novedades de la v0.11.11
 - Las ultimates ya no modifican el terreno dentro de las mazmorras (sin pozo de ácido, cráter, cambio de bioma ni devastación); el daño y los efectos visuales siguen igual.
 - Círculos de hechizo propios en primera persona mucho más transparentes para poder apuntar.

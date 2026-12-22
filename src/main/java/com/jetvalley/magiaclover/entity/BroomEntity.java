@@ -388,6 +388,10 @@ public class BroomEntity extends Entity {
             if (r.nextInt(5) == 0) {
                 level().addParticle(ParticleTypes.HAPPY_VILLAGER, bx, by, bz, 0, 0, 0);
             }
+        } else if (type == BookType.GODSPEED) {
+            if (r.nextInt(2) == 0) {
+                level().addParticle(ParticleTypes.ELECTRIC_SPARK, bx + r.nextGaussian() * 0.15, by + r.nextGaussian() * 0.1, bz + r.nextGaussian() * 0.15, 0, 0, 0);
+            }
         } else if (type == BookType.CUERVOS) {
             double tx = getX() + Math.sin(yaw) * 0.9;
             double tz = getZ() - Math.cos(yaw) * 0.9;

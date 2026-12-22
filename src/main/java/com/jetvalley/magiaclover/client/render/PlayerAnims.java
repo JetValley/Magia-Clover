@@ -51,17 +51,45 @@ public final class PlayerAnims {
             case "doctor_cuervo" -> 26;
             case "noche_mil_alas" -> 44;
             case "girasol" -> 150;
+            case "estampida_relampago" -> 12;
+            case "rayo_cinetico" -> 14;
+            case "gs_flurry" -> 34;
+            case "camara_lenta" -> 20;
+            case "estela_electrica" -> 16;
+            case "gs_grab" -> 12;
+            case "gs_wait" -> 40;
+            case "gs_slam" -> 10;
+            case "fuerza_velocidad" -> 26;
+            case "torbellino_godspeed" -> 14;
+            case "gs_ult" -> 300;
             case "subir_escoba" -> 12;
             case "bajar_escoba" -> 14;
             default -> 0;
         };
     }
 
+    private static final java.util.Map<Integer, String> HOLD_PA = new java.util.HashMap<>();
+
     public static void start(int entityId, String name) {
         if (name.startsWith("title:")) {
             var pl = net.minecraft.client.Minecraft.getInstance().player;
             if (pl != null && pl.getId() == entityId) {
                 com.jetvalley.magiaclover.client.UltimateTitle.show(name.substring(6));
+            }
+            return;
+        }
+        if (name.startsWith("hold_")) {
+            String hid = name.startsWith("hold_on:") ? name.substring(8) : null;
+            GodspeedFx.hold(entityId, hid);
+            var mc2 = net.minecraft.client.Minecraft.getInstance();
+            if (mc2.level != null && mc2.level.getEntity(entityId) instanceof AbstractClientPlayer ap2) {
+                if (hid == null) {
+                    if (HOLD_PA.remove(entityId) != null) {
+                        SpellAnimsPA.stop(ap2);
+                    }
+                } else if (HOLD_PA.put(entityId, hid) == null) {
+                    SpellAnimsPA.start(ap2, "hold_" + hid, "rayo_cinetico".equals(hid) ? 60 : 75);
+                }
             }
             return;
         }
@@ -191,6 +219,58 @@ public final class PlayerAnims {
                 l = ArmPose.TOOT_HORN;
                 spin = 360 * ease(p);
                 lift = 0.45f * bump(p, 0f, 1f);
+            }
+            case "estampida_relampago" -> {
+                r = ArmPose.THROW_SPEAR;
+                lean = 55 * bump(p, 0f, 0.9f);
+                lift = 0.05f * bump(p, 0f, 1f);
+            }
+            case "rayo_cinetico" -> {
+                r = ArmPose.SPYGLASS;
+                lean = -8 * bump(p, 0f, 0.7f);
+                twist = -12 * bump(p, 0.1f, 0.9f);
+            }
+            case "gs_flurry" -> {
+                r = ArmPose.THROW_SPEAR;
+                l = ArmPose.THROW_SPEAR;
+                lean = 22 * bump(p, 0f, 1f);
+                twist = 40 * Mth.sin(p * 60f);
+            }
+            case "camara_lenta" -> {
+                r = ArmPose.BLOCK;
+                l = ArmPose.BLOCK;
+                lift = 0.06f * bump(p, 0f, 1f);
+            }
+            case "estela_electrica" -> {
+                lean = 40 * bump(p, 0f, 1f);
+                crouch = 0.15f * bump(p, 0f, 0.7f);
+            }
+            case "gs_grab" -> {
+                r = ArmPose.THROW_SPEAR;
+                lean = 45 * bump(p, 0f, 0.8f);
+            }
+            case "gs_wait" -> {
+                r = ArmPose.TOOT_HORN;
+                l = ArmPose.TOOT_HORN;
+                lean = -6 * bump(p, 0f, 1f);
+            }
+            case "gs_slam" -> {
+                r = ArmPose.THROW_SPEAR;
+                l = ArmPose.THROW_SPEAR;
+                lean = 40 * ease(p);
+                crouch = 0.4f * bump(p, 0.5f, 1f);
+            }
+            case "fuerza_velocidad", "torbellino_godspeed" -> {
+                r = ArmPose.TOOT_HORN;
+                l = ArmPose.TOOT_HORN;
+                lift = 0.25f * bump(p, 0f, 1f);
+                spin = 360 * ease(p);
+            }
+            case "gs_ult" -> {
+                r = ArmPose.THROW_SPEAR;
+                l = ArmPose.THROW_SPEAR;
+                lean = 62;
+                crouch = 0.1f;
             }
             case "subir_escoba" -> {
                 r = ArmPose.THROW_SPEAR;

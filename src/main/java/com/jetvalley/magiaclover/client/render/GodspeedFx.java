@@ -331,11 +331,11 @@ public final class GodspeedFx {
             if (ent == null) {
                 continue;
             }
-            if (clock % 2 == 0 && e.getValue().id.equals("rayo_cinetico")) {
+            if (e.getValue().id.equals("rayo_cinetico")) {
                 float yawRad = (float) Math.toRadians(ent.getYRot());
                 Vec3 right = new Vec3(-Math.cos(yawRad), 0, -Math.sin(yawRad));
-                double side = ((clock / 2) % 2 == 0 ? 1 : -1) * 1.5;
-                ghost(e.getKey(), ent.position().add(right.scale(side)), ent.getYRot(), side > 0 ? 5 : 6, 8, ((clock / 2) % 5) / 5f, 0);
+                double side = (clock % 2 == 0 ? 1 : -1) * 0.7;
+                ghost(e.getKey(), ent.position().add(right.scale(side)), ent.getYRot(), side > 0 ? 5 : 6, 6, (clock % 5) / 5f, 0);
             } else if (clock % 3 == 0 && e.getValue().id.equals("estampida_relampago")) {
                 Vec3 back = ent.getLookAngle().multiply(1, 0, 1).normalize().scale(-0.9 - (clock % 6) * 0.15);
                 ghost(e.getKey(), ent.position().add(back), ent.getYRot(), 0, 7, ((clock / 3) % 4) / 4f, 0);
@@ -462,9 +462,9 @@ public final class GodspeedFx {
         float partial = event.getPartialTick();
         float yaw = (float) Math.toRadians(Mth.rotLerp(partial, pl.yBodyRotO, pl.yBodyRot));
         if (h.id.equals("rayo_cinetico")) {
-            float tt = (clock + partial) * 0.5f;
+            float tt = (clock + partial) * 1.0f;
             float tri = (float) (Math.asin(Math.sin(tt * Math.PI)) * 2 / Math.PI);
-            float off = tri * 1.5f;
+            float off = tri * 0.7f;
             ps.translate(-Math.cos(yaw) * off, 0, -Math.sin(yaw) * off);
             ps.translate(0, 0.9, 0);
             ps.mulPose(Axis.ZP.rotationDegrees(-tri * 14f));
@@ -927,12 +927,12 @@ public final class GodspeedFx {
         Random r = new Random(g.seed);
         switch (g.pose) {
             case 0 -> {
-                mo.head.xRot = -25 * rad;
-                mo.body.xRot = 38 * rad;
-                mo.rightArm.xRot = 62 * rad;
-                mo.leftArm.xRot = -50 * rad;
-                mo.rightLeg.xRot = -62 * rad;
-                mo.leftLeg.xRot = 44 * rad;
+                mo.head.xRot = -14 * rad;
+                mo.body.xRot = 20 * rad;
+                mo.rightArm.xRot = 55 * rad;
+                mo.leftArm.xRot = -45 * rad;
+                mo.rightLeg.xRot = -45 * rad;
+                mo.leftLeg.xRot = 35 * rad;
             }
             case 2 -> {
                 // uppercut lento: se agacha y sube el puño
@@ -1005,7 +1005,7 @@ public final class GodspeedFx {
                 ps.pushPose();
                 ps.translate(g.pos.x - cam.x, g.pos.y - cam.y, g.pos.z - cam.z);
                 ps.mulPose(Axis.YP.rotationDegrees(180f - g.yaw));
-                float sc = (pass == 0 ? 1f : 1.025f) * 0.9375f;
+                float sc = (pass == 0 ? 1f : 1.025f) * 1.06f;
                 ps.scale(-sc, -sc, sc);
                 ps.translate(0, -1.501f, 0);
                 VertexConsumer vc = pass == 0 ? main.getBuffer(RenderType.entityTranslucent(g.skin))

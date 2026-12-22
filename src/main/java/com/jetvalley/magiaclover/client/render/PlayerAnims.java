@@ -88,7 +88,7 @@ public final class PlayerAnims {
                         SpellAnimsPA.stop(ap2);
                     }
                 } else if (HOLD_PA.put(entityId, hid) == null) {
-                    SpellAnimsPA.start(ap2, "hold_" + hid, "rayo_cinetico".equals(hid) ? 60 : 75);
+                    SpellAnimsPA.start(ap2, "hold_" + hid, "rayo_cinetico".equals(hid) ? 80 : 75);
                 }
             }
             return;

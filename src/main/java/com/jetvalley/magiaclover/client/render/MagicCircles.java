@@ -204,7 +204,11 @@ public final class MagicCircles {
         holdAge++;
         ClientLevel level = Minecraft.getInstance().level;
         var pl = Minecraft.getInstance().player;
-        if (level != null && pl != null) {
+        if (level != null && pl != null && book == 3) {
+            double a = Math.random() * Math.PI * 2;
+            double rr = (1.1 + 0.7 * frac);
+            level.addParticle(ParticleTypes.ELECTRIC_SPARK, pl.getX() + Math.cos(a) * rr, pl.getY() + 0.1, pl.getZ() + Math.sin(a) * rr, 0, 0.05, 0);
+        } else if (level != null && pl != null) {
             Vec3 look = pl.getLookAngle();
             Vec3 center = pl.getEyePosition().add(look.scale(1.6)).add(0, -0.15, 0);
             Vec3[] b = new Vec3[2];
@@ -244,6 +248,25 @@ public final class MagicCircles {
         c.pos = eye.add(look.scale(1.6)).add(0, -0.15, 0);
         c.radius = (0.55f + 0.65f * holdFrac) * grow;
         float fp = Minecraft.getInstance().options.getCameraType().isFirstPerson() ? 0.15f : 1f;
+        if (holdBook == 3) {
+            // Godspeed: un único círculo a los pies (la velocidad nace de las piernas)
+            Circle f = new Circle();
+            f.book = 3;
+            f.normal = new Vec3(0, 1, 0);
+            f.spin = 1;
+            f.ground = true;
+            Vec3 feet = pl.getPosition(partial);
+            f.pos = feet.add(0, 0.06, 0);
+            f.radius = (1.1f + 0.7f * holdFrac) * grow;
+            drawCircle(f, ps, buffers, cam, t, 0.9f, 1);
+            for (int book = 1; book <= 3; book++) {
+                for (int l = 0; l < 5; l++) {
+                    buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
+                    buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
+                }
+            }
+            return;
+        }
         drawCircle(c, ps, buffers, cam, t, 1f * fp, 1);
         Circle c2 = new Circle();
         c2.book = holdBook;

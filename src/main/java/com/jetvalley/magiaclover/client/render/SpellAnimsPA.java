@@ -149,7 +149,7 @@ public final class SpellAnimsPA {
                 float[] rb = new float[0];
                 float[] bd = new float[0];
                 float[] lg = new float[0];
-                int n = 20;
+                int n = 40;
                 rb = new float[(n + 1) * 4];
                 bd = new float[(n + 1) * 4];
                 lg = new float[(n + 1) * 4];

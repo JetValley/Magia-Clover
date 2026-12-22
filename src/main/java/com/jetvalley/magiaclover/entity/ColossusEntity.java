@@ -545,7 +545,7 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
         return ParticleTypes.CRIT;
     }
 
-    public enum Style {ROOT, THORN, FEATHER, DARK, FIRE}
+    public enum Style {ROOT, THORN, FEATHER, DARK, FIRE, BOLT}
 
     public static final class Blast {
         double x, y, z, radius;
@@ -580,6 +580,7 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
                 case FEATHER -> ParticleTypes.WITCH;
                 case DARK -> ParticleTypes.SMOKE;
                 case FIRE -> ParticleTypes.FLAME;
+                case BOLT -> ParticleTypes.ELECTRIC_SPARK;
             };
             if (b.delay > 0) {
                 if (b.delay % 2 == 0) {
@@ -631,6 +632,15 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
                 sl.sendParticles(ParticleTypes.LARGE_SMOKE, b.x, b.y + 1, b.z, 40, b.radius * 0.5, 1, b.radius * 0.5, 0.05);
                 sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, b.x, b.y + 1, b.z, 40, b.radius * 0.5, 1, b.radius * 0.5, 0.1);
             }
+            case BOLT -> {
+                sl.playSound(null, b.x, b.y, b.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 1.6f, 1.5f);
+                sl.playSound(null, b.x, b.y, b.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 1.6f, 1.2f);
+                for (int y = 0; y < 14; y++) {
+                    sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, b.x + (random.nextDouble() - 0.5) * 0.8, b.y + y, b.z + (random.nextDouble() - 0.5) * 0.8, 6, 0.2, 0.3, 0.2, 0.2);
+                    sl.sendParticles(ParticleTypes.END_ROD, b.x, b.y + y, b.z, 1, 0.05, 0.3, 0.05, 0.02);
+                }
+                sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, b.x, b.y + 0.5, b.z, 50, b.radius * 0.5, 0.4, b.radius * 0.5, 0.4);
+            }
             case FIRE -> {
                 sl.playSound(null, b.x, b.y, b.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2.0f, 0.9f);
                 sl.sendParticles(ParticleTypes.FLAME, b.x, b.y + 1, b.z, 60, b.radius * 0.5, 1.2, b.radius * 0.5, 0.15);
@@ -648,6 +658,9 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
                 p.hurtMarked = true;
                 if (b.poison) {
                     p.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
+                }
+                if (b.style == Style.BOLT) {
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
                 }
                 if (b.style == Style.FEATHER || b.style == Style.DARK) {
                     p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));

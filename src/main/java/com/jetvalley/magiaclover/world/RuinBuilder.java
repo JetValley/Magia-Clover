@@ -44,12 +44,13 @@ public final class RuinBuilder {
     public static boolean buildAt(ServerLevel lv, int x, int y, int z, int theme, boolean register) {
         RandomSource r = RandomSource.create(x * 31L + z * 17L);
         boolean plants = theme == 0;
-        BlockState base = plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base2 = plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base3 = plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
-        BlockState pillar = plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
-        BlockState trim = plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
-        BlockState glow = plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
+        boolean spd = theme == 2;
+        BlockState base = spd ? Blocks.QUARTZ_BRICKS.defaultBlockState() : plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base2 = spd ? Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState() : plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base3 = spd ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
+        BlockState pillar = spd ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
+        BlockState trim = spd ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
+        BlockState glow = spd ? Blocks.SEA_LANTERN.defaultBlockState() : plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
         int R = 9;
         for (int dx = -R; dx <= R; dx++) {
             for (int dz = -R; dz <= R + 3; dz++) {
@@ -73,7 +74,7 @@ public final class RuinBuilder {
                     }
                 }
                 if (d > 2 && d < R && r.nextInt(5) == 0) {
-                    set(lv, x + dx, y, z + dz, plants ? (r.nextBoolean() ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.AZALEA.defaultBlockState()) : (r.nextBoolean() ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.BLACK_CARPET.defaultBlockState()));
+                    set(lv, x + dx, y, z + dz, spd ? (r.nextBoolean() ? Blocks.LIGHT_BLUE_CARPET.defaultBlockState() : Blocks.LIGHTNING_ROD.defaultBlockState()) : plants ? (r.nextBoolean() ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.AZALEA.defaultBlockState()) : (r.nextBoolean() ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.BLACK_CARPET.defaultBlockState()));
                 }
             }
         }
@@ -86,7 +87,7 @@ public final class RuinBuilder {
                 set(lv, px, y + yy, pz, yy == 0 ? trim : pillar);
             }
             if (r.nextBoolean()) {
-                set(lv, px, y + h, pz, plants ? Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+                set(lv, px, y + h, pz, spd ? Blocks.LIGHTNING_ROD.defaultBlockState() : plants ? Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
             }
         }
         // arco del portal (plano X, mira al sur)
@@ -118,7 +119,7 @@ public final class RuinBuilder {
             }
         }
         set(lv, x, y + 22, sz, glow);
-        set(lv, x, y + 23, sz, plants ? Blocks.LANTERN.defaultBlockState() : Blocks.SOUL_LANTERN.defaultBlockState());
+        set(lv, x, y + 23, sz, spd ? Blocks.LIGHTNING_ROD.defaultBlockState() : plants ? Blocks.LANTERN.defaultBlockState() : Blocks.SOUL_LANTERN.defaultBlockState());
         // escalones al frente y linternas
         for (int dx = -2; dx <= 2; dx++) {
             set(lv, x + dx, y - 1, z + 10, base);
@@ -132,7 +133,7 @@ public final class RuinBuilder {
         DungeonManager.fillLoot(lv, cp, theme, 1, r);
         // guardianes de la ruina
         for (int i = 0; i < 2; i++) {
-            var type = (plants ? (i == 0 ? ModEntities.BROTE : ModEntities.ESPORA) : (i == 0 ? ModEntities.CULTISTA : ModEntities.CUERVO)).get();
+            var type = (spd ? (i == 0 ? ModEntities.CHISPA : ModEntities.CORREDOR) : plants ? (i == 0 ? ModEntities.BROTE : ModEntities.ESPORA) : (i == 0 ? ModEntities.CULTISTA : ModEntities.CUERVO)).get();
             var m = type.create(lv);
             if (m != null) {
                 m.moveTo(x + (i == 0 ? -5 : 5) + 0.5, y + (m.kind.flying ? 2 : 0), z + 6.5, r.nextFloat() * 360, 0);

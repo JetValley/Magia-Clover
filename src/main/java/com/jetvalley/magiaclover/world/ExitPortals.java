@@ -59,6 +59,8 @@ public final class ExitPortals {
         a.center = new BlockPos(arena.getX(), floorY + 1, arena.getZ() - 15);
         if (theme == 0) {
             planForest(a);
+        } else if (theme == 2) {
+            planSpeed(a);
         } else {
             planCrows(a);
         }
@@ -164,6 +166,48 @@ public final class ExitPortals {
         }
     }
 
+    // ------------------------------------------------------------------ Godspeed
+    private static void planSpeed(Anim a) {
+        RandomSource r = a.lv.random;
+        BlockState portal = ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, 2);
+        baseSlab(a, 10, 13, b(Blocks.QUARTZ_BRICKS), b(Blocks.WAXED_OXIDIZED_CUT_COPPER));
+        // anillo de circuito que se enciende desde el centro
+        for (int dx = -9; dx <= 9; dx++) {
+            for (int dz = -6; dz <= 12; dz++) {
+                double d = Math.hypot(dx, dz - 3);
+                int t = (int) (d * 1.5);
+                if (d < 9 && d >= 8) {
+                    add(a, t, dx, -1, dz, b(Blocks.LIGHT_BLUE_CONCRETE));
+                } else if (d < 6 && d >= 5.2) {
+                    add(a, t, dx, -1, dz, b(Blocks.SEA_LANTERN));
+                } else if (d < 2.5) {
+                    add(a, t, dx, -1, dz, b(Blocks.CHISELED_QUARTZ_BLOCK));
+                }
+            }
+        }
+        // dos pilares de rayo y un arco
+        for (int side : new int[]{-1, 1}) {
+            for (int y = 0; y <= 8; y++) {
+                int t = 14 + y * 2;
+                add(a, t, side * 3, y, 0, b(y % 4 == 3 ? Blocks.SEA_LANTERN : Blocks.CHISELED_QUARTZ_BLOCK));
+                add(a, t, side * 4, y, 0, b(Blocks.WAXED_OXIDIZED_CUT_COPPER));
+            }
+            add(a, 40, side * 3, 9, 0, b(Blocks.LIGHTNING_ROD));
+        }
+        for (int dx = -4; dx <= 4; dx++) {
+            add(a, 44 + Math.abs(dx), dx, 7, 0, b(Blocks.LIGHT_BLUE_CONCRETE));
+            add(a, 44 + Math.abs(dx), dx, 8, 0, b(Blocks.QUARTZ_BRICKS));
+        }
+        for (int y = 0; y <= 6; y++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                add(a, 60 + y * 4, dx, y, 0, portal);
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            add(a, 70 + i * 4, r.nextInt(7) - 3, 10, 0, b(Blocks.LIGHTNING_ROD));
+        }
+    }
+
     // ------------------------------------------------------------------ Cuervos
     private static void planCrows(Anim a) {
         RandomSource r = a.lv.random;
@@ -251,7 +295,7 @@ public final class ExitPortals {
                 lv.setBlock(s.pos(), s.state(), 2 | 16);
                 a.placed.add(s.pos());
                 if (a.age % 3 == 0) {
-                    lv.sendParticles(a.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.SOUL, s.pos().getX() + 0.5, s.pos().getY() + 0.5, s.pos().getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.01);
+                    lv.sendParticles(a.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : a.theme == 2 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.SOUL, s.pos().getX() + 0.5, s.pos().getY() + 0.5, s.pos().getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.01);
                 }
                 if (s.state().is(ModBlocks.DUNGEON_PORTAL.get()) && s.pos().getX() == a.center.getX()) {
                     lv.playSound(null, s.pos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.4f, 0.6f + a.age % 20 * 0.03f);
@@ -265,6 +309,9 @@ public final class ExitPortals {
                 double cx = a.center.getX() + 0.5, cy = a.center.getY(), cz = a.center.getZ() + 0.5;
                 if (a.theme == 0) {
                     lv.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM, cx + (lv.random.nextDouble() - 0.5) * 8, cy + 9, cz, 2, 0.5, 0.3, 0.5, 0);
+                    lv.sendParticles(ParticleTypes.END_ROD, cx + (lv.random.nextDouble() - 0.5) * 4, cy + 1, cz, 1, 0.3, 1.5, 0.2, 0.01);
+                } else if (a.theme == 2) {
+                    lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, cx + (lv.random.nextDouble() - 0.5) * 9, cy + 1 + lv.random.nextDouble() * 8, cz + (lv.random.nextDouble() - 0.5) * 3, 3, 0.4, 0.4, 0.3, 0.2);
                     lv.sendParticles(ParticleTypes.END_ROD, cx + (lv.random.nextDouble() - 0.5) * 4, cy + 1, cz, 1, 0.3, 1.5, 0.2, 0.01);
                 } else {
                     lv.sendParticles(ParticleTypes.SQUID_INK, cx + (lv.random.nextDouble() - 0.5) * 9, cy + 13, cz + (lv.random.nextDouble() - 0.5) * 3, 2, 0.4, 0.1, 0.3, 0.01);

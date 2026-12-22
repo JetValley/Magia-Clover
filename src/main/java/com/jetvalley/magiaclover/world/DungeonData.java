@@ -16,7 +16,7 @@ import java.util.Set;
 /** Todo lo persistente de las mazmorras: instancias (una por entrada), salas, trampas y ruinas del mundo. */
 public class DungeonData extends SavedData {
     public static final int T_ENTRY = 0, T_CORR = 1, T_COMBAT = 2, T_PIT = 3, T_MINI = 4, T_GAUNT = 5, T_ANTE = 6, T_BOSSCORR = 7, T_BOSS = 8;
-    public static final int TR_DART = 0, TR_SPIKES = 1, TR_FLAME = 2, TR_CRUSH = 3, TR_CRUMBLE = 4;
+    public static final int TR_DART = 0, TR_SPIKES = 1, TR_FLAME = 2, TR_CRUSH = 3, TR_CRUMBLE = 4, TR_BOOST = 5, TR_SWEEP = 6;
 
     public int nextSlot;
     public final List<Instance> instances = new ArrayList<>();

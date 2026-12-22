@@ -54,6 +54,10 @@ public final class ClientModEvents {
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.ENT_MENOR.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "ent_menor", 1.0f, 1.0f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CUERVO.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "cuervo", 1.0f, 0.3f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CULTISTA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "cultista", 1.0f, 0.5f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.KAIROS.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "kairos", 1.15f, 2.0f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CHISPA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "chispa", 1.0f, 0.4f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CORREDOR.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "corredor", 1.0f, 0.5f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CENTINELA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "centinela", 1.0f, 0.8f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CABALLERO.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "caballero", 1.0f, 0.8f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOM.get(),
                 com.jetvalley.magiaclover.client.render.BroomRenderer::new);

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Portal translúcido y animado. theme 0 = Plantas (verde), 1 = Cuervos (violeta). */
 public class DungeonPortalBlock extends Block {
-    public static final IntegerProperty THEME = IntegerProperty.create("theme", 0, 1);
+    public static final IntegerProperty THEME = IntegerProperty.create("theme", 0, 2);
 
     public DungeonPortalBlock(Properties props) {
         super(props);
@@ -77,12 +77,13 @@ public class DungeonPortalBlock extends Block {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource r) {
         boolean crows = state.getValue(THEME) == 1;
+        boolean bolt = state.getValue(THEME) == 2;
         for (int i = 0; i < 2; i++) {
-            level.addParticle(crows ? ParticleTypes.PORTAL : ParticleTypes.SPORE_BLOSSOM_AIR, pos.getX() + r.nextDouble(), pos.getY() + r.nextDouble(), pos.getZ() + r.nextDouble(),
+            level.addParticle(bolt ? ParticleTypes.ELECTRIC_SPARK : crows ? ParticleTypes.PORTAL : ParticleTypes.SPORE_BLOSSOM_AIR, pos.getX() + r.nextDouble(), pos.getY() + r.nextDouble(), pos.getZ() + r.nextDouble(),
                     (r.nextDouble() - 0.5) * 0.2, 0.1 + r.nextDouble() * 0.2, (r.nextDouble() - 0.5) * 0.2);
         }
         if (r.nextInt(8) == 0) {
-            level.addParticle(crows ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.HAPPY_VILLAGER, pos.getX() + r.nextDouble(), pos.getY() + r.nextDouble(), pos.getZ() + r.nextDouble(), 0, 0.05, 0);
+            level.addParticle(bolt ? ParticleTypes.END_ROD : crows ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.HAPPY_VILLAGER, pos.getX() + r.nextDouble(), pos.getY() + r.nextDouble(), pos.getZ() + r.nextDouble(), 0, 0.05, 0);
         }
     }
 }

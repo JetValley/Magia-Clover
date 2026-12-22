@@ -34,7 +34,9 @@ public final class BossBarOverlay {
             new Theme(new int[]{176, 222, 92}, new int[]{70, 112, 34}, new int[]{8, 24, 12}, new int[]{26, 140, 40}, new int[]{196, 236, 64},
                     new int[]{232, 168, 72}, new int[]{226, 255, 150}, new int[]{14, 60, 20}, new int[]{150, 230, 130}, "\u2766  ", "  \u2766"),
             new Theme(new int[]{176, 168, 232}, new int[]{62, 52, 112}, new int[]{7, 5, 16}, new int[]{150, 18, 52}, new int[]{150, 70, 255},
-                    new int[]{235, 220, 255}, new int[]{232, 226, 255}, new int[]{70, 20, 110}, new int[]{190, 160, 250}, "\u263D  ", "  \u263D")
+                    new int[]{235, 220, 255}, new int[]{232, 226, 255}, new int[]{70, 20, 110}, new int[]{190, 160, 250}, "\u263D  ", "  \u263D"),
+            new Theme(new int[]{130, 215, 255}, new int[]{30, 90, 170}, new int[]{4, 10, 30}, new int[]{40, 150, 255}, new int[]{160, 120, 255},
+                    new int[]{225, 245, 255}, new int[]{210, 240, 255}, new int[]{20, 70, 150}, new int[]{150, 210, 255}, "\u26A1  ", "  \u26A1")
     };
 
     public static void render(GuiGraphics g, int width, int height) {

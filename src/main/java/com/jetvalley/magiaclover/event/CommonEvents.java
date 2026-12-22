@@ -139,6 +139,9 @@ public final class CommonEvents {
             if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.YGGRA_SEED.get()))) {
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 100, 0, true, false, true));
             }
+            if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.KAIROS_SPARK.get()))) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 100, 1, true, false, true));
+            }
             if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MORVATH_PLUME.get()))) {
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 100, 0, true, false, true));
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 100, 0, true, false, true));

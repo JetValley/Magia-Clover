@@ -63,7 +63,20 @@ public final class DungeonBuilder {
             Pal p = new Pal();
             p.theme = theme;
             p.gate = Blocks.IRON_BARS.defaultBlockState();
-            if (theme == 0) {
+            if (theme == 2) {
+                p.floor = Blocks.QUARTZ_BRICKS.defaultBlockState();
+                p.floor2 = Blocks.WAXED_OXIDIZED_COPPER.defaultBlockState();
+                p.wall = Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState();
+                p.wall2 = Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState();
+                p.wall3 = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+                p.pillar = Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState();
+                p.ceil = Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState();
+                p.light = Blocks.SEA_LANTERN.defaultBlockState();
+                p.trim = Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState();
+                p.crumble = Blocks.CYAN_TERRACOTTA.defaultBlockState();
+                p.brazier = Blocks.SEA_LANTERN.defaultBlockState();
+                p.soft = Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState();
+            } else if (theme == 0) {
                 p.floor = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
                 p.floor2 = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
                 p.wall = Blocks.STONE_BRICKS.defaultBlockState();
@@ -321,6 +334,8 @@ public final class DungeonBuilder {
                     set(j, x, y, z, Blocks.HANGING_ROOTS.defaultBlockState());
                     set(j, x, y - 1, z, Blocks.HANGING_ROOTS.defaultBlockState());
                 }
+            } else if (j.p.theme == 2) {
+                set(j, x, y, z, Blocks.LIGHTNING_ROD.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
             } else {
                 set(j, x, y, z, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
             }
@@ -336,6 +351,8 @@ public final class DungeonBuilder {
                 if (j.r.nextInt(3) == 0) {
                     set(j, x, j.by, z, Blocks.MOSS_CARPET.defaultBlockState());
                 }
+            } else if (j.p.theme == 2) {
+                set(j, x, j.by - 1, z, j.r.nextBoolean() ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : Blocks.WAXED_EXPOSED_CUT_COPPER.defaultBlockState());
             } else {
                 set(j, x, j.by - 1, z, j.r.nextBoolean() ? Blocks.BLACKSTONE.defaultBlockState() : Blocks.GILDED_BLACKSTONE.defaultBlockState());
                 if (j.r.nextInt(4) == 0) {
@@ -360,6 +377,8 @@ public final class DungeonBuilder {
     private static void plan(Job j) {
         if (j.in.theme == 0) {
             ForestBuilder.plan(j);
+        } else if (j.in.theme == 2) {
+            SpeedBuilder.plan(j);
         } else {
             CrowBuilder.plan(j);
         }
@@ -678,6 +697,8 @@ public final class DungeonBuilder {
                         if (p.theme == 0) {
                             set(j, cx + dx, j.by + ch - 1, zc + dz, Blocks.HANGING_ROOTS.defaultBlockState());
                             set(j, cx + dx, j.by + ch - 2, zc + dz, Blocks.HANGING_ROOTS.defaultBlockState());
+                        } else if (p.theme == 2) {
+                            set(j, cx + dx, j.by + ch - 1, zc + dz, Blocks.LIGHTNING_ROD.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
                         } else {
                             set(j, cx + dx, j.by + ch - 1, zc + dz, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
                         }
@@ -707,6 +728,8 @@ public final class DungeonBuilder {
             int x = cx + (int) Math.round(Math.cos(a) * d), z = zc + (int) Math.round(Math.sin(a) * d);
             if (p.theme == 0) {
                 set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : Blocks.MOSS_CARPET.defaultBlockState());
+            } else if (p.theme == 2) {
+                set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.LIGHTNING_ROD.defaultBlockState() : Blocks.LIGHT_BLUE_CARPET.defaultBlockState());
             } else {
                 set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.BLACK_CARPET.defaultBlockState());
             }
@@ -732,7 +755,16 @@ public final class DungeonBuilder {
     static void spawnBoss(Job j, BlockPos pos, int zc) {
         ServerLevel lv = j.lv;
         lv.getChunk(pos);
-        if (j.p.theme == 0) {
+        if (j.p.theme == 2) {
+            com.jetvalley.magiaclover.entity.KairosEntity b = ModEntities.KAIROS.get().create(lv);
+            if (b != null) {
+                b.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
+                b.setArena(new BlockPos(j.cx, j.by, zc), ARENA_R, j.by - 1, j.in.id);
+                b.setDormant(true);
+                b.setPersistenceRequired();
+                lv.addFreshEntity(b);
+            }
+        } else if (j.p.theme == 0) {
             YggraEntity b = ModEntities.YGGRA.get().create(lv);
             if (b != null) {
                 b.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);

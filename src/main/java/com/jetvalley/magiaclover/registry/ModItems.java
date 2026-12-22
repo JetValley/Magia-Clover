@@ -45,6 +45,18 @@ public final class ModItems {
     public static final RegistryObject<Item> MIDNIGHT_FEATHER = ITEMS.register("pluma_medianoche",
             () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
 
+    public static final RegistryObject<Item> LIGHTNING_ESSENCE = ITEMS.register("esencia_relampago",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    /** Reliquia de Kairós: velocidad constante mientras la llevas en el inventario. */
+    public static final RegistryObject<Item> KAIROS_SPARK = ITEMS.register("chispa_kairos",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
     /** Reliquia de Yggra: regeneración constante mientras la llevas en el inventario. */
     public static final RegistryObject<Item> YGGRA_SEED = ITEMS.register("semilla_yggra",
             () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)) {

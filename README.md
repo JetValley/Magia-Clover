@@ -3,6 +3,15 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.13.0
+
+- **Mazmorra de Godspeed completa** (dimensión `velocidad`): circuito flotante de cuarzo y cobre con 9 salas (hangar, carril de impulso, arena, circuito de saltos, centinela, galería del trueno, descanso, pista de aceleración y arena del jefe). Ruina de entrada en el overworld y portal de salida.
+- **Trampas de velocidad**: pads de impulso (Velocidad IV + lanzamiento) y pulsos eléctricos que barren el carril (salta o corre para esquivarlos).
+- **Mobs nuevos**: Chispa Veloz, Corredor Eléctrico, Centinela del Trueno (mini-jefe).
+- **Jefe KAIRÓS, EL CORREDOR ETERNO** con varias fases y ataques (dash, ráfaga, circuito, overdrive...). Nunca suelta un grimorio de 4 tréboles.
+- Reliquias: Esencia de Relámpago y Chispa de Kairós (Velocidad II en el inventario).
+- Rayo Cinético: animación de carga más rápida, un único círculo a los pies, saltos laterales más cortos y postimágenes más grandes (ya no más pequeñas que el jugador).
+
 ## Novedades de la v0.12.2
 
 - Godspeed: el Agarre Downslam ya no se encima con el secreto en el árbol; las imágenes residuales tienen el tamaño exacto del jugador.

@@ -44,6 +44,13 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CULTISTA = mob("cultista_corvino", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CULTISTA, 0.7f, 2.1f);
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CABALLERO = mob("caballero_cuervo", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CABALLERO, 1.0f, 3.9f);
 
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CHISPA = mob("chispa_veloz", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CHISPA, 0.7f, 1.6f);
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CORREDOR = mob("corredor_electrico", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CORREDOR, 0.7f, 2.1f);
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CENTINELA = mob("centinela_trueno", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CENTINELA, 1.0f, 3.9f);
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.KairosEntity>> KAIROS = ENTITIES.register("kairos",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.KairosEntity>of(com.jetvalley.magiaclover.entity.KairosEntity::new, MobCategory.MONSTER)
+                    .sized(3.0f, 7.0f).clientTrackingRange(32).updateInterval(1).fireImmune().build("kairos"));
+
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.YggraEntity>> YGGRA = ENTITIES.register("yggra",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.YggraEntity>of(com.jetvalley.magiaclover.entity.YggraEntity::new, MobCategory.MONSTER)
                     .sized(5.4f, 12.5f).clientTrackingRange(32).updateInterval(1).fireImmune().build("yggra"));

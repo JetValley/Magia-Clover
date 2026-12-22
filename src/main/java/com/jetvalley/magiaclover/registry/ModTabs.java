@@ -29,6 +29,8 @@ public final class ModTabs {
                         output.accept(ModItems.MIDNIGHT_FEATHER.get());
                         output.accept(ModItems.YGGRA_SEED.get());
                         output.accept(ModItems.MORVATH_PLUME.get());
+                        output.accept(ModItems.LIGHTNING_ESSENCE.get());
+                        output.accept(ModItems.KAIROS_SPARK.get());
                         output.accept(ModItems.DUNGEON_PORTAL_ITEM.get());
                         for (BookType type : BookType.values()) {
                             output.accept(GrimoireItem.make(type, 3));

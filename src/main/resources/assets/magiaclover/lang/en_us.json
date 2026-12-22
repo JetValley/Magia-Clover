@@ -108,5 +108,11 @@
   "spell.magiaclover.torbellino_godspeed.desc": "Ultimate: corres en círculos a una velocidad imposible y creas un torbellino azul colosal que arrastra, golpea miles de veces y lanza por los aires a todos los enemigos de la zona.",
   "subtitles.magiaclover.gs_boom": "Estampido sónico",
   "subtitles.magiaclover.gs_zap": "Chisporrotean rayos",
-  "subtitles.magiaclover.gs_theme": "Suena una canción épica"
+  "subtitles.magiaclover.gs_theme": "Suena una canción épica",
+  "item.magiaclover.esencia_relampago": "Lightning Essence",
+  "item.magiaclover.chispa_kairos": "Spark of Kairos",
+  "entity.magiaclover.chispa_veloz": "Swift Spark",
+  "entity.magiaclover.corredor_electrico": "Electric Runner",
+  "entity.magiaclover.centinela_trueno": "Thunder Sentinel",
+  "entity.magiaclover.kairos": "Kairos, the Eternal Runner"
 }

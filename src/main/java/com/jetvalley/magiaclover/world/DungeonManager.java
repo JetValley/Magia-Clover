@@ -49,7 +49,13 @@ import java.util.Map;
 public final class DungeonManager {
     public static final ResourceKey<Level> DIM = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "mazmorra"));
     public static final ResourceKey<Level> DIM_FOREST = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "bosque"));
+    public static final ResourceKey<Level> DIM_SPEED = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "velocidad"));
     public static final int REGION = 384;
+
+    /** Tema de una dimensión de mazmorra: 0 bosque, 1 catedral, 2 circuito relámpago. */
+    public static int dimTheme(ResourceKey<Level> k) {
+        return k == DIM_FOREST ? 0 : k == DIM_SPEED ? 2 : 1;
+    }
 
     /** Las escobas solo se permiten en mazmorras especiales (temas 2 en adelante); las de Plantas y Cuervos no. */
     public static boolean broomsAllowed(ServerPlayer sp) {
@@ -61,11 +67,11 @@ public final class DungeonManager {
     }
 
     public static boolean isDungeonDim(ResourceKey<Level> k) {
-        return k == DIM || k == DIM_FOREST;
+        return k == DIM || k == DIM_FOREST || k == DIM_SPEED;
     }
 
     public static ServerLevel dimFor(MinecraftServer server, int theme) {
-        return server.getLevel(theme == 0 ? DIM_FOREST : DIM);
+        return server.getLevel(theme == 0 ? DIM_FOREST : theme == 2 ? DIM_SPEED : DIM);
     }
     private static final Map<Integer, DungeonBuilder.Job> JOBS = new HashMap<>();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -121,7 +127,7 @@ public final class DungeonManager {
         BlockPos s = in.spawn;
         sp.teleportTo(dl, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, 0, 0);
         sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 4));
-        sp.displayClientMessage(Component.literal(in.theme == 0 ? "§a✦ Jardín Corrupto §7— el bosque recuerda..." : "§5✦ Catedral de la Noche Larga §7— mil ojos te observan..."), true);
+        sp.displayClientMessage(Component.literal(in.theme == 0 ? "§a✦ Jardín Corrupto §7— el bosque recuerda..." : in.theme == 2 ? "§b⚡ Circuito Relámpago §7— no parpadees..." : "§5✦ Catedral de la Noche Larga §7— mil ojos te observan..."), true);
     }
 
     public static void leave(ServerPlayer sp, int id) {
@@ -185,6 +191,7 @@ public final class DungeonManager {
 
     public static void beginExpel(ServerPlayer sp) {
         boolean forest = sp.level().dimension() == DIM_FOREST;
+        boolean speed = sp.level().dimension() == DIM_SPEED;
         sp.getPersistentData().putInt("magia_expel", EXPEL_TICKS);
         sp.setHealth(Math.max(4.0f, sp.getMaxHealth() * 0.3f));
         sp.removeAllEffects();
@@ -196,10 +203,10 @@ public final class DungeonManager {
         sp.setDeltaMovement(0, 0, 0);
         sp.hurtMarked = true;
         sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(8, 55, 25));
-        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(forest ? "§2El bosque te devuelve a la tierra..." : "§5La noche te escupe de su catedral...")));
-        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal((forest ? "§a§l" : "§4§l") + eggTitle(sp.level().random.nextInt(100)))));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(forest ? "§2El bosque te devuelve a la tierra..." : speed ? "§bEl circuito te expulsa, demasiado lento..." : "§5La noche te escupe de su catedral...")));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal((forest ? "§a§l" : speed ? "§b§l" : "§4§l") + eggTitle(sp.level().random.nextInt(100)))));
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 1.6f, 0.5f);
-        sp.level().playSound(null, sp.blockPosition(), forest ? SoundEvents.WITHER_AMBIENT : SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.2f, 0.5f);
+        sp.level().playSound(null, sp.blockPosition(), forest ? SoundEvents.WITHER_AMBIENT : speed ? SoundEvents.LIGHTNING_BOLT_THUNDER : SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.2f, 0.5f);
     }
 
     public static void tickExpel(ServerPlayer sp) {
@@ -208,6 +215,7 @@ public final class DungeonManager {
             return;
         }
         boolean forest = sp.level().dimension() == DIM_FOREST;
+        boolean speed = sp.level().dimension() == DIM_SPEED;
         sp.getPersistentData().putInt("magia_expel", left - 1);
         if (sp.getHealth() < 4.0f) {
             sp.setHealth(4.0f);
@@ -224,14 +232,16 @@ public final class DungeonManager {
             double a = (EXPEL_TICKS - left) * 0.35 + i * Math.PI * 2 / 3;
             double rad = 2.4 - prog * 1.8;
             double x = sp.getX() + Math.cos(a) * rad, z = sp.getZ() + Math.sin(a) * rad, y = sp.getY() + prog * 2.4 + i * 0.3;
-            if (forest) {
+            if (speed) {
+                lv.sendParticles(i == 0 ? ParticleTypes.ELECTRIC_SPARK : i == 1 ? ParticleTypes.END_ROD : ParticleTypes.GLOW, x, y, z, 2, 0.05, 0.05, 0.05, 0.02);
+            } else if (forest) {
                 lv.sendParticles(i == 0 ? ParticleTypes.CHERRY_LEAVES : i == 1 ? ParticleTypes.FALLING_SPORE_BLOSSOM : ParticleTypes.COMPOSTER, x, y, z, 2, 0.05, 0.05, 0.05, 0.02);
             } else {
                 lv.sendParticles(i == 0 ? ParticleTypes.SOUL : i == 1 ? ParticleTypes.WHITE_ASH : ParticleTypes.SQUID_INK, x, y, z, 2, 0.05, 0.05, 0.05, 0.02);
             }
         }
         if (left == 50) {
-            lv.playSound(null, sp.blockPosition(), forest ? SoundEvents.AZALEA_LEAVES_BREAK : SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.5f, 0.6f);
+            lv.playSound(null, sp.blockPosition(), forest ? SoundEvents.AZALEA_LEAVES_BREAK : speed ? SoundEvents.LIGHTNING_BOLT_IMPACT : SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 1.5f, 0.6f);
         }
         if (left == 1) {
             finishExpel(sp, forest);
@@ -323,6 +333,7 @@ public final class DungeonManager {
         ExitPortals.tick(server);
         tickDim(server, dimFor(server, 0), 0, d, t);
         tickDim(server, dimFor(server, 1), 1, d, t);
+        tickDim(server, dimFor(server, 2), 2, d, t);
         if (t % 100 == 50) {
             scanRuins(server, d);
         }
@@ -391,8 +402,10 @@ public final class DungeonManager {
     private static void tickInstance(ServerLevel dl, DungeonData d, DungeonData.Instance in, List<ServerPlayer> ps, long t) {
         for (DungeonData.Trap tr : in.traps) {
             boolean near = false;
+            double tcx = tr.type == DungeonData.TR_SWEEP ? tr.x + tr.a / 2.0 : tr.x, tcz = tr.type == DungeonData.TR_SWEEP ? tr.z + tr.b / 2.0 : tr.z;
+            double trr = tr.type == DungeonData.TR_SWEEP ? 34 + tr.b / 2.0 : 34;
             for (ServerPlayer p : ps) {
-                if (Math.abs(p.getX() - tr.x) < 34 && Math.abs(p.getZ() - tr.z) < 34) {
+                if (Math.abs(p.getX() - tcx) < trr && Math.abs(p.getZ() - tcz) < trr) {
                     near = true;
                     break;
                 }
@@ -411,6 +424,8 @@ public final class DungeonManager {
                     double x = p.getX() + (rn.nextDouble() - 0.5) * 36, y = p.getY() + rn.nextDouble() * 12 - 2, z = p.getZ() + (rn.nextDouble() - 0.5) * 36;
                     if (in.theme == 0) {
                         dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.FALLING_SPORE_BLOSSOM : ParticleTypes.END_ROD, x, y, z, 1, 0.2, 0.2, 0.2, 0.01);
+                    } else if (in.theme == 2) {
+                        dl.sendParticles(rn.nextInt(4) == 0 ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK, x, y, z, 1, 0.3, 0.3, 0.3, 0.05);
                     } else {
                         dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.SOUL : ParticleTypes.WHITE_ASH, x, y, z, 2, 0.5, 0.4, 0.5, 0.01);
                     }
@@ -429,7 +444,7 @@ public final class DungeonManager {
                         dl.sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.8, p.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
                     }
                 }
-                dl.sendParticles(in.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.SOUL_FIRE_FLAME, rp.getX() + 0.5, rp.getY() + 0.3, rp.getZ() + 0.5, 12, 3, 0.1, 3, 0.01);
+                dl.sendParticles(in.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : in.theme == 2 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.SOUL_FIRE_FLAME, rp.getX() + 0.5, rp.getY() + 0.3, rp.getZ() + 0.5, 12, 3, 0.1, 3, 0.01);
             }
         }
     }
@@ -594,6 +609,73 @@ public final class DungeonManager {
                     }
                 }
             }
+            case DungeonData.TR_BOOST -> {
+                // placa de impulso: lanza hacia delante con velocidad
+                AABB pad = new AABB(tr.x, tr.y - 0.2, tr.z, tr.x + tr.a, tr.y + 1.2, tr.z + tr.b);
+                if (t % 4 == 0) {
+                    dl.sendParticles(ParticleTypes.ELECTRIC_SPARK, tr.x + dl.random.nextDouble() * tr.a, tr.y + 0.15, tr.z + dl.random.nextDouble() * tr.b, 3, 0.1, 0.1, 0.1, 0.05);
+                    dl.sendParticles(ParticleTypes.END_ROD, tr.x + tr.a / 2.0 + tr.dx * (t % 12) * 0.2, tr.y + 0.3, tr.z + tr.b / 2.0 + tr.dz * (t % 12) * 0.2, 1, 0.3, 0, 0.3, 0.0);
+                }
+                for (ServerPlayer p : ps) {
+                    if (!p.isAlive() || p.isSpectator() || !p.getBoundingBox().intersects(pad)) {
+                        continue;
+                    }
+                    long last = p.getPersistentData().getLong("magia_boost");
+                    if (t - last < 14) {
+                        continue;
+                    }
+                    p.getPersistentData().putLong("magia_boost", t);
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 70, 3, false, false, true));
+                    p.setDeltaMovement(tr.dx * 1.5, 0.52, tr.dz * 1.5);
+                    p.hurtMarked = true;
+                    p.fallDistance = 0;
+                    dl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.BLOCKS, 0.7f, 2.0f);
+                    dl.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 1.0f, 1.4f);
+                    dl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 0.2, p.getZ(), 30, 0.4, 0.2, 0.4, 0.4);
+                    dl.sendParticles(ParticleTypes.FLASH, p.getX(), p.getY() + 0.5, p.getZ(), 1, 0, 0, 0, 0);
+                }
+            }
+            case DungeonData.TR_SWEEP -> {
+                // pulso eléctrico que barre el pasillo a ras de suelo: salta o corre más rápido que él
+                int period = 110;
+                long ct = (t + tr.phase) % period;
+                double speed = 1.7;
+                double dur = tr.b / speed;
+                if (ct < 30) {
+                    if (ct % 3 == 0) {
+                        for (int i = 0; i < tr.a; i += 2) {
+                            dl.sendParticles(new DustParticleOptions(new Vector3f(0.35f, 0.8f, 1.0f), 1.4f), tr.x + i + 0.5, tr.y + 0.15, tr.z + 0.5, 1, 0.1, 0.05, 0.1, 0);
+                        }
+                    }
+                    if (ct == 14 && anyNear(ps, tr.x + tr.a / 2.0, tr.y, tr.z + tr.b / 2.0, 34 + tr.b / 2.0)) {
+                        dl.playSound(null, tr.x + tr.a / 2.0, tr.y, tr.z + 2, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0f, 2.0f);
+                    }
+                } else if (ct < 30 + dur + 1) {
+                    double pos = tr.z + (ct - 30) * speed;
+                    double prev = pos - speed;
+                    if (ct == 30) {
+                        dl.playSound(null, tr.x + tr.a / 2.0, tr.y, tr.z + 2, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 1.6f, 1.6f);
+                    }
+                    for (int i = 0; i < tr.a; i++) {
+                        dl.sendParticles(ParticleTypes.ELECTRIC_SPARK, tr.x + i + 0.5, tr.y + 0.2, pos, 3, 0.1, 0.2, 0.6, 0.05);
+                        dl.sendParticles(new DustParticleOptions(new Vector3f(0.35f, 0.8f, 1.0f), 1.8f), tr.x + i + 0.5, tr.y + 0.3, pos, 3, 0.15, 0.3, 0.5, 0);
+                        if (i % 2 == 0) {
+                            dl.sendParticles(ParticleTypes.END_ROD, tr.x + i + 0.5, tr.y + 0.5, pos, 1, 0.1, 0.3, 0.2, 0.0);
+                        }
+                    }
+                    AABB band = new AABB(tr.x, tr.y - 0.3, Math.min(prev, pos) - 0.8, tr.x + tr.a, tr.y + 0.9, Math.max(prev, pos) + 0.8);
+                    for (ServerPlayer p : dl.getEntitiesOfClass(ServerPlayer.class, band)) {
+                        if (p.isCreative() || p.isSpectator() || !p.onGround()) {
+                            continue;
+                        }
+                        p.hurt(dl.damageSources().lightningBolt(), 7);
+                        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
+                        p.setDeltaMovement(p.getDeltaMovement().add(0, 0.45, 0));
+                        p.hurtMarked = true;
+                        dl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.8, 0.4, 0.5);
+                    }
+                }
+            }
             default -> {
             }
         }
@@ -637,7 +719,7 @@ public final class DungeonManager {
     }
 
     private static void setGates(ServerLevel dl, DungeonData.Room r, boolean closed) {
-        int theme = dl.dimension() == DIM_FOREST ? 0 : 1;
+        int theme = dimTheme(dl.dimension());
         for (int[] g : r.gates) {
             fillRect(dl, g, closed ? gateBlock(theme) : AIR);
         }
@@ -859,9 +941,10 @@ public final class DungeonManager {
     private static void spawnWave(ServerLevel dl, DungeonData.Instance in, int idx, DungeonData.Room r, int n) {
         String tag = tagOf(in, idx);
         boolean plants = in.theme == 0;
-        EntityType<DungeonMobEntity> melee = (plants ? ModEntities.BROTE : ModEntities.CUERVO).get();
-        EntityType<DungeonMobEntity> ranged = (plants ? ModEntities.ESPORA : ModEntities.CULTISTA).get();
-        EntityType<DungeonMobEntity> mini = (plants ? ModEntities.ENT_MENOR : ModEntities.CABALLERO).get();
+        boolean spd = in.theme == 2;
+        EntityType<DungeonMobEntity> melee = (spd ? ModEntities.CHISPA : plants ? ModEntities.BROTE : ModEntities.CUERVO).get();
+        EntityType<DungeonMobEntity> ranged = (spd ? ModEntities.CORREDOR : plants ? ModEntities.ESPORA : ModEntities.CULTISTA).get();
+        EntityType<DungeonMobEntity> mini = (spd ? ModEntities.CENTINELA : plants ? ModEntities.ENT_MENOR : ModEntities.CABALLERO).get();
         switch (r.type) {
             case DungeonData.T_COMBAT -> {
                 int w = r.wave;
@@ -872,7 +955,7 @@ public final class DungeonManager {
                     spawnMob(dl, ranged, r, tag, n, false);
                 }
                 if (w == 3) {
-                    spawnMob(dl, plants ? ModEntities.CULTISTA.get() : ModEntities.BROTE.get(), r, tag, n, false);
+                    spawnMob(dl, spd ? ModEntities.CORREDOR.get() : plants ? ModEntities.CULTISTA.get() : ModEntities.BROTE.get(), r, tag, n, false);
                 }
             }
             case DungeonData.T_MINI -> {
@@ -883,10 +966,10 @@ public final class DungeonManager {
             }
             case DungeonData.T_PIT -> {
                 for (int i = 0; i < 3 + n; i++) {
-                    spawnMob(dl, plants ? ModEntities.ESPORA.get() : ModEntities.CUERVO.get(), r, tag, n, false);
+                    spawnMob(dl, spd ? ModEntities.CHISPA.get() : plants ? ModEntities.ESPORA.get() : ModEntities.CUERVO.get(), r, tag, n, false);
                 }
                 for (int i = 0; i < 2; i++) {
-                    spawnMob(dl, plants ? ModEntities.BROTE.get() : ModEntities.CULTISTA.get(), r, tag, n, false);
+                    spawnMob(dl, spd ? ModEntities.CORREDOR.get() : plants ? ModEntities.BROTE.get() : ModEntities.CULTISTA.get(), r, tag, n, false);
                 }
             }
             case DungeonData.T_GAUNT -> {
@@ -939,7 +1022,7 @@ public final class DungeonManager {
             }
             dl.addFreshEntity(m);
             dl.sendParticles(ParticleTypes.POOF, x, y + 0.6, z, 14, 0.3, 0.5, 0.3, 0.05);
-            dl.sendParticles(m.kind.theme == 1 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.COMPOSTER, x, y + 0.6, z, 14, 0.3, 0.6, 0.3, 0.04);
+            dl.sendParticles(m.kind.theme == 3 ? ParticleTypes.ELECTRIC_SPARK : m.kind.theme == 1 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.COMPOSTER, x, y + 0.6, z, 14, 0.3, 0.6, 0.3, 0.04);
             return;
         }
     }
@@ -987,7 +1070,7 @@ public final class DungeonManager {
             loot.add(new ItemStack(ModItems.ANCIENT_PAGE.get(), 1 + r.nextInt(2 * tier)));
         }
         if (r.nextInt(100) < 15 + tier * 20) {
-            loot.add(new ItemStack(theme == 0 ? ModItems.ROOT_ESSENCE.get() : ModItems.MIDNIGHT_FEATHER.get(), 1 + r.nextInt(tier)));
+            loot.add(new ItemStack(theme == 0 ? ModItems.ROOT_ESSENCE.get() : theme == 2 ? ModItems.LIGHTNING_ESSENCE.get() : ModItems.MIDNIGHT_FEATHER.get(), 1 + r.nextInt(tier)));
         }
         if (r.nextInt(100) < 10 * tier) {
             loot.add(new ItemStack(Items.GOLDEN_APPLE));
@@ -1024,7 +1107,11 @@ public final class DungeonManager {
             return null;
         }
         long key = ((long) rx << 32) ^ (rz & 0xffffffffL);
-        return new Candidate(new BlockPos(x, 0, z), r.nextInt(2), key);
+        int th = r.nextInt(2);
+        if (r.nextFloat() < 0.34f) {
+            th = 2;
+        }
+        return new Candidate(new BlockPos(x, 0, z), th, key);
     }
 
     public static Candidate nearestRuin(ServerLevel ow, BlockPos from) {

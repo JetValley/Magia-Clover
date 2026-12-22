@@ -83,10 +83,12 @@ public final class MagiaCommand {
                         }))
                         .then(Commands.literal("ruina")
                                 .then(Commands.literal("plantas").executes(ctx -> buildRuin(ctx.getSource(), 0)))
-                                .then(Commands.literal("cuervos").executes(ctx -> buildRuin(ctx.getSource(), 1))))
+                                .then(Commands.literal("cuervos").executes(ctx -> buildRuin(ctx.getSource(), 1)))
+                                .then(Commands.literal("godspeed").executes(ctx -> buildRuin(ctx.getSource(), 2))))
                         .then(Commands.literal("entrar")
                                 .then(Commands.literal("plantas").executes(ctx -> enterDungeon(ctx.getSource(), 0)))
-                                .then(Commands.literal("cuervos").executes(ctx -> enterDungeon(ctx.getSource(), 1))))
+                                .then(Commands.literal("cuervos").executes(ctx -> enterDungeon(ctx.getSource(), 1)))
+                                .then(Commands.literal("godspeed").executes(ctx -> enterDungeon(ctx.getSource(), 2))))
                         .then(Commands.literal("salir").executes(ctx -> {
                             var pl = ctx.getSource().getPlayerOrException();
                             com.jetvalley.magiaclover.world.DungeonManager.leave(pl, Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));

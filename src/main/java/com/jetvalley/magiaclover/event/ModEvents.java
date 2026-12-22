@@ -25,6 +25,14 @@ public final class ModEvents {
         event.put(com.jetvalley.magiaclover.registry.ModEntities.ENT_MENOR.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.ENT_MENOR).build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.CUERVO.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CUERVO).build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.CULTISTA.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CULTISTA).build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.KAIROS.get(), com.jetvalley.magiaclover.entity.KairosEntity.attributes().build());
+        for (var pair : new Object[][]{{com.jetvalley.magiaclover.registry.ModEntities.CHISPA, com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CHISPA},
+                {com.jetvalley.magiaclover.registry.ModEntities.CORREDOR, com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CORREDOR},
+                {com.jetvalley.magiaclover.registry.ModEntities.CENTINELA, com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CENTINELA}}) {
+            @SuppressWarnings("unchecked")
+            var reg = (net.minecraftforge.registries.RegistryObject<net.minecraft.world.entity.EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>>) pair[0];
+            event.put(reg.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes((com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind) pair[1]).build());
+        }
         event.put(com.jetvalley.magiaclover.registry.ModEntities.CABALLERO.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CABALLERO).build());
     }
 

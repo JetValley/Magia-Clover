@@ -368,6 +368,18 @@ public final class GodspeedFx {
                 ghost(e.getKey(), pos, ent.getYRot(), 1, 10, R.nextFloat(), 0);
             }
         }
+        // estela: correr sobre el agua (el servidor hace lo mismo)
+        Aura mine = mc.player == null ? null : AURAS.get(mc.player.getId());
+        if (mine != null && mine.mode == 0 && !mc.player.isShiftKeyDown()) {
+            double top = com.jetvalley.magiaclover.magic.spells.GodspeedSpells.waterSurface(lv, mc.player);
+            if (top > Double.NEGATIVE_INFINITY) {
+                Vec3 v = mc.player.getDeltaMovement();
+                mc.player.setPos(mc.player.getX(), top, mc.player.getZ());
+                mc.player.setDeltaMovement(v.x, 0, v.z);
+                mc.player.setOnGround(true);
+                mc.player.fallDistance = 0;
+            }
+        }
         // cámara lenta del lanzador: motas suspendidas
         if (slowEnd > clock && mc.player != null && clock % 2 == 0) {
             for (int i = 0; i < 2; i++) {
@@ -993,7 +1005,7 @@ public final class GodspeedFx {
                 ps.pushPose();
                 ps.translate(g.pos.x - cam.x, g.pos.y - cam.y, g.pos.z - cam.z);
                 ps.mulPose(Axis.YP.rotationDegrees(180f - g.yaw));
-                float sc = pass == 0 ? 1f : 1.07f;
+                float sc = (pass == 0 ? 1f : 1.025f) * 0.9375f;
                 ps.scale(-sc, -sc, sc);
                 ps.translate(0, -1.501f, 0);
                 VertexConsumer vc = pass == 0 ? main.getBuffer(RenderType.entityTranslucent(g.skin))

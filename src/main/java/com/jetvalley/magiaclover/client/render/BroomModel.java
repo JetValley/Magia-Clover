@@ -31,6 +31,7 @@ public final class BroomModel {
 
     static {
         register(BookType.PLANTAS, BroomModel::vines);
+        register(BookType.GODSPEED, BroomModel::bolts);
     }
 
     public static void register(BookType type, Decorator decorator) {
@@ -100,6 +101,40 @@ public final class BroomModel {
             float z = 0.7f - i * 0.45f;
             SpellFx.drawFlower(src, m, new Vector3f(i % 2 == 0 ? 0.05f : -0.05f, 0.075f, z), new Vector3f(0, 1, 0), 0.055f,
                     1f, t, seed + i * 3.1f, i % 3, 1f, 0.15f);
+        }
+    }
+
+    /** Rayos azure que recorren la escoba Godspeed. */
+    private static void bolts(MultiBufferSource.BufferSource src, Matrix4f m, float t, int seed) {
+        VertexConsumer vc = src.getBuffer(FxRenderTypes.additive(new ResourceLocation(MagiaClover.MODID, "textures/fx/gs_bolt.png")));
+        for (int k = 0; k < 4; k++) {
+            java.util.Random r = new java.util.Random(seed * 31L + k * 7L + (int) (t / 2));
+            int n = 7;
+            float[] px = new float[n + 1];
+            float[] py = new float[n + 1];
+            float[] pz = new float[n + 1];
+            float ang = k * 1.57f + t * 0.08f;
+            for (int i = 0; i <= n; i++) {
+                float f = i / (float) n;
+                pz[i] = 0.95f - f * 2.1f;
+                float rad = 0.05f + 0.14f * f * (0.5f + r.nextFloat());
+                px[i] = (float) Math.cos(ang + f * 2f) * rad;
+                py[i] = (float) Math.sin(ang + f * 2f) * rad;
+            }
+            for (int plane = 0; plane < 2; plane++) {
+                float w = 0.035f;
+                for (int i = 0; i < n; i++) {
+                    float ox = plane == 0 ? w : 0;
+                    float oy = plane == 0 ? 0 : w;
+                    float u0 = i / (float) n;
+                    float u1 = (i + 1) / (float) n;
+                    float a = 0.9f * (1f - i / (float) n * 0.5f);
+                    vc.vertex(m, px[i] - ox, py[i] - oy, pz[i]).color(0.35f, 0.85f, 1f, a).uv(u0, 0).endVertex();
+                    vc.vertex(m, px[i] + ox, py[i] + oy, pz[i]).color(0.35f, 0.85f, 1f, a).uv(u0, 1).endVertex();
+                    vc.vertex(m, px[i + 1] + ox, py[i + 1] + oy, pz[i + 1]).color(0.35f, 0.85f, 1f, a).uv(u1, 1).endVertex();
+                    vc.vertex(m, px[i + 1] - ox, py[i + 1] - oy, pz[i + 1]).color(0.35f, 0.85f, 1f, a).uv(u1, 0).endVertex();
+                }
+            }
         }
     }
 

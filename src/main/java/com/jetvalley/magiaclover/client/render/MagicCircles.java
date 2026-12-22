@@ -243,7 +243,7 @@ public final class MagicCircles {
         c.roll = 0;
         c.pos = eye.add(look.scale(1.6)).add(0, -0.15, 0);
         c.radius = (0.55f + 0.65f * holdFrac) * grow;
-        float fp = Minecraft.getInstance().options.getCameraType().isFirstPerson() ? 0.22f : 1f;
+        float fp = Minecraft.getInstance().options.getCameraType().isFirstPerson() ? 0.15f : 1f;
         drawCircle(c, ps, buffers, cam, t, 1f * fp, 1);
         Circle c2 = new Circle();
         c2.book = holdBook;
@@ -302,7 +302,7 @@ public final class MagicCircles {
             float sc = c.radius * appear(c, partial);
             float al = alpha(c, partial);
             if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && c.follow == Minecraft.getInstance().player) {
-                al *= 0.25f;
+                al *= 0.17f;
             }
             if (al <= 0.01f) {
                 continue;

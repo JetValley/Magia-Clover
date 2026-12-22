@@ -429,7 +429,7 @@ public final class GodspeedSpells {
         ServerLevel level = player.serverLevel();
         final int duration = 160;
         final float pow = pow(player, magic);
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 4));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 9, false, false, true));
         fx(level, "gs_aura", player.position(), new Vec3(0, 0, 0), duration, player.getId());
         sound(level, player.position(), ModSounds.GS_BOOM.get(), 1.0f, 1.2f);
         final Set<UUID> seen = new HashSet<>();
@@ -438,11 +438,11 @@ public final class GodspeedSpells {
             double moved = pos.distanceTo(last[0]);
             last[0] = pos;
             walkOnWater(lv, player);
-            if (age % 3 == 0 && moved > 0.6) {
+            if (age % 2 == 0 && moved > 0.12) {
                 lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y + 0.2, pos.z, 6, 0.4, 0.1, 0.4, 0.2);
-                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(1.8),
+                for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(2.2, 0.6, 2.2),
                         x -> MagicUtil.canHurt(x, player))) {
-                    hit(player, lv, e, 2.6f * pow, false);
+                    hit(player, lv, e, 3.2f * pow, false);
                     scored(player, seen, e);
                     e.push(0, 0.2, 0);
                     e.hurtMarked = true;
@@ -455,18 +455,32 @@ public final class GodspeedSpells {
         return cd(player, def.cooldown);
     }
 
-    /** Hielo escarchado temporal bajo los pies sobre el agua (se derrite solo). */
+    /** Corre sobre el agua sin crear hielo: se mantiene el jugador en la superficie (el cliente hace lo mismo). */
     private static void walkOnWater(ServerLevel lv, ServerPlayer p) {
-        BlockPos base = p.blockPosition().below();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                BlockPos q = base.offset(dx, 0, dz);
-                if (lv.getBlockState(q).is(Blocks.WATER) && lv.getFluidState(q).isSource() && lv.getBlockState(q.above()).isAir()) {
-                    lv.setBlockAndUpdate(q, Blocks.FROSTED_ICE.defaultBlockState());
-                    lv.scheduleTick(q, Blocks.FROSTED_ICE, Mth.nextInt(lv.random, 20, 40));
+        double top = waterSurface(lv, p);
+        if (top > Double.NEGATIVE_INFINITY && !p.isShiftKeyDown()) {
+            Vec3 v = p.getDeltaMovement();
+            p.setPos(p.getX(), top, p.getZ());
+            p.setDeltaMovement(v.x, 0, v.z);
+            p.setOnGround(true);
+            p.fallDistance = 0;
+        }
+    }
+
+    /** Altura de la superficie del agua bajo los pies o NEGATIVE_INFINITY. */
+    public static double waterSurface(net.minecraft.world.level.Level lv, net.minecraft.world.entity.Entity p) {
+        BlockPos b = BlockPos.containing(p.getX(), p.getY() + 0.2, p.getZ());
+        for (int k = 0; k < 2; k++) {
+            BlockPos q = b.below(k);
+            var fs = lv.getFluidState(q);
+            if (fs.is(net.minecraft.tags.FluidTags.WATER)) {
+                double top = q.getY() + fs.getHeight(lv, q);
+                if (lv.getBlockState(q.above()).getFluidState().isEmpty() && p.getY() < top + 0.6) {
+                    return top;
                 }
             }
         }
+        return Double.NEGATIVE_INFINITY;
     }
 
     // ------------------------------------------------------------------ Agarre: Downslam

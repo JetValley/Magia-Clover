@@ -3,6 +3,13 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.12.2
+
+- Godspeed: el Agarre Downslam ya no se encima con el secreto en el árbol; las imágenes residuales tienen el tamaño exacto del jugador.
+- Estela Eléctrica corregida: velocidad mucho mayor (Velocidad X), daño real al pasar cerca de enemigos y correr sobre el agua sin crear hielo (Shift para hundirte).
+- Escoba Godspeed: rayos azure animados, vuelo más ágil y propulsión (boost) mucho más rápida con chispas.
+- Círculos de hechizo en primera persona más transparentes para todos los libros.
+
 ## Novedades de la v0.12.1
 
 - Animaciones articuladas (Player Animator) para todos los hechizos de Godspeed: embestida, carga del dash, carga y disparo del Rayo Cinético (saltos laterales), lluvia de golpes alternados, cámara lenta, carrera de la estela, agarre, espera en el aire, remate de Downslam, Fuerza de la Velocidad y la carrera del Torbellino.

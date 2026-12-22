@@ -389,6 +389,12 @@ public class BroomEntity extends Entity {
                 level().addParticle(ParticleTypes.HAPPY_VILLAGER, bx, by, bz, 0, 0, 0);
             }
         } else if (type == BookType.GODSPEED) {
+            if (speed > 0.8) {
+                for (int i = 0; i < 3; i++) {
+                    level().addParticle(ParticleTypes.ELECTRIC_SPARK, bx + r.nextGaussian() * 0.4, by + r.nextGaussian() * 0.3, bz + r.nextGaussian() * 0.4,
+                            -Math.sin(yaw) * 0.3, 0, Math.cos(yaw) * 0.3);
+                }
+            }
             if (r.nextInt(2) == 0) {
                 level().addParticle(ParticleTypes.ELECTRIC_SPARK, bx + r.nextGaussian() * 0.15, by + r.nextGaussian() * 0.1, bz + r.nextGaussian() * 0.15, 0, 0, 0);
             }
@@ -420,9 +426,10 @@ public class BroomEntity extends Entity {
     /** Física del vuelo (la ejecuta el cliente del piloto). */
     public void drive(LivingEntity pilot, float fwd, float side, boolean jump, boolean boost) {
         float stam = getStamina();
-        double max = 0.50 * (hasUpgrade(UPG_SPEED) ? 1.25 : 1.0);
+        boolean gs = getBookType() == BookType.GODSPEED;
+        double max = 0.50 * (hasUpgrade(UPG_SPEED) ? 1.25 : 1.0) * (gs ? 1.15 : 1.0);
         if (boost && stam > 8f) {
-            max *= 1.7;
+            max *= gs ? 2.6 : 1.7;
         }
         if (stam <= 2f) {
             max *= 0.4;
@@ -448,7 +455,7 @@ public class BroomEntity extends Entity {
             want = want.add(0, 0.28 * (hasUpgrade(UPG_TAKEOFF) ? 1.5 : 1.0), 0);
         }
         Vec3 v = getDeltaMovement();
-        double k = want.equals(Vec3.ZERO) ? 0.08 : 0.14;
+        double k = want.equals(Vec3.ZERO) ? (gs ? 0.12 : 0.08) : (gs ? 0.24 : 0.14);
         v = v.add(want.subtract(v).scale(k)).add(0, Math.sin(tickCount * 0.2) * 0.004, 0);
         setDeltaMovement(v);
         move(MoverType.SELF, v);

@@ -55,7 +55,7 @@ public final class Spells {
         reg(new SpellDef("mil_golpes", g, n, 28, 160, 2, -1, 2, "rayo_cinetico").caster(GodspeedSpells::milGolpes));
         reg(new SpellDef("camara_lenta", g, n, 25, 260, 1, 1, 1, "estampida_relampago").caster(GodspeedSpells::camaraLenta));
         reg(new SpellDef("estela_electrica", g, n, 22, 240, 2, 1, 2, "camara_lenta").caster(GodspeedSpells::estela));
-        reg(new SpellDef("agarre_downslam", g, n, 35, 300, 3, 0, 2, "mil_golpes", "estela_electrica").caster(GodspeedSpells::agarre));
+        reg(new SpellDef("agarre_downslam", g, n, 35, 300, 3, 1, 2, "mil_golpes", "estela_electrica").caster(GodspeedSpells::agarre));
         reg(new SpellDef("fuerza_velocidad", g, SpellKind.SECRET, 60, 1500, 3, 0, 0).caster(GodspeedSpells::fuerza));
         reg(new SpellDef("torbellino_godspeed", g, SpellKind.ULTIMATE, 0, 100, 4, 0, 4, "agarre_downslam", "mil_golpes")
                 .leaves(4).caster(com.jetvalley.magiaclover.magic.spells.GodspeedUltimate::torbellino));

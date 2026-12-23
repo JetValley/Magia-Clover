@@ -3,6 +3,10 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.18.2
+
+- El grimorio ahora se llama **Rey Maldito** y sus hechizos tienen nombres épicos en español: Filo Invisible, Lluvia de Mil Cortes, Telaraña del Verdugo, Flecha del Infierno, Renacer Maldito, Muralla de Cuchillas, Santuario Malevolente (ultimate) y Rey de la Era Heian (secreto).
+
 ## Novedades de la v0.18.1
 
 - Corregido: el ícono de la ultimate **Malevolent Shrine** se veía como textura perdida (morado y negro). Ahora tiene su ícono de santuario.

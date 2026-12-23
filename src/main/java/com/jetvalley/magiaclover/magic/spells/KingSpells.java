@@ -845,7 +845,7 @@ public final class KingSpells {
         }
         long cd = FORM_CD.getOrDefault(id, 0L);
         if (now < cd) {
-            p.displayClientMessage(Component.literal("La Forma Heian se recarga: " + ((cd - now + 19) / 20) + " s"), true);
+            p.displayClientMessage(Component.literal("El Rey de la Era Heian se recarga: " + ((cd - now + 19) / 20) + " s"), true);
             return -1;
         }
         ServerLevel level = p.serverLevel();
@@ -880,7 +880,7 @@ public final class KingSpells {
             FORM_END.put(id, tick + 1200);
             level.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 1.5, p.getZ(), 4, 1.5, 1.5, 1.5, 0);
             sound(level, p.position(), SoundEvents.ENDER_DRAGON_GROWL, 1.2f, 0.7f);
-            p.displayClientMessage(Component.literal("Forma Heian: 1 minuto."), true);
+            p.displayClientMessage(Component.literal("Rey de la Era Heian: 1 minuto."), true);
         });
         return 1;
     }
@@ -900,7 +900,7 @@ public final class KingSpells {
             }
             p.refreshDimensions();
             KingFormPacket.send(p, 0);
-            p.displayClientMessage(Component.literal("La Forma Heian terminó. Recarga: 1:30"), true);
+            p.displayClientMessage(Component.literal("El Rey de la Era Heian terminó. Recarga: 1:30"), true);
         }
     }
 

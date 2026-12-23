@@ -31,8 +31,8 @@ final class ShinjukuBuilder {
     static final int ROOF0 = 103;
     // azoteas del parkour: {zIni, zFin, xMin, xMax, yBloque}
     static final int[][] ROOFS = {
-            {572, 581, -6, 6, 103}, {585, 593, -8, 0, 104}, {599, 609, -4, 8, 102}, {613, 620, 0, 9, 103},
-            {624, 637, -9, 3, 104}, {643, 650, -4, 4, 103}, {654, 663, -8, 6, 104}, {668, 676, -3, 9, 103},
+            {572, 581, -6, 6, 103}, {585, 593, -8, 0, 104}, {597, 609, -4, 8, 102}, {613, 620, 0, 9, 103},
+            {624, 637, -9, 3, 104}, {641, 650, -4, 4, 103}, {654, 663, -8, 6, 104}, {667, 676, -3, 9, 103},
             {680, 687, -5, 5, 104}};
     static final int Z_GOJO0 = 692, Z_GOJO1 = 786, GOJO_Y = 104, GOJO_HW = 38;
     static final int Z_EXIT0 = 788;                        // escalera de salida: k=0..40, bloque y=103-k

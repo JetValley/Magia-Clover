@@ -3,6 +3,11 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.18.7
+
+- **Parkour de azoteas (Shinjuku)**: si te caes en cualquier punto, vuelves al **inicio** del parkour **sin daño** (antes volvías a la última azotea con 2 de daño).
+- Los dos saltos más largos (huecos de 5 bloques) se acortaron a 3 bloques. Esto solo se nota en mazmorras nuevas; las ya construidas conservan sus huecos, pero con el regreso al inicio sin daño ya no castigan.
+
 ## Novedades de la v0.18.6
 
 - **Umbra** (el espíritu de Soren) rediseñado: más alto y ancho, con cráneo colosal de sonrisa de colmillos, ojos fantasma, capucha y cuernos largos, costillar con núcleo maldito, garras largas y jirones de niebla. Hitbox 2.2 x 5.4.

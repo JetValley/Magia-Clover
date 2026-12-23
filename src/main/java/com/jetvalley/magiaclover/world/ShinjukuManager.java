@@ -354,21 +354,13 @@ public final class ShinjukuManager {
                 }
             }
             if (p.getY() < 94 && zz > ShinjukuBuilder.Z_TOWER1 - 2 && zz < ShinjukuBuilder.Z_GOJO0) {
-                int i = Math.max(0, p.getPersistentData().getInt("shin_cp")) - 1;
-                double x, y, zt;
-                if (i < 0) {
-                    x = cx + 0.5;
-                    y = ShinjukuBuilder.ROOF0 + 1;
-                    zt = ShinjukuBuilder.Z_TOWER1 - 6;
-                } else {
-                    x = cx + 0.5 + (roofs[i][2] + roofs[i][3]) / 2.0;
-                    y = roofs[i][4] + 1;
-                    zt = roofs[i][0] + 2;
-                }
-                p.teleportTo(dl, x, y, zt, p.getYRot(), 0);
+                // cualquier caída del parkour: de vuelta al inicio, sin daño
+                p.teleportTo(dl, cx + 0.5, ShinjukuBuilder.ROOF0 + 1, ShinjukuBuilder.Z_TOWER1 - 6, p.getYRot(), 0);
                 p.fallDistance = 0;
-                p.hurt(dl.damageSources().fall(), 2f);
-                p.displayClientMessage(Component.literal("§7Caes al vacío... y vuelves a la última azotea."), true);
+                p.setDeltaMovement(0, 0, 0);
+                p.hurtMarked = true;
+                p.getPersistentData().putInt("shin_cp", 0);
+                p.displayClientMessage(Component.literal("§7Caes al vacío... y vuelves al inicio del parkour."), true);
             }
         }
     }

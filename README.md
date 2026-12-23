@@ -3,6 +3,10 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.18.1
+
+- Corregido: el ícono de la ultimate **Malevolent Shrine** se veía como textura perdida (morado y negro). Ahora tiene su ícono de santuario.
+
 ## Novedades de la v0.18.0
 
 - **Jefe final de Shinjuku: Noxael, Polilla del Fin** (calle final). Una polilla colosal (unos 12 bloques, de piernas largas) con cabeza de monstruo (colmillos, mandíbulas de insecto, ojos compuestos) cubierta por **vendas doradas cruzadas con ojos** y rodeada de un **halo de alas de polilla** estilo serafín, antenas de pluma, una **espada de quitina lunar** y una **Rueda Lunar** que flota detrás de su cabeza. Es un diseño original, inspirado en la idea de un guardián que se adapta.

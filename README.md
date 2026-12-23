@@ -3,6 +3,12 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.18.6
+
+- **Umbra** (el espíritu de Soren) rediseñado: más alto y ancho, con cráneo colosal de sonrisa de colmillos, ojos fantasma, capucha y cuernos largos, costillar con núcleo maldito, garras largas y jirones de niebla. Hitbox 2.2 x 5.4.
+- Corregido: si el mundo se cerraba y volvía a abrirse con un jefe de Shinjuku vivo, el jefe perdía sus datos (instancia, andén, espíritu). Soren ya no lanzaba el rayo y la entrada del metro no se abría al matarlo. Ahora los jefes guardan esos datos y se recuperan.
+- **Meteorito de Magmor**: las bolas de fuego ya no caen sobre quien está dentro de un círculo azul activo (caen cerca, fuera de los círculos). Quien está fuera sí sigue siendo el objetivo.
+
 ## Novedades de la v0.18.5
 
 - **Santuario Malevolente** ahora destruye una **media esfera**: el suelo ya no se toca, pero hacia los lados y hacia arriba corta igual (mismo radio). Durante la ultimate aparecen **surcos largos** en el suelo al azar (3 a 10 bloques de largo, 2 de profundidad, en direcciones aleatorias). No afecta a las mazmorras.

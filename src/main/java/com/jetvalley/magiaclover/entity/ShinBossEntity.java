@@ -110,7 +110,7 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
     public static float[] size(Kind k) {
         return switch (k) {
             case SOREN -> new float[]{0.6f, 1.95f};
-            case UMBRA -> new float[]{1.2f, 3.7f};
+            case UMBRA -> new float[]{2.2f, 5.4f};
             case MAGMOR -> new float[]{0.65f, 1.95f};
             case AURELIO -> new float[]{0.6f, 1.95f};
             case SUMMONER -> new float[]{0.6f, 1.95f};
@@ -223,8 +223,60 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
         }
     }
 
+    private java.util.UUID ownerUuid;
+
     public void setOwner(ShinBossEntity o) {
         entityData.set(OWNER, o.getId());
+        ownerUuid = o.getUUID();
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("ShinInst", inst);
+        tag.putDouble("ShinHallX", hallX);
+        tag.putInt("ShinHallY", hallY);
+        tag.putInt("ShinHallZ0", hallZ0);
+        tag.putInt("ShinHallZ1", hallZ1);
+        tag.putDouble("ShinAx", ax);
+        tag.putDouble("ShinAz", az);
+        tag.putInt("ShinFy", fy);
+        tag.putBoolean("ShinIntro", introDone);
+        if (ownerUuid != null) {
+            tag.putUUID("ShinOwner", ownerUuid);
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("ShinInst")) {
+            inst = tag.getInt("ShinInst");
+            hallX = tag.getDouble("ShinHallX");
+            hallY = tag.getInt("ShinHallY");
+            hallZ0 = tag.getInt("ShinHallZ0");
+            hallZ1 = tag.getInt("ShinHallZ1");
+            ax = tag.getDouble("ShinAx");
+            az = tag.getDouble("ShinAz");
+            fy = tag.getInt("ShinFy");
+            introDone = tag.getBoolean("ShinIntro");
+        }
+        if (tag.hasUUID("ShinOwner")) {
+            ownerUuid = tag.getUUID("ShinOwner");
+        }
+    }
+
+    /** Si el jefe se cargó de un guardado antiguo (sin datos), recupera la instancia y el andén por su posición. */
+    private void recoverState() {
+        if (inst < 0 && getX() >= 0) {
+            inst = (int) Math.floor(getX() / com.jetvalley.magiaclover.world.DungeonBuilder.SLOT);
+        }
+        if (kind == Kind.SOREN && hallZ1 <= 0 && inst >= 0) {
+            hallX = inst * com.jetvalley.magiaclover.world.DungeonBuilder.SLOT + 80.5;
+            hallY = 44;
+            hallZ0 = 243;
+            hallZ1 = 374;
+        }
     }
 
     public int ownerId() {
@@ -442,6 +494,9 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
             return;
         }
         ServerLevel lv = (ServerLevel) level();
+        if (tickCount == 2 || (inst < 0 && tickCount % 40 == 0)) {
+            recoverState();
+        }
         if (kind == Kind.UMBRA) {
             tickUmbra();
             return;
@@ -973,6 +1028,27 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
             if (!ps.isEmpty()) {
                 ServerPlayer tp = ps.get(random.nextInt(ps.size()));
                 Vec3 to = tp.position().add(tp.getDeltaMovement().scale(6)).add(0, 0.5, 0);
+                // quien está dentro del círculo azul activo está a salvo: las bolas caen cerca pero fuera de los círculos
+                int act = Math.min(safeSets.size() - 1, atkT < 64 ? 0 : atkT < 124 ? 1 : 2);
+                List<Vec3> actSet = safeSets.get(act);
+                if (inSet(tp, actSet)) {
+                    Vec3 pick = null;
+                    for (int tries = 0; tries < 14 && pick == null; tries++) {
+                        double ang = random.nextDouble() * Math.PI * 2;
+                        double rr = 7 + random.nextDouble() * 6;
+                        Vec3 cand = new Vec3(tp.getX() + Math.cos(ang) * rr, tp.getY() + 0.5, tp.getZ() + Math.sin(ang) * rr);
+                        boolean ok = true;
+                        for (Vec3 c : actSet) {
+                            if (Math.hypot(cand.x - c.x, cand.z - c.z) < SAFE_R + 4.5) {
+                                ok = false;
+                            }
+                        }
+                        if (ok) {
+                            pick = cand;
+                        }
+                    }
+                    to = pick != null ? pick : to.add(30, 0, 30);
+                }
                 Vec3 from = to.add((random.nextDouble() - 0.5) * 10, 24, (random.nextDouble() - 0.5) * 10);
                 shoot(from, to, 1, 1.0, 0.8f, 8f, 3.0f, 60, 1);
             }
@@ -2029,6 +2105,12 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
     // ------------------------------------------------------------------ Umbra
     private void tickUmbra() {
         Entity o = level().getEntity(ownerId());
+        if (!(o instanceof ShinBossEntity) && ownerUuid != null && level() instanceof ServerLevel sl0) {
+            o = sl0.getEntity(ownerUuid);
+            if (o instanceof ShinBossEntity so0) {
+                entityData.set(OWNER, so0.getId());
+            }
+        }
         if (!(o instanceof ShinBossEntity so) || !so.isAlive()) {
             if (tickCount > 10) {
                 discard();
@@ -2102,7 +2184,7 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
             }
             case UMBRA -> {
                 if (random.nextInt(2) == 0) {
-                    level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getRandomX(0.9), getY() + random.nextDouble() * 3.4, getRandomZ(0.9), 0, 0.03, 0);
+                    level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getRandomX(1.4), getY() + random.nextDouble() * 5.2, getRandomZ(1.4), 0, 0.03, 0);
                 }
             }
             case AURELIO -> {

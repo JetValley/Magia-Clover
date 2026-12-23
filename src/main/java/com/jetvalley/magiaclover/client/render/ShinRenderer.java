@@ -27,7 +27,7 @@ public class ShinRenderer extends MobRenderer<ShinBossEntity, ShinModel> {
         this.glow = new ResourceLocation(MagiaClover.MODID, "textures/entity/shin/" + name + "_glow.png");
         this.scale = switch (kind) {
             case SOREN -> 0.92f;
-            case UMBRA -> 0.85f;
+            case UMBRA -> 0.9f;
             case AURELIO -> 0.92f;
             case MAGMOR -> 1.0f;
             case SUMMONER -> 0.95f;

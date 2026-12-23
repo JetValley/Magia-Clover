@@ -123,5 +123,14 @@
   "sounds": [
    "magiaclover:gs_charge_loop"
   ]
+ },
+ "aurelio_rise": {
+  "subtitle": "subtitles.magiaclover.aurelio_rise",
+  "sounds": [
+   {
+    "name": "magiaclover:aurelio_rise",
+    "stream": true
+   }
+  ]
  }
 }

@@ -233,6 +233,12 @@ public final class AltarAnimations {
                     mc.level.addParticle(ParticleTypes.SMOKE, chosen.x, chosen.y, chosen.z,
                             (r.nextDouble() - 0.5) * 0.3, r.nextDouble() * 0.2, (r.nextDouble() - 0.5) * 0.3);
                 }
+            } else if (type == BookType.REY_MALDITO) {
+                sound(mc, chosen, SoundEvents.WITHER_AMBIENT, 1.2f, 0.7f);
+                for (int k = 0; k < 25; k++) {
+                    mc.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, chosen.x, chosen.y, chosen.z,
+                            (r.nextDouble() - 0.5) * 0.3, r.nextDouble() * 0.3, (r.nextDouble() - 0.5) * 0.3);
+                }
             } else if (type == BookType.GODSPEED) {
                 sound(mc, chosen, ModSounds.GS_ZAP.get(), 1.4f, 1.0f);
                 for (int k = 0; k < 25; k++) {

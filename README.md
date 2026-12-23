@@ -3,6 +3,57 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.18.0
+
+- **Jefe final de Shinjuku: Noxael, Polilla del Fin** (calle final). Una polilla colosal (unos 12 bloques, de piernas largas) con cabeza de monstruo (colmillos, mandíbulas de insecto, ojos compuestos) cubierta por **vendas doradas cruzadas con ojos** y rodeada de un **halo de alas de polilla** estilo serafín, antenas de pluma, una **espada de quitina lunar** y una **Rueda Lunar** que flota detrás de su cabeza. Es un diseño original, inspirado en la idea de un guardián que se adapta.
+- **Escena de invocación**: un Invocador hace los sellos, la pantalla se oscurece y salta una ráfaga de líneas, Noxael aparece vendado y del tamaño de un jugador, las vendas se tensan y se rompen mientras crece, ruge (título, nombre y barra de vida) y de un revés lanza al invocador contra un edificio. Los jugadores quedan quietos durante la escena (unos 15 s).
+- **Adaptación (la Rueda Lunar)**: Noxael recuerda qué tipo de daño le haces (físico, proyectiles, magia, fuego/explosiones). Cuando acumulas demasiado de un mismo tipo, la rueda gira, él gana resistencia a ese tipo (hasta 70 %) y queda **expuesto 4 s** (+25 % de daño). La resistencia se va olvidando poco a poco: cambia de método. Además gira sola al 66 % y al 33 % de vida, con una onda de choque. La barra de vida muestra su resistencia actual.
+- **Tajo del Horizonte**: lo usa seguro al bajar del 85 % y después cada cierto tiempo. Línea de aviso, 1 s para salir de ella y un corte vertical de 150 bloques que **atraviesa cualquier cobertura** (40 de daño) y deja una grieta que quema. En la fase 3 son dos cortes en cruz. Tras el corte Noxael queda agotado.
+- Otros ataques: triple tajo, puño sísmico, embestida alada, ráfaga de alas, polvo lunar (orbes en abanico) y derrumbe de cascotes. Tres fases (100 %, 66 %, 33 %).
+- **Mazmorra Shinjuku siempre de noche** (medianoche fija) y el **metro ahora está enterrado en roca** además de sellado con hormigón.
+- **Magmor** pasa a tener el tamaño de un jugador y un modelo nuevo y mucho más detallado (armadura de obsidiana, horno en el pecho, martillo de fragua).
+- **Meteorito de Magmor rediseñado**: ya no vale esconderse. Aparecen **círculos azules** en el suelo, hay que estar dentro cuando acaba cada pulso (dos veces, y los círculos cambian de sitio; el siguiente se ve en naranja) y dentro del último al impactar. Además caen bolas de fuego.
+- Comandos de prueba: `/magiaclover mazmorra etapa 9` te lleva a la calle final (camina unos pasos y empieza la escena).
+
+## Novedades de la v0.17.0
+
+- **Nueva mazmorra: Shinjuku** (portal magenta, ruinas de pizarra). Ciudad en ruinas al anochecer: calle con una oleada de maldiciones, estación de metro larguísima, plaza en llamas, torre con parkour de azoteas y una calle final abierta (el jefe final llega en la próxima versión).
+- **Soren, Filo del Andén** (metro): espadachín del tamaño de un jugador con su espíritu guardián **Umbra** (2×). Combos, tajos, ondas, sello de quietud. Al 33 % de vida Umbra carga un **rayo que cruza todo el andén**: sal de la línea o escóndete tras un pilar.
+- **Magmor, Herrero de Ceniza** (plaza): bolas de fuego, erupciones de lava y enjambres de insectos que explotan en llamas. Al 33 % invoca un **meteorito** (en la v0.18.0 se cambió: ahora hay que pisar círculos, no esconderse).
+- **Aurelio, Vigía del Alba** (azotea): orbes que atraen y repelen, campo **Infinito** que frena y detiene proyectiles. Al caer asciende en la luz del amanecer; después dos orbes giran, suben y se funden en una nova que ciega unos 2 s: **escóndete tras una estructura sólida**.
+- Comandos de prueba: `/magiaclover mazmorra entrar shinjuku`, `mazmorra etapa <0-9>`.
+
+## Novedades de la v0.16.0 (Libro 4: Rey Maldito, etapas 3 y 4)
+
+- **Forma Calamity**: con la Forma Heian activa, todas las habilidades cambian a su versión Calamity (más daño, más alcance, cortes más gruesos con borde rojo): Desmantelar 12 de daño y corte cargado de 6 s que arrastra y cava, Tajo de 24 bloques con Wither al final, Fuga con pilar de fuego y cráter de radio 14, Rejilla de 64x64 con rayos, Técnica inversa de 3 corazones/s. El regenerado de maná baja al 50 %.
+- **Corte del Mundo** (la Telaraña en Calamity): lánzalo 3 veces (con 2 s entre cada una y menos de 1 minuto); abre una zanja de 5 de ancho, 96 de alto y 80 de largo con 100 de daño. Si pasa el minuto falla y hay 10 s de recarga; si sale bien, 2 min.
+- **Santuario Malevolente** (ultimate): un templo aparece detrás de ti 20 s; radio 45 (Shrine) o 55 (Calamity), 6 o 7 de daño por segundo, cortes constantes, lentitud y destrucción del terreno de dentro hacia fuera. Sin destrucción en mazmorras. Sigue la regla de las ultimates (4 hojas, mitad de vida, barra de carga).
+- **Forma Heian**: ahora es tu mismo cuerpo a escala uniforme (sin estirar), de 4 bloques de alto, y con 4 brazos.
+- **Marcas de la cara** en alta resolución (frente, mejillas, puente de la nariz, barbilla) según la referencia.
+- El Libro 4 ya sale en el altar como los demás.
+
+## Novedades de la v0.15.0 (Libro 4: Rey Maldito, etapa 2)
+
+- **Hechizos de la forma Shrine**: Desmantelar (corte 6 de daño, segundo corte tras 2 s con otra orientación; mantén R para 7 cortes), Tajo (canal de 7 s sobre todos los enemigos a 12 bloques), Telaraña (agachado, 17x17, 25 de daño, quita 2 bloques de profundidad), Fuga (mantén R para apuntar la flecha de fuego, explosión de radio 9 con cráter y magma), Técnica inversa (cura 2 corazones/s durante 6 s + resistencias) y Rejilla de Desmantelar (pared 16x16 que arrasa).
+- **Forma Heian** (hechizo secreto): transformación con invulnerabilidad, rayo visual, 30 corazones, hitbox de 1x4 bloques, cuatro brazos y marcas. Dura 1 minuto y la recarga de 1:30 empieza al terminar.
+- **Maldiciones** con más detalle (dientes, garras, tentáculos de dos segmentos) y las de élite miden 1.9x (temida 1.3x).
+- La destrucción de terreno del libro se apaga en mazmorras y se controla con la gamerule `magiaCloverDestruccion` (por defecto activa); se reparte en lotes por tick para no dar lag.
+- El libro sigue sin salir en el altar hasta terminar las etapas siguientes (`/magiaclover dar <jugador> rey_maldito 3`).
+
+## Novedades de la v0.14.0 (Libro 4: Rey Maldito, etapa 1)
+- Nuevo libro **Rey Maldito** (solo con `/magiaclover dar <jugador> rey_maldito <3|4>` hasta terminar sus hechizos; después saldrá del altar como los demás): portada, modelo 3D, círculo mágico propio y hechizo secreto **Forma Heian** (aún sin efecto).
+- **Dedo del Rey Maldito**: se come (Wither 5 s + mareo). Comer 20 en total desbloquea la Forma Heian.
+- **Maldiciones** (3 especies originales × 3 rangos: común, temida, élite): Mutante Encorvado (salta sobre ti), Bestia Sonriente (golpe de área) y Pulpo Maldito (flota y lanza maldiciones). Común = zombi (20 de vida, 3 de daño); temida 45/6; élite 90/10. Solo las élite sueltan el dedo (15 %). Aparecen en el Overworld de noche/oscuridad.
+- **Círculo de anuncio**: los hechizos de este libro muestran 1 s un círculo mágico detrás del jugador (a la altura de la espalda y la cabeza).
+
+## Novedades de la v0.13.2
+- **Mazmorra de Godspeed**: las zonas 2 y 3 de carrera (Galería del Trueno y Pista de Aceleración) ahora tienen obstáculos: paredes con hueco (slalom), vallas, fosos de agua que se cruzan con placas de impulso, emboscadas de enemigos y dispensadores. La primera zona sigue siendo recta.
+- **Circuito de saltos** rediseñado: la primera parte es recta; tras el primer guardado hay parkour real (subidas, bajadas, izquierda/derecha) con placas de impulso. La puerta está sellada con barrotes: hay que llegar a la plataforma de la **palanca**, abrirla y hacer otro parkour hasta la salida. Puntos de guardado: si caes al agua vuelves al último.
+- Vuelo de las placas guiado tick a tick, para que los saltos calculados siempre lleguen a su isla.
+- Comandos de prueba: `/magiaclover mazmorra sala|jefe` ya no te devuelven (se salta la protección), `/magiaclover mazmorra libre <true|false>` y **`/magiaclover ultimate [jugador]`** (fuerza la ultimate del libro equipado).
+- **Mazmorra de Plantas**: arreglada la escalera de la planta baja (la puerta borraba un peldaño y quedaba un hueco de 2 bloques) y se despeja 3 bloques de altura sobre todos los peldaños.
+- Nota: las mazmorras ya construidas conservan su diseño anterior; las nuevas usan el nuevo.
+
 ## Novedades de la v0.13.1
 
 - **Sonido de carga** (síntesis propia, parecido a un remolino que acelera con chispas) al mantener R en Estampida Relámpago y Rayo Cinético.

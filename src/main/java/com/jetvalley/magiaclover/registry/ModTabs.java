@@ -21,6 +21,7 @@ public final class ModTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModItems.ALTAR_ITEM.get());
                         output.accept(ModItems.ANCIENT_PAGE.get());
+                        output.accept(ModItems.RULER_FINGER.get());
                         output.accept(ModItems.BOOKMARK.get());
                         output.accept(ModItems.MAGIC_SHELF_ITEM.get());
                         output.accept(ModItems.BROOM.get());

@@ -36,6 +36,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> GS_CHARGE = reg("gs_charge");
     public static final RegistryObject<SoundEvent> GS_CHARGE_LOOP = reg("gs_charge_loop");
     public static final RegistryObject<SoundEvent> GS_THEME = reg("gs_theme");
+    public static final RegistryObject<SoundEvent> AURELIO_RISE = reg("aurelio_rise");
 
     private ModSounds() {
     }

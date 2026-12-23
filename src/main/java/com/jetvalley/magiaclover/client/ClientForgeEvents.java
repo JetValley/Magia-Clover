@@ -30,6 +30,8 @@ public final class ClientForgeEvents {
         com.jetvalley.magiaclover.client.render.TowerBooks.tick();
         ClientBooks.tick();
         com.jetvalley.magiaclover.client.render.MagicCircles.tick();
+        com.jetvalley.magiaclover.client.render.KingFx.tick();
+        com.jetvalley.magiaclover.client.render.ShinFx.tick();
         com.jetvalley.magiaclover.client.render.SunflowerFx.tick();
         com.jetvalley.magiaclover.client.render.SpellFx.tick();
         com.jetvalley.magiaclover.client.render.PlayerAnims.tick();
@@ -79,7 +81,7 @@ public final class ClientForgeEvents {
         }
         SpellDef sel = ClientMagic.selected();
         boolean chargeable = sel != null && com.jetvalley.magiaclover.magic.MagicManager.holdable(sel.id);
-        boolean aimOnly = sel != null && "dionea_voraz".equals(sel.id);
+        boolean aimOnly = sel != null && ("dionea_voraz".equals(sel.id) || "rey_fuga".equals(sel.id));
         if (chargeable && mc.screen == null) {
             // R mantenida: carga hasta 30 ticks; al soltar se lanza con esa carga
             while (ClientModEvents.CAST.consumeClick()) {
@@ -94,14 +96,16 @@ public final class ClientForgeEvents {
                 net.minecraft.world.phys.Vec3 aim = null;
                 if (aimOnly) {
                     var hr = mc.player.pick(14.0, 1.0f, false);
-                    aim = hr.getLocation();
-                    mc.player.displayClientMessage(Component.literal("Apunta donde brotará la planta y suelta R"), true);
+                    aim = "rey_fuga".equals(sel.id) ? null : hr.getLocation();
+                    mc.player.displayClientMessage(Component.literal("rey_fuga".equals(sel.id) ? "Apunta y suelta R para disparar" : "Apunta donde brotará la planta y suelta R"), true);
                 } else {
                     int n = Math.round(10f * holdTicks / holdMax);
                     mc.player.displayClientMessage(Component.literal("Carga  " + "\u25AE".repeat(n) + "\u25AF".repeat(10 - n)
                             + (holdTicks >= holdMax ? "  \u00A1MAX!" : "")), true);
                 }
-                com.jetvalley.magiaclover.client.render.MagicCircles.setHold(sel.book.id, holdTicks <= 3 ? 0f : holdTicks / (float) holdMax, aim);
+                if (sel.book != com.jetvalley.magiaclover.magic.BookType.REY_MALDITO) {
+                    com.jetvalley.magiaclover.client.render.MagicCircles.setHold(sel.book.id, holdTicks <= 3 ? 0f : holdTicks / (float) holdMax, aim);
+                }
             } else if (holdTicks > 0) {
                 com.jetvalley.magiaclover.client.render.MagicCircles.clearHold();
                 int charge = holdTicks <= 4 ? 0 : Math.round(100f * holdTicks / holdMax(sel.id));
@@ -135,6 +139,8 @@ public final class ClientForgeEvents {
         return switch (id) {
             case "estampida_relampago" -> 70;
             case "rayo_cinetico" -> 55;
+            case "rey_desmantelar" -> 20;
+            case "rey_fuga" -> 600;
             default -> HOLD_MAX;
         };
     }
@@ -164,7 +170,8 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onCameraAngles(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
         float sh = com.jetvalley.magiaclover.client.render.SunflowerFx.shake(event.getCamera().getPosition())
-                + com.jetvalley.magiaclover.client.render.GodspeedFx.shake(event.getCamera().getPosition());
+                + com.jetvalley.magiaclover.client.render.GodspeedFx.shake(event.getCamera().getPosition())
+                + com.jetvalley.magiaclover.client.render.ShinFx.shake(event.getCamera().getPosition());
         if (sh > 0.01f) {
             java.util.Random r = new java.util.Random();
             event.setYaw(event.getYaw() + (r.nextFloat() - 0.5f) * sh * 2f);
@@ -185,6 +192,12 @@ public final class ClientForgeEvents {
             com.jetvalley.magiaclover.client.render.GodspeedFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.KingFx.render(event.getPoseStack(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
+                    event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.ShinFx.render(event.getPoseStack(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
+                    event.getCamera().getPosition(), event.getPartialTick());
             com.jetvalley.magiaclover.client.render.SunflowerFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
@@ -195,6 +208,7 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onLivingPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         com.jetvalley.magiaclover.client.render.PlayerAnims.pre(event);
+        com.jetvalley.magiaclover.client.render.KingFx.pre(event);
         com.jetvalley.magiaclover.client.render.GodspeedFx.pre(event);
     }
 
@@ -217,6 +231,8 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientBooks.clear();
+        com.jetvalley.magiaclover.client.render.KingFx.clear();
+        com.jetvalley.magiaclover.client.render.ShinFx.clear();
         AltarAnimations.clear();
         com.jetvalley.magiaclover.client.render.TowerBooks.clear();
         com.jetvalley.magiaclover.client.render.MagicCircles.clear();

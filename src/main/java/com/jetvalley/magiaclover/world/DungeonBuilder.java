@@ -375,7 +375,9 @@ public final class DungeonBuilder {
 
     // ------------------------------------------------------------ plan completo
     private static void plan(Job j) {
-        if (j.in.theme == 0) {
+        if (j.in.theme == 3) {
+            ShinjukuBuilder.plan(j);
+        } else if (j.in.theme == 0) {
             ForestBuilder.plan(j);
         } else if (j.in.theme == 2) {
             SpeedBuilder.plan(j);

@@ -59,8 +59,33 @@ public final class ClientModEvents {
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CORREDOR.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "corredor", 1.0f, 0.5f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CENTINELA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "centinela", 1.0f, 0.8f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CABALLERO.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "caballero", 1.0f, 0.8f));
+        for (var sp : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
+            for (var tr : com.jetvalley.magiaclover.entity.CurseEntity.Tier.values()) {
+                event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CURSES.get(
+                        com.jetvalley.magiaclover.registry.ModEntities.curseName(sp, tr)).get(),
+                        ctx -> new com.jetvalley.magiaclover.client.render.CurseRenderer(ctx, sp));
+            }
+        }
+        for (var k : com.jetvalley.magiaclover.entity.ShinBossEntity.Kind.values()) {
+            event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.SHIN.get(k).get(),
+                    ctx -> new com.jetvalley.magiaclover.client.render.ShinRenderer(ctx, k));
+        }
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOM.get(),
                 com.jetvalley.magiaclover.client.render.BroomRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerCurseLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        for (var k : com.jetvalley.magiaclover.entity.ShinBossEntity.Kind.values()) {
+            String n = k.name().toLowerCase();
+            event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.ShinModel.layer(n),
+                    () -> com.jetvalley.magiaclover.client.render.ShinModel.createLayer(n));
+        }
+        for (var sp : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
+            String n = sp.name().toLowerCase();
+            event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.CurseModel.layer(n),
+                    () -> com.jetvalley.magiaclover.client.render.CurseModel.createLayer(n));
+        }
     }
 
     @SubscribeEvent
@@ -96,6 +121,8 @@ public final class ClientModEvents {
         });
         event.registerAboveAll("magia_title", (gui, graphics, partialTick, width, height) ->
                 UltimateTitle.render(graphics, partialTick, width, height));
+        event.registerAboveAll("magia_shin", (gui, graphics, partialTick, width, height) ->
+                com.jetvalley.magiaclover.client.render.ShinFx.overlay(graphics, partialTick, width, height));
         event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.VIGNETTE.id(), "magia_slowmo",
                 (gui, graphics, partialTick, width, height) ->
                         com.jetvalley.magiaclover.client.render.GodspeedFx.overlay(graphics, partialTick, width, height));
@@ -135,6 +162,7 @@ public final class ClientModEvents {
             PlayerRenderer renderer = event.getSkin(skin);
             if (renderer != null) {
                 renderer.addLayer(new GrimoireLayer(renderer));
+                renderer.addLayer(new com.jetvalley.magiaclover.client.render.KingFormLayer(renderer));
                 renderer.addLayer(new com.jetvalley.magiaclover.client.render.SpellPropsLayer(renderer));
             }
         }

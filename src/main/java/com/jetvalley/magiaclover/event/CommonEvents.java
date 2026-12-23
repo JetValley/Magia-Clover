@@ -41,6 +41,13 @@ public final class CommonEvents {
     }
 
     @SubscribeEvent
+    public static void fingerEaten(net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity() instanceof ServerPlayer sp && event.getItem().is(com.jetvalley.magiaclover.registry.ModItems.RULER_FINGER.get())) {
+            com.jetvalley.magiaclover.magic.MagicManager.eatFinger(sp);
+        }
+    }
+
+    @SubscribeEvent
     public static void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof Player) {
             if (!event.getObject().getCapability(MagicCapability.CAP).isPresent()) {
@@ -156,6 +163,9 @@ public final class CommonEvents {
             float rate = 0.012f;
             if (player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.BOOKMARK.get()))) {
                 rate *= 1.25f;
+            }
+            if (com.jetvalley.magiaclover.magic.king.KingForm.has(player.getUUID())) {
+                rate *= 0.5f;
             }
             magic.mana = Math.min(max, magic.mana + max * rate);
             MagicManager.sync(player);

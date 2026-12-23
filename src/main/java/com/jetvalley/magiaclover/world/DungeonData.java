@@ -16,7 +16,7 @@ import java.util.Set;
 /** Todo lo persistente de las mazmorras: instancias (una por entrada), salas, trampas y ruinas del mundo. */
 public class DungeonData extends SavedData {
     public static final int T_ENTRY = 0, T_CORR = 1, T_COMBAT = 2, T_PIT = 3, T_MINI = 4, T_GAUNT = 5, T_ANTE = 6, T_BOSSCORR = 7, T_BOSS = 8;
-    public static final int TR_DART = 0, TR_SPIKES = 1, TR_FLAME = 2, TR_CRUSH = 3, TR_CRUMBLE = 4, TR_BOOST = 5, TR_SWEEP = 6;
+    public static final int TR_DART = 0, TR_SPIKES = 1, TR_FLAME = 2, TR_CRUSH = 3, TR_CRUMBLE = 4, TR_BOOST = 5, TR_SWEEP = 6, TR_AMBUSH = 7, TR_LEVER = 8, TR_CHECK = 9;
 
     public int nextSlot;
     public final List<Instance> instances = new ArrayList<>();
@@ -52,6 +52,8 @@ public class DungeonData extends SavedData {
         public BlockPos arenaCenter = BlockPos.ZERO;
         public int arenaR, floorY;
         public boolean built, bossDead;
+        /** Etapa del recorrido (mazmorra Shinjuku). */
+        public int stage;
         public long created, finished;
         public final List<Room> rooms = new ArrayList<>();
         public final List<Trap> traps = new ArrayList<>();
@@ -122,6 +124,7 @@ public class DungeonData extends SavedData {
             i.created = c.getLong("created");
             i.finished = c.getLong("finished");
             i.bossSealed = c.getBoolean("bossSealed");
+            i.stage = c.getInt("stage");
             for (Tag rt : c.getList("rooms", Tag.TAG_COMPOUND)) {
                 CompoundTag rc = (CompoundTag) rt;
                 Room r = new Room();
@@ -198,6 +201,7 @@ public class DungeonData extends SavedData {
             c.putLong("created", i.created);
             c.putLong("finished", i.finished);
             c.putBoolean("bossSealed", i.bossSealed);
+            c.putInt("stage", i.stage);
             ListTag rooms = new ListTag();
             for (Room r : i.rooms) {
                 CompoundTag rc = new CompoundTag();

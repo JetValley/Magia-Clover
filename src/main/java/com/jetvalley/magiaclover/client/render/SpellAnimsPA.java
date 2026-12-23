@@ -250,6 +250,66 @@ public final class SpellAnimsPA {
                 }
                 return new Track[]{new Track("rightArm", ra), new Track("leftArm", la), new Track("rightLeg", rl), new Track("leftLeg", ll), new Track("body", bd)};
             }
+            case "rey_cut_h":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.2f, -90, 55, 0, 0.5f, -90, -55, 0, 1, 0, 0, 0),
+                        t("body", 0, 0, 0, 0, 0.2f, 0, -20, 0, 0.5f, 0, 25, 0, 1, 0, 0, 0)};
+            case "rey_cut_v":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.2f, -170, 0, 0, 0.5f, -20, 0, 0, 1, 0, 0, 0),
+                        t("body", 0, 0, 0, 0, 0.2f, -8, 0, 0, 0.5f, 18, 0, 0, 1, 0, 0, 0)};
+            case "rey_cut_d":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.2f, -150, 20, 40, 0.5f, -35, -20, -25, 1, 0, 0, 0),
+                        t("body", 0, 0, 0, 0, 0.2f, -6, -15, 0, 0.5f, 12, 15, 0, 1, 0, 0, 0)};
+            case "rey_cut_e":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.2f, -150, -20, -40, 0.5f, -35, 20, 25, 1, 0, 0, 0),
+                        t("body", 0, 0, 0, 0, 0.2f, -6, 15, 0, 0.5f, 12, -15, 0, 1, 0, 0, 0)};
+            case "rey_tajo":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.05f, -92, -4, 0, 0.95f, -92, -4, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.05f, -20, 0, 12, 0.95f, -20, 0, 12, 1, 0, 0, 0)};
+            case "rey_fuga_aim":
+                return new Track[]{
+                        t("rightArm", 0, -40, 0, 0, 0.15f, -92, 0, 0, 1, -92, 0, 0),
+                        t("leftArm", 0, -20, 0, 8, 0.15f, -75, 12, 0, 1, -75, 12, 0)};
+            case "rey_fuga_fire":
+                return new Track[]{
+                        t("rightArm", 0, -92, 0, 0, 0.25f, -112, 0, 0, 1, 0, 0, 0),
+                        t("body", 0, 0, 0, 0, 0.25f, -10, 0, 0, 1, 0, 0, 0)};
+            case "rey_rejilla":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.3f, -170, 0, 0, 0.55f, -80, 0, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.3f, -170, 0, 0, 0.55f, -80, 0, 0, 1, 0, 0, 0)};
+            case "rey_web":
+                return new Track[]{
+                        t("body", 0, 0, 0, 0, 0.15f, 38, 0, 0, 0.8f, 38, 0, 0, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.15f, -30, 0, 0, 0.8f, -30, 0, 0, 1, 0, 0, 0),
+                        t("rightArm", 0, 0, 0, 0, 0.15f, -10, 0, 0, 0.5f, -20, 0, 0, 0.85f, -20, 0, 0, 1, 0, 0, 0),
+                        t("rightLeg", 0, 0, 0, 0, 0.15f, -40, 0, 0, 0.8f, -40, 0, 0, 1, 0, 0, 0),
+                        t("leftLeg", 0, 0, 0, 0, 0.15f, 30, 0, 0, 0.8f, 30, 0, 0, 1, 0, 0, 0)};
+            case "rey_inversa":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.06f, -70, -62, 0, 0.94f, -70, -62, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.06f, -35, 0, 12, 0.94f, -35, 0, 12, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.06f, 10, 0, 0, 0.94f, 10, 0, 0, 1, 0, 0, 0)};
+            case "rey_ult_s":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.02f, -55, -42, 0, 0.9f, -55, -42, 0, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.02f, -55, 42, 0, 0.9f, -55, 42, 0, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.02f, 12, 0, 0, 0.9f, 12, 0, 0, 1, 0, 0, 0)};
+            case "rey_ult_c":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.02f, -178, 0, 8, 0.9f, -178, 0, 8, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.02f, 8, 0, -14, 0.9f, 8, 0, -14, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.02f, -20, 0, 0, 0.9f, -20, 0, 0, 1, 0, 0, 0)};
+            case "rey_heian":
+                return new Track[]{
+                        t("rightArm", 0, 0, 0, 0, 0.3f, -172, 0, 18, 0.8f, -176, 0, 20, 1, 0, 0, 0),
+                        t("leftArm", 0, 0, 0, 0, 0.3f, -172, 0, -18, 0.8f, -176, 0, -20, 1, 0, 0, 0),
+                        t("head", 0, 0, 0, 0, 0.3f, -25, 0, 0, 0.8f, -30, 0, 0, 1, 0, 0, 0),
+                        t("body", 0, 0, 0, 0, 0.3f, -6, 0, 0, 0.8f, -8, 0, 0, 1, 0, 0, 0)};
             case "subir_escoba":
                 return new Track[]{
                         t("rightArm", 0, 0, 0, 0, 0.4f, -80, -6, 0, 1, -60, 0, 0),

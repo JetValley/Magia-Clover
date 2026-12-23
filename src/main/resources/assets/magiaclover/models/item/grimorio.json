@@ -418,6 +418,20 @@
     "magiaclover:leaves": 4
    },
    "model": "magiaclover:item/grimorio_godspeed4"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 4,
+    "magiaclover:leaves": 3
+   },
+   "model": "magiaclover:item/grimorio_rey_maldito3"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 4,
+    "magiaclover:leaves": 4
+   },
+   "model": "magiaclover:item/grimorio_rey_maldito4"
   }
  ]
 }

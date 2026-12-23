@@ -345,6 +345,8 @@ public class GrimoireScreen extends Screen {
                     ? "Pista: la magia de la naturaleza florece cuando cuidas a los demás."
                     : def.book == com.jetvalley.magiaclover.magic.BookType.GODSPEED
                     ? "Pista: la velocidad se demuestra con cientos de golpes que nadie vio venir."
+                    : def.book == com.jetvalley.magiaclover.magic.BookType.REY_MALDITO
+                    ? "Pista: devora los restos de un rey maldito, dedo por dedo."
                     : "Pista: la peste cobra muchas vidas antes de que aparezca el doctor.";
             lines.add(Component.literal(hint).withStyle(ChatFormatting.DARK_PURPLE));
             return lines;

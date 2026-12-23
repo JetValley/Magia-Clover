@@ -118,6 +118,39 @@ public final class MagicManager {
         }
     }
 
+    // ---------------- Dedos del Rey Maldito ----------------
+    public static final int FINGERS_FOR_SECRET = 20;
+
+    /** Se llama al comer un Dedo del Rey Maldito: cuenta para la misión de la Forma Heian (20 en total). */
+    public static void eatFinger(ServerPlayer player) {
+        PlayerMagic magic = MagicCapability.of(player);
+        magic.fingers++;
+        checkFingerSecret(player);
+        if (magic.fingers < FINGERS_FOR_SECRET) {
+            player.displayClientMessage(Component.literal("Dedos consumidos: " + magic.fingers + "/" + FINGERS_FOR_SECRET)
+                    .withStyle(ChatFormatting.DARK_RED), true);
+        }
+        sync(player);
+    }
+
+    public static void checkFingerSecret(ServerPlayer player) {
+        PlayerMagic magic = MagicCapability.of(player);
+        if (!magic.hasBook() || magic.book != BookType.REY_MALDITO.id || magic.fingers < FINGERS_FOR_SECRET) {
+            return;
+        }
+        SpellDef secret = Spells.secret(BookType.REY_MALDITO);
+        if (secret == null || magic.unlocked.contains(secret.id)) {
+            return;
+        }
+        magic.unlocked.add(secret.id);
+        player.displayClientMessage(Component.literal("¡Veinte dedos devorados! Descubriste un hechizo secreto: ")
+                .append(secret.name()).append(Component.literal("!")).withStyle(ChatFormatting.DARK_RED), false);
+        ServerLevel level = player.serverLevel();
+        level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.8f, 1.4f);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 50, 0.5, 0.8, 0.5, 0.1);
+        sync(player);
+    }
+
     // ---------------- Escoba ----------------
     public static final int BROOM_LEVEL = 5;
     public static final float FLIGHT_DIST_PER_POINT = 400f;
@@ -212,7 +245,7 @@ public final class MagicManager {
     public static final int QUEST_B = 30;
 
     public static String questNameA(BookType type) {
-        return type == BookType.PLANTAS ? "Flores sembradas" : type == BookType.GODSPEED ? "Golpes veloces conectados" : "Presas cazadas de noche";
+        return type == BookType.REY_MALDITO ? "Maldiciones exorcizadas" : type == BookType.PLANTAS ? "Flores sembradas" : type == BookType.GODSPEED ? "Golpes veloces conectados" : "Presas cazadas de noche";
     }
 
     public static String questNameB(BookType type) {
@@ -369,6 +402,7 @@ public final class MagicManager {
             magic.unlocked.add(starter.id);
         }
         giveItem(player, GrimoireItem.make(type, leaves));
+        checkFingerSecret(player);
         sync(player);
     }
 
@@ -472,7 +506,8 @@ public final class MagicManager {
             return;
         }
 
-        BookType type = BookType.values()[level.random.nextInt(BookType.values().length)];
+        BookType[] pool = java.util.Arrays.stream(BookType.values()).filter(BookType::atAltar).toArray(BookType[]::new);
+        BookType type = pool[level.random.nextInt(pool.length)];
         int leaves = level.random.nextFloat() < FOUR_LEAF_CHANCE ? 4 : 3;
         ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
                         altar.getX() + 0.5, altar.getY() + 0.5, altar.getZ() + 0.5, 96.0, level.dimension())),
@@ -522,7 +557,7 @@ public final class MagicManager {
 
     /** Hechizos que se mantienen con R: los cargables y los que se apuntan antes de soltarlos. */
     public static boolean holdable(String id) {
-        return chargeable(id) || "dionea_voraz".equals(id);
+        return chargeable(id) || "dionea_voraz".equals(id) || com.jetvalley.magiaclover.magic.spells.KingSpells.holdable(id);
     }
 
     /** Multiplicador de poder: 4 hojas hacen los hechizos más grandes y fuertes; la carga de R suma. */
@@ -579,6 +614,7 @@ public final class MagicManager {
             }
         }
 
+        com.jetvalley.magiaclover.magic.spells.KingSpells.noteCharge(player, charge);
         magic.charge = (!ultimate && chargeable(def.id)) ? charge : 0f;
         int cost = ultimate ? 0 : Math.round(def.costFor(player, magic) * (1f + 0.6f * magic.charge));
         if (magic.mana < cost) {

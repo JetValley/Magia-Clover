@@ -38,14 +38,14 @@ public final class MagicCircles {
     }
 
     private static final List<Circle> CIRCLES = new ArrayList<>();
-    private static final ResourceLocation[][] TEX = new ResourceLocation[4][5];
+    private static final ResourceLocation[][] TEX = new ResourceLocation[5][5];
     private static final String[] NAMES = {"disc", "disc2", "star", "ring1", "ring2"};
 
     private static ResourceLocation tex(int book, int layer) {
-        int b = book == 3 ? 3 : book == 2 ? 2 : 1;
+        int b = book == 4 ? 4 : book == 3 ? 3 : book == 2 ? 2 : 1;
         if (TEX[b][layer] == null) {
             TEX[b][layer] = new ResourceLocation(MagiaClover.MODID,
-                    "textures/fx/circle_" + (b == 1 ? "plantas" : b == 3 ? "godspeed" : "cuervos") + "_" + NAMES[layer] + ".png");
+                    "textures/fx/circle_" + (b == 1 ? "plantas" : b == 3 ? "godspeed" : b == 4 ? "rey_maldito" : "cuervos") + "_" + NAMES[layer] + ".png");
         }
         return TEX[b][layer];
     }
@@ -62,6 +62,13 @@ public final class MagicCircles {
                     add(p.book, eye.add(look.scale(1.7 + i * 0.95)).add(0, -0.15, 0), look.scale(-1),
                             1.05f - i * 0.17f, i * 3, 24, (i % 2 == 0 ? 1 : -1), false);
                 }
+            }
+            case CircleFxPacket.BEHIND -> {
+                // un solo círculo vertical a la espalda, entre la cabeza y la espalda, de cara al exterior
+                Vec3 flat = new Vec3(look.x, 0, look.z);
+                flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+                Vec3 pos = new Vec3(p.x, p.y + p.eyeHeight - 0.35, p.z).subtract(flat.scale(1.05));
+                add(p.book, pos, flat, 1.15f, 0, 20, 1, false);
             }
             case CircleFxPacket.GROUND -> {
                 add(p.book, feet, up, 2.3f, 0, 38, 1, true);

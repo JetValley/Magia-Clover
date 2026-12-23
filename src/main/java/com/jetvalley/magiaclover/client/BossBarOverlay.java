@@ -36,7 +36,16 @@ public final class BossBarOverlay {
             new Theme(new int[]{176, 168, 232}, new int[]{62, 52, 112}, new int[]{7, 5, 16}, new int[]{150, 18, 52}, new int[]{150, 70, 255},
                     new int[]{235, 220, 255}, new int[]{232, 226, 255}, new int[]{70, 20, 110}, new int[]{190, 160, 250}, "\u263D  ", "  \u263D"),
             new Theme(new int[]{130, 215, 255}, new int[]{30, 90, 170}, new int[]{4, 10, 30}, new int[]{40, 150, 255}, new int[]{160, 120, 255},
-                    new int[]{225, 245, 255}, new int[]{210, 240, 255}, new int[]{20, 70, 150}, new int[]{150, 210, 255}, "\u26A1  ", "  \u26A1")
+                    new int[]{225, 245, 255}, new int[]{210, 240, 255}, new int[]{20, 70, 150}, new int[]{150, 210, 255}, "\u26A1  ", "  \u26A1"),
+            // 4 Soren (verde espíritu), 5 Magmor (brasa), 6 Aurelio (oro del alba), 7 jefe final (negro / carmesí)
+            new Theme(new int[]{170, 255, 215}, new int[]{30, 110, 84}, new int[]{3, 18, 14}, new int[]{30, 170, 112}, new int[]{150, 255, 200},
+                    new int[]{225, 255, 240}, new int[]{200, 255, 230}, new int[]{10, 90, 60}, new int[]{130, 240, 190}, "\u2694  ", "  \u2694"),
+            new Theme(new int[]{255, 170, 60}, new int[]{140, 50, 10}, new int[]{28, 6, 2}, new int[]{200, 30, 10}, new int[]{255, 190, 40},
+                    new int[]{255, 220, 120}, new int[]{255, 225, 150}, new int[]{110, 20, 4}, new int[]{255, 160, 80}, "\u2668  ", "  \u2668"),
+            new Theme(new int[]{255, 226, 140}, new int[]{150, 100, 20}, new int[]{26, 16, 4}, new int[]{230, 160, 30}, new int[]{255, 236, 150},
+                    new int[]{255, 246, 214}, new int[]{255, 240, 190}, new int[]{120, 70, 10}, new int[]{255, 220, 120}, "\u2600  ", "  \u2600"),
+            new Theme(new int[]{230, 60, 70}, new int[]{100, 10, 20}, new int[]{12, 2, 4}, new int[]{120, 8, 20}, new int[]{255, 70, 60},
+                    new int[]{255, 190, 150}, new int[]{255, 210, 190}, new int[]{90, 6, 14}, new int[]{255, 120, 110}, "\u2620  ", "  \u2620")
     };
 
     public static void render(GuiGraphics g, int width, int height) {

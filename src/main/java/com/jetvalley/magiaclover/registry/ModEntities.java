@@ -58,6 +58,38 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.MorvathEntity>of(com.jetvalley.magiaclover.entity.MorvathEntity::new, MobCategory.MONSTER)
                     .sized(4.6f, 12.0f).clientTrackingRange(32).updateInterval(1).fireImmune().build("morvath"));
 
+    // ---- Maldiciones (3 especies x 3 rangos) ----
+    public static final java.util.Map<String, RegistryObject<EntityType<com.jetvalley.magiaclover.entity.CurseEntity>>> CURSES = new java.util.LinkedHashMap<>();
+
+    public static String curseName(com.jetvalley.magiaclover.entity.CurseEntity.Species s, com.jetvalley.magiaclover.entity.CurseEntity.Tier t) {
+        return "maldicion_" + s.name().toLowerCase() + "_" + t.name().toLowerCase();
+    }
+
+    static {
+        for (var s : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
+            for (var t : com.jetvalley.magiaclover.entity.CurseEntity.Tier.values()) {
+                String name = curseName(s, t);
+                float[] sz = com.jetvalley.magiaclover.entity.CurseEntity.size(s, t);
+                CURSES.put(name, ENTITIES.register(name, () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.CurseEntity>of(
+                                (ty, l) -> new com.jetvalley.magiaclover.entity.CurseEntity(ty, l, s, t), MobCategory.MONSTER)
+                        .sized(sz[0], sz[1]).clientTrackingRange(10).build(name)));
+            }
+        }
+    }
+
+    // ---- Jefes de Shinjuku ----
+    public static final java.util.Map<com.jetvalley.magiaclover.entity.ShinBossEntity.Kind, RegistryObject<EntityType<com.jetvalley.magiaclover.entity.ShinBossEntity>>> SHIN = new java.util.LinkedHashMap<>();
+
+    static {
+        for (var k : com.jetvalley.magiaclover.entity.ShinBossEntity.Kind.values()) {
+            String name = k.name().toLowerCase();
+            float[] sz = com.jetvalley.magiaclover.entity.ShinBossEntity.size(k);
+            SHIN.put(k, ENTITIES.register(name, () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.ShinBossEntity>of(
+                            (ty, l) -> new com.jetvalley.magiaclover.entity.ShinBossEntity(ty, l, k), MobCategory.MONSTER)
+                    .sized(sz[0], sz[1]).clientTrackingRange(16).updateInterval(1).fireImmune().build(name)));
+        }
+    }
+
     private ModEntities() {
     }
 }

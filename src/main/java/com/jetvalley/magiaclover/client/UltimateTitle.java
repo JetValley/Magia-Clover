@@ -35,17 +35,18 @@ public final class UltimateTitle {
         float t = age + partial;
         boolean sun = id.equals("girasol");
         boolean gs = id.equals("torbellino_godspeed");
-        String text = gs ? "TORBELLINO GODSPEED" : sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
-        String sub = gs ? "\u26A1  M\u00E1s all\u00E1 de la luz  \u26A1" : sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
+        boolean rey = id.equals("rey_ultimate");
+        String text = rey ? "SANTUARIO MALEVOLENTE" : gs ? "TORBELLINO GODSPEED" : sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
+        String sub = rey ? "\u2620  Dominio del Rey de las Maldiciones  \u2620" : gs ? "\u26A1  M\u00E1s all\u00E1 de la luz  \u26A1" : sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
         float in = Mth.clamp(t / 8f, 0, 1);
         float out = Mth.clamp((LIFE - t) / 18f, 0, 1);
         float a = in * out;
         float pop = 1f + 0.35f * (1 - in) + 0.03f * (float) Math.sin(t * 0.3f);
         var font = Minecraft.getInstance().font;
         int cy = h / 3;
-        float scale = 4.2f * pop;
+        float scale = (rey ? 2.9f : 4.2f) * pop;
         // resplandor
-        int glow = gs ? argb((int) (70 * a), 0, 140, 255) : sun ? argb((int) (60 * a), 255, 200, 40) : argb((int) (70 * a), 150, 60, 255);
+        int glow = rey ? argb((int) (80 * a), 200, 20, 30) : gs ? argb((int) (70 * a), 0, 140, 255) : sun ? argb((int) (60 * a), 255, 200, 40) : argb((int) (70 * a), 150, 60, 255);
         int bw = (int) (font.width(text) * scale / 2) + 60;
         gfx.fill(w / 2 - bw, cy - 34, w / 2 + bw, cy + 34, glow);
         gfx.fill(w / 2 - bw, cy - 2, w / 2 + bw, cy + 2, gs ? argb((int) (220 * a), 120, 225, 255) : sun ? argb((int) (200 * a), 255, 230, 120) : argb((int) (200 * a), 190, 130, 255));

@@ -45,12 +45,13 @@ public final class RuinBuilder {
         RandomSource r = RandomSource.create(x * 31L + z * 17L);
         boolean plants = theme == 0;
         boolean spd = theme == 2;
-        BlockState base = spd ? Blocks.QUARTZ_BRICKS.defaultBlockState() : plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base2 = spd ? Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState() : plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base3 = spd ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
-        BlockState pillar = spd ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
-        BlockState trim = spd ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
-        BlockState glow = spd ? Blocks.SEA_LANTERN.defaultBlockState() : plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
+        boolean shin = theme == 3;
+        BlockState base = shin ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : spd ? Blocks.QUARTZ_BRICKS.defaultBlockState() : plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base2 = shin ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState() : spd ? Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState() : plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base3 = shin ? Blocks.DEEPSLATE.defaultBlockState() : spd ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
+        BlockState pillar = shin ? Blocks.CHISELED_DEEPSLATE.defaultBlockState() : spd ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
+        BlockState trim = shin ? Blocks.MAGENTA_GLAZED_TERRACOTTA.defaultBlockState() : spd ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
+        BlockState glow = shin ? Blocks.SEA_LANTERN.defaultBlockState() : spd ? Blocks.SEA_LANTERN.defaultBlockState() : plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
         int R = 9;
         for (int dx = -R; dx <= R; dx++) {
             for (int dz = -R; dz <= R + 3; dz++) {

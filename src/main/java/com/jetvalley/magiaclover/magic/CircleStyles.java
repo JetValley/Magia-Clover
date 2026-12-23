@@ -37,7 +37,8 @@ public final class CircleStyles {
             "tunica_princesa", "doctor_cuervo", "cortina_flores", "poste_flores", "camara_lenta", "estela_electrica", "fuerza_velocidad");
 
     public static void send(ServerPlayer player, SpellDef def) {
-        int style = def.kind == SpellKind.ULTIMATE ? CircleFxPacket.ULTIMATE
+        int style = def.book == BookType.REY_MALDITO ? CircleFxPacket.BEHIND
+                : def.kind == SpellKind.ULTIMATE ? CircleFxPacket.ULTIMATE
                 : STYLE.getOrDefault(def.id, CircleFxPacket.FRONT);
         Vec3 look = player.getLookAngle();
         ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(

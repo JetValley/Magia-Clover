@@ -59,6 +59,15 @@ public final class Spells {
         reg(new SpellDef("fuerza_velocidad", g, SpellKind.SECRET, 60, 1500, 3, 0, 0).caster(GodspeedSpells::fuerza));
         reg(new SpellDef("torbellino_godspeed", g, SpellKind.ULTIMATE, 0, 100, 4, 0, 4, "agarre_downslam", "mil_golpes")
                 .leaves(4).caster(com.jetvalley.magiaclover.magic.spells.GodspeedUltimate::torbellino));
+        registerRey();
+    }
+
+    private static void registerRey() {
+        BookType r = BookType.REY_MALDITO;
+        reg(new SpellDef("forma_heian", r, SpellKind.SECRET, 0, 1800, 3, 0, 0).caster(com.jetvalley.magiaclover.magic.spells.KingSpells::heian));
+        com.jetvalley.magiaclover.magic.spells.KingSpells.register(Spells::reg);
+        reg(new SpellDef("rey_ultimate", r, SpellKind.ULTIMATE, 0, 200, 4, 0, 4, "rey_rejilla", "rey_inversa")
+                .caster(com.jetvalley.magiaclover.magic.spells.KingSpells::ultimate));
     }
 
     public static SpellDef get(String id) {

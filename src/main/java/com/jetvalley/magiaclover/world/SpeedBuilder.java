@@ -50,6 +50,247 @@ final class SpeedBuilder {
         trap(j, DungeonData.TR_SWEEP, x, j.by, z, 0, 1, w, len, phase);
     }
 
+
+    // ------------------------------------------------------------------ física de los saltos (misma que el servidor)
+    /** Factor medido en juego: alcance real / alcance del modelo. */
+    static final double REAL = 1.0;
+
+    /** Devuelve {vel. horizontal inicial, impulso vertical} para recorrer R bloques y aterrizar a dy de altura, o null. */
+    static double[] solveJump(double reach, double dy) {
+        for (int u = 40; u <= 130; u += 2) {
+            double up = u / 100.0;
+            double lo = 0.4, hi = 2.3;
+            for (int it = 0; it < 40; it++) {
+                double m = (lo + hi) / 2;
+                double d = landDist(m, up, dy);
+                if (d < 0 || d < reach) {
+                    lo = m;
+                } else {
+                    hi = m;
+                }
+            }
+            double d = landDist(hi, up, dy);
+            if (d < 0 || Math.abs(d - reach) > 0.08 || hi > 2.2) {
+                continue;
+            }
+            double[] ac = apexAndClear(hi, up, dy, reach - 2.5);
+            if (ac[0] >= dy + 0.5 && ac[1] >= dy + 0.25) {
+                return new double[]{hi, up};
+            }
+        }
+        return null;
+    }
+
+    private static double landDist(double hs, double up, double dy) {
+        double y = 0, vy = up, d = 0;
+        for (int n = 1; n < 120; n++) {
+            y += vy;
+            d += hs * Math.pow(0.91, n - 1);
+            vy = (vy - 0.08) * 0.98;
+            if (vy < 0 && y <= dy) {
+                return d;
+            }
+        }
+        return -1;
+    }
+
+    private static double[] apexAndClear(double hs, double up, double dy, double nearDist) {
+        double y = 0, vy = up, d = 0, apex = 0, clear = Double.NaN;
+        for (int n = 1; n < 120; n++) {
+            y += vy;
+            d += hs * Math.pow(0.91, n - 1);
+            apex = Math.max(apex, y);
+            if (Double.isNaN(clear) && d >= nearDist) {
+                clear = y;
+            }
+            vy = (vy - 0.08) * 0.98;
+            if (vy < 0 && y <= dy) {
+                break;
+            }
+        }
+        return new double[]{apex, Double.isNaN(clear) ? 99 : clear};
+    }
+
+    /** Altura (sobre la placa) a la que vuela quien sale con (hs, up) al llegar a la distancia dist. */
+    static double heightAt(double hs, double up, double dist) {
+        double y = 0, vy = up, d = 0;
+        for (int n = 1; n < 120; n++) {
+            y += vy;
+            d += hs * Math.pow(0.91, n - 1);
+            if (d >= dist) {
+                return y;
+            }
+            vy = (vy - 0.08) * 0.98;
+        }
+        return -9;
+    }
+
+    /** Impulso (hs 1.5) que pasa por encima de una valla de altura wallH situada a dist bloques de la placa. */
+    static int phaseWall(double dist, double wallH) {
+        for (int u = 50; u <= 130; u += 2) {
+            double up = u / 100.0;
+            if (heightAt(1.5, up, dist) >= wallH + 0.5 && landDist(1.5, up, 0) >= dist + 2.5) {
+                return phaseFor(new double[]{1.5, up});
+            }
+        }
+        return phaseFor(new double[]{1.5, 1.0});
+    }
+
+    static int phaseFor(double[] hu) {
+        if (hu == null) {
+            hu = new double[]{1.4, 0.9};
+        }
+        return (int) Math.round(hu[0] * 100) * 1000 + (int) Math.round(hu[1] * 100);
+    }
+
+    /** Placa con impulso calculado, a una altura de suelo dada. */
+    static void boostPadAt(Job j, int x, int z, int sx, int sz, int dx, int dz, int phase, int floorY) {
+        int old = j.by;
+        j.by = floorY + 1;
+        Direction f = dx > 0 ? Direction.EAST : dx < 0 ? Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
+        BlockState arrow = Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA.defaultBlockState().setValue(GlazedTerracottaBlock.FACING, f);
+        for (int i = 0; i < sx; i++) {
+            for (int k = 0; k < sz; k++) {
+                set(j, x + i, floorY, z + k, arrow);
+            }
+        }
+        trap(j, DungeonData.TR_BOOST, x, floorY + 1, z, dx, dz, sx, sz, phase);
+        j.by = old;
+    }
+
+    /** Isla o plataforma: columna sólida hasta el fondo del foso. */
+    static void island(Job j, int x0, int z0, int sx, int sz, int fy, int pitBottom) {
+        for (int x = x0; x < x0 + sx; x++) {
+            for (int z = z0; z < z0 + sz; z++) {
+                boolean edge = x == x0 || z == z0 || x == x0 + sx - 1 || z == z0 + sz - 1;
+                set(j, x, fy, z, edge ? j.p.floor2 : ((x + z) % 4 == 0 ? j.p.floor2 : j.p.floor));
+                if (edge || (x + z) % 3 == 0) {
+                    for (int y = pitBottom + 1; y < fy; y++) {
+                        set(j, x, y, z, j.p.wall);
+                    }
+                }
+            }
+        }
+        // balizas en las esquinas
+        set(j, x0, fy, z0, Blocks.SEA_LANTERN.defaultBlockState());
+        set(j, x0 + sx - 1, fy, z0, Blocks.SEA_LANTERN.defaultBlockState());
+        set(j, x0, fy, z0 + sz - 1, Blocks.SEA_LANTERN.defaultBlockState());
+        set(j, x0 + sx - 1, fy, z0 + sz - 1, Blocks.SEA_LANTERN.defaultBlockState());
+    }
+
+    private static final class Isl {
+        int x0, z0, sx, sz, fy;
+
+        Isl(int x0, int z0, int sx, int sz, int fy) {
+            this.x0 = x0;
+            this.z0 = z0;
+            this.sx = sx;
+            this.sz = sz;
+            this.fy = fy;
+        }
+
+        double cxw() {
+            return x0 + sx / 2.0;
+        }
+
+        double czw() {
+            return z0 + sz / 2.0;
+        }
+    }
+
+    /**
+     * Salto desde una isla/plataforma: placa en el borde de salida (dir: 'F' adelante, 'L' izquierda (-x), 'R' derecha (+x))
+     * con el impulso exacto para llegar a la isla de destino (sizeX x sizeZ) a dd bloques de centro a centro y dy de diferencia.
+     */
+    static Isl hop(Job j, List<Isl> all, Isl from, char dir, int dd, int dy, int sizeX, int sizeZ) {
+        int dx = dir == 'R' ? 1 : dir == 'L' ? -1 : 0;
+        int dz = dir == 'F' ? 1 : 0;
+        double px, pz; // borde de entrada de la placa (por donde se pisa) en la dirección del salto
+        int padX, padZ, padSx, padSz;
+        if (dz == 1) {
+            px = from.cxw();
+            pz = from.z0 + from.sz - 2.25;
+            padX = (int) Math.round(px - 2.5);
+            padZ = from.z0 + from.sz - 2;
+            padSx = 5;
+            padSz = 2;
+        } else if (dx == 1) {
+            px = from.x0 + from.sx - 2.25;
+            pz = from.czw();
+            padX = from.x0 + from.sx - 2;
+            padZ = (int) Math.round(pz - 2.5);
+            padSx = 2;
+            padSz = 5;
+        } else {
+            px = from.x0 + 2.25;
+            pz = from.czw();
+            padX = from.x0;
+            padZ = (int) Math.round(pz - 2.5);
+            padSx = 2;
+            padSz = 5;
+        }
+        double tx = from.cxw() + dx * dd, tz = from.czw() + dz * dd;
+        Isl to = new Isl((int) Math.round(tx - sizeX / 2.0), (int) Math.round(tz - sizeZ / 2.0), sizeX, sizeZ, from.fy + dy);
+        double reach = (dx != 0 ? Math.abs(to.cxw() - px) : Math.abs(to.czw() - pz)) / REAL;
+        boostPadAt(j, padX, padZ, padSx, padSz, dx, dz, phaseFor(solveJump(reach, dy)), from.fy);
+        all.add(to);
+        return to;
+    }
+
+    /** Pared con hueco de 3 bloques (a un lado u otro). */
+    static void slalomWall(Job j, int cx, int hw, int z, int h, boolean gapLeft) {
+        for (int x = cx - hw; x <= cx + hw; x++) {
+            if (gapLeft ? x <= cx - hw + 2 : x >= cx + hw - 2) {
+                continue;
+            }
+            for (int y = j.by; y < j.by + h - 1; y++) {
+                set(j, x, y, z, y == j.by + h - 2 ? Blocks.SEA_LANTERN.defaultBlockState() : j.p.wall2);
+            }
+        }
+    }
+
+    /** Hueco en el suelo sobre una cubeta de agua (inofensiva): hay que cruzarlo con una placa o saltando. */
+    static void waterGap(Job j, int cx, int hw, int z0, int len) {
+        BlockState water = Blocks.WATER.defaultBlockState();
+        for (int x = cx - hw; x <= cx + hw; x++) {
+            for (int z = z0; z < z0 + len; z++) {
+                set(j, x, j.by - 1, z, AIR);
+                set(j, x, j.by - 4, z, j.p.wall);
+                set(j, x, j.by - 3, z, water);
+                set(j, x, j.by - 2, z, water);
+            }
+        }
+        for (int y = j.by - 4; y <= j.by - 2; y++) {
+            for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
+                set(j, x, y, z0 - 1, j.p.wall);
+                set(j, x, y, z0 + len, j.p.wall);
+            }
+            for (int z = z0 - 1; z <= z0 + len; z++) {
+                set(j, cx - hw - 1, y, z, j.p.wall);
+                set(j, cx + hw + 1, y, z, j.p.wall);
+            }
+        }
+    }
+
+    /** Valla baja que hay que saltar. */
+    static void hurdle(Job j, int cx, int hw, int z, int height) {
+        for (int x = cx - hw; x <= cx + hw; x++) {
+            for (int y = 0; y < height; y++) {
+                set(j, x, j.by + y, z, y == height - 1 ? j.p.trim : j.p.wall);
+            }
+        }
+    }
+
+    /** Emboscada: al pasar por aquí aparecen enemigos más adelante. kind: 0 chispas, 1 mixto, 2 pesado. */
+    static void ambush(Job j, int x, int z, int kind) {
+        trap(j, DungeonData.TR_AMBUSH, x, j.by, z, 0, 1, kind, 0, 0);
+    }
+
+    /** Punto de guardado: si caes al agua del foso reapareces en el último que tocaste. */
+    static void checkpoint(Job j, int idx, int x, int y, int z) {
+        trap(j, DungeonData.TR_CHECK, x, y, z, 0, 0, idx, 0, j.in.id);
+    }
+
     private static void door(List<int[]> doors, int prevEnd, int z) {
         doors.add(new int[]{prevEnd, z, 2, 5});
     }
@@ -116,84 +357,103 @@ final class SpeedBuilder {
         prevEnd = z + len - 1;
         z += len;
 
-        // ------------------------------------------------------------ 4. CIRCUITO DE SALTOS (placas de impulso sobre agua cargada, largo)
+        // ------------------------------------------------------------ 4. CIRCUITO DE SALTOS (rectas + parkour con placas de impulso, compuerta y palanca)
         hw = 9;
         h = 15;
-        int pitBottom = by - 9;
-        // trazado: plataforma de descanso (7) + 4 islas (hueco 8 + isla 4) por sección; 5 secciones y plataforma final
-        List<int[]> islands = new ArrayList<>();
-        List<Integer> pads = new ArrayList<>();
-        List<Integer> restStarts = new ArrayList<>();
+        final int pitBottom = by - 9;
+        List<Isl> all = new ArrayList<>();
         int t = z + 1;
-        final int sections = 5;
-        for (int sec = 0; sec < sections; sec++) {
-            restStarts.add(t);
-            islands.add(new int[]{t, t + 6});
-            pads.add(t + 5);
-            t += 7;
-            for (int k = 0; k < 4; k++) {
-                int a0 = t + 8;
-                islands.add(new int[]{a0, a0 + 3});
-                pads.add(a0 + 2);
-                t += 12;
-            }
-            t += 8;
+        final int fy0 = by - 1;
+        // plataformas anchas (puntos de guardado) ocupan todo el ancho del foso
+        Isl p0 = new Isl(cx - hw, t, 2 * hw + 1, 7, fy0);
+        all.add(p0);
+        checkpoint(j, 0, cx, by, t + 3);
+        // --- sección 1: recta (islas de 7x5 con huecos de 8)
+        Isl cur = hop(j, all, p0, 'F', 14, 0, 7, 5);
+        for (int k = 0; k < 3; k++) {
+            cur = hop(j, all, cur, 'F', 13, 0, 7, 5);
         }
-        restStarts.add(t);
-        islands.add(new int[]{t, t + 6});
-        t += 7;
-        int zb = t + 1;
+        Isl p1 = hop(j, all, cur, 'F', 14, 0, 2 * hw + 1, 7);
+        p1.x0 = cx - hw;
+        checkpoint(j, 1, cx, by, p1.z0 + 3);
+        // --- sección 2: parkour hacia la palanca (islas 5x5)
+        cur = hop(j, all, p1, 'F', 12, 0, 6, 6);
+        cur = hop(j, all, cur, 'R', 6, 2, 6, 6);
+        cur = hop(j, all, cur, 'F', 11, 2, 6, 6);
+        cur = hop(j, all, cur, 'L', 11, 0, 6, 6);
+        cur = hop(j, all, cur, 'F', 11, -3, 6, 6);
+        cur = hop(j, all, cur, 'R', 11, 1, 6, 6);
+        cur = hop(j, all, cur, 'F', 10, 3, 6, 6);
+        cur = hop(j, all, cur, 'L', 8, -2, 6, 6);
+        cur = hop(j, all, cur, 'F', 11, -1, 6, 6);
+        // zona de la palanca (punto de guardado 2) y compuerta sellada justo detrás
+        Isl lp = hop(j, all, cur, 'F', 14, 0, 2 * hw + 1, 11);
+        lp.x0 = cx - hw;
+        checkpoint(j, 2, cx, lp.fy + 1, lp.z0 + 3);
+        final int gateZ = lp.z0 + lp.sz;
+        // --- sección 3: parkour de salida (con la compuerta abierta)
+        cur = hop(j, all, lp, 'F', 17, -1, 6, 6);
+        cur = hop(j, all, cur, 'L', 6, 2, 6, 6);
+        cur = hop(j, all, cur, 'F', 11, 2, 6, 6);
+        cur = hop(j, all, cur, 'R', 11, -1, 6, 6);
+        cur = hop(j, all, cur, 'F', 11, -4, 6, 6);
+        cur = hop(j, all, cur, 'L', 11, 3, 6, 6);
+        cur = hop(j, all, cur, 'F', 10, -2, 6, 6);
+        cur = hop(j, all, cur, 'R', 7, 0, 6, 6);
+        Isl fp = hop(j, all, cur, 'F', 14, -1, 2 * hw + 1, 9);
+        fp.x0 = cx - hw;
+        checkpoint(j, 3, cx, fp.fy + 1, fp.z0 + 3);
+        int zb = fp.z0 + fp.sz;
         len = zb - z + 1;
+        // techo
         for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
             for (int zz = z; zz <= zb; zz++) {
                 set(j, x, by + h, zz, j.p.ceil);
             }
         }
-        for (int x = cx - hw - 1; x <= cx + hw + 1; x++) {
-            for (int zz = z; zz <= zb; zz++) {
-                boolean wallCol = x == cx - hw - 1 || x == cx + hw + 1;
-                boolean land = false;
-                for (int[] is : islands) {
-                    int half = is[1] - is[0] >= 6 ? hw : 3;
-                    if (zz >= is[0] && zz <= is[1] && Math.abs(x - cx) <= half) {
-                        land = true;
-                    }
+        // agua cargada en todo el foso; tierra firme solo bajo las islas
+        boolean[][] land = new boolean[2 * hw + 3][zb - z + 1];
+        for (Isl is : all) {
+            for (int x = is.x0; x < is.x0 + is.sx; x++) {
+                for (int zz = is.z0; zz < is.z0 + is.sz; zz++) {
+                    land[x - (cx - hw - 1)][zz - z] = true;
                 }
-                if (!wallCol) {
-                    if (land) {
-                        set(j, x, by - 1, zz, (x + zz) % 5 == 0 ? j.p.floor2 : j.p.floor);
-                        for (int y = pitBottom + 1; y < by - 1; y++) {
-                            set(j, x, y, zz, j.p.wall);
-                        }
-                    } else {
-                        set(j, x, pitBottom, zz, Blocks.DEEPSLATE_BRICKS.defaultBlockState());
-                        for (int y = pitBottom + 1; y <= by - 6; y++) {
-                            set(j, x, y, zz, Blocks.WATER.defaultBlockState());
-                        }
+            }
+        }
+        for (int x = cx - hw; x <= cx + hw; x++) {
+            for (int zz = z + 1; zz < zb; zz++) {
+                if (!land[x - (cx - hw - 1)][zz - z]) {
+                    set(j, x, pitBottom, zz, Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+                    for (int y = pitBottom + 1; y <= by - 6; y++) {
+                        set(j, x, y, zz, Blocks.WATER.defaultBlockState());
                     }
                 }
             }
         }
-        boxWall(j, cx - hw - 1, pitBottom, z, cx - hw - 1, by + h - 1, zb);
-        boxWall(j, cx + hw + 1, pitBottom, z, cx + hw + 1, by + h - 1, zb);
-        boxWall(j, cx - hw - 1, pitBottom, z, cx + hw + 1, by + h - 1, z);
-        boxWall(j, cx - hw - 1, pitBottom, zb, cx + hw + 1, by + h - 1, zb);
-        // una rampa de servicio por sección (pared oeste): sube hacia la plataforma de descanso de esa sección
-        for (int sec = 0; sec < sections; sec++) {
-            int rs = restStarts.get(sec) + 8;
-            int re = restStarts.get(sec + 1) - 2;
-            for (int zz = rs; zz <= re; zz++) {
-                int lvl = Math.min(pitBottom + 1 + (re - zz) / 6, by - 1);
-                for (int xx = cx - hw; xx <= cx - hw + 1; xx++) {
-                    for (int y = pitBottom + 1; y <= lvl; y++) {
-                        set(j, xx, y, zz, y == lvl ? j.p.floor : j.p.wall);
-                    }
-                }
+        for (Isl is : all) {
+            island(j, is.x0, is.z0, is.sx, is.sz, is.fy, pitBottom);
+        }
+        boxWall(j, cx - hw - 1, pitBottom, z, cx - hw - 1, by + h - 1 + 1, zb);
+        boxWall(j, cx + hw + 1, pitBottom, z, cx + hw + 1, by + h - 1 + 1, zb);
+        boxWall(j, cx - hw - 1, pitBottom, z, cx + hw + 1, by + h - 1 + 1, z);
+        boxWall(j, cx - hw - 1, pitBottom, zb, cx + hw + 1, by + h - 1 + 1, zb);
+        // compuerta sellada (barrotes de hierro de lado a lado, también bajo el agua)
+        for (int x = cx - hw; x <= cx + hw; x++) {
+            for (int y = pitBottom + 1; y <= by + h - 1; y++) {
+                set(j, x, y, gateZ, Blocks.IRON_BARS.defaultBlockState());
             }
         }
-        for (int pz : pads) {
-            boostPad(j, cx - 2, pz, 5, 2, 0, 1);
+        for (int x = cx - hw; x <= cx + hw; x += 3) {
+            set(j, x, by + 6, gateZ - 1, Blocks.SEA_LANTERN.defaultBlockState());
         }
+        // palanca
+        int lvx = cx + hw - 2, lvz = lp.z0 + 3;
+        set(j, lvx, lp.fy, lvz, Blocks.SEA_LANTERN.defaultBlockState());
+        set(j, lvx, lp.fy + 1, lvz, Blocks.LEVER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                .setValue(net.minecraft.world.level.block.LeverBlock.FACING, Direction.WEST));
+        set(j, lvx, lp.fy + 2, lvz, Blocks.LIGHTNING_ROD.defaultBlockState());
+        trap(j, DungeonData.TR_LEVER, lvx, lp.fy + 1, lvz, 2 * hw + 1, pitBottom + 1, cx - hw, gateZ, 0);
         for (int zz = z + 3; zz < zb; zz += 7) {
             light(j, cx - hw - 1, by + 8, zz);
             light(j, cx + hw + 1, by + 8, zz);
@@ -229,7 +489,7 @@ final class SpeedBuilder {
         h = 9;
         shell(j, hw, z, len, h);
         addRoom(j, DungeonData.T_GAUNT, cx - hw, by, z + 1, cx + hw, by + h - 1, z + len - 2);
-        sideLights(j, hw, z, len, h, 5, 5);
+        sideLights(j, hw, z, len, h, 6, 6);
         decorCeiling(j, hw, z, len, h, 16);
         for (int s0 = 6; s0 < len - 14; s0 += 100) {
             int sl = Math.min(100, len - 8 - s0);
@@ -237,9 +497,30 @@ final class SpeedBuilder {
             sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 37);
             sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 74);
         }
-        for (int pz = 2; pz < len - 12; pz += 32) {
+        // obstáculos: el recorrido ya no es solo correr recto
+        for (int zz : new int[]{40, 48, 56, 64}) {
+            slalomWall(j, cx, hw, z + zz, h, (zz / 8) % 2 == 0);
+        }
+        for (int zz : new int[]{92, 96, 100, 104}) {
+            hurdle(j, cx, hw, z + zz, 1);
+        }
+        for (int zz : new int[]{118, 126, 134, 142}) {
+            slalomWall(j, cx, hw, z + zz, h, (zz / 8) % 2 == 1);
+        }
+        for (int zz : new int[]{172, 176, 180}) {
+            hurdle(j, cx, hw, z + zz, 1);
+        }
+        for (int[] g : new int[][]{{76, 5}, {152, 6}}) {
+            waterGap(j, cx, hw, z + g[0], g[1]);
+            boostPadAt(j, cx - 2, z + g[0] - 4, 5, 2, 0, 1, phaseFor(solveJump((g[1] + 6.5) / REAL, 0)), by - 1);
+        }
+        for (int pz : new int[]{2, 30, 88, 110, 168, 192}) {
             boostPad(j, cx - 2, z + pz, 5, 2, 0, 1);
         }
+        ambush(j, cx, z + 52, 0);
+        ambush(j, cx, z + 108, 1);
+        ambush(j, cx, z + 158, 2);
+        ambush(j, cx, z + 186, 1);
         for (int i = 0; z + 10 + i * 10 < z + len - 12; i++) {
             dispenser(j, cx + (i % 2 == 0 ? hw + 1 : -(hw + 1)), by + 1, z + 10 + i * 10, i % 2 == 0 ? -1 : 1, 0, i * 13);
         }
@@ -276,8 +557,31 @@ final class SpeedBuilder {
             sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 0);
             sweepLane(j, cx - hw, z + s0, 2 * hw + 1, sl, 55);
         }
-        for (int pz = 5; pz < len - 8; pz += 18) {
+        for (int zz : new int[]{24, 31, 38, 45, 52}) {
+            slalomWall(j, cx, hw, z + zz, h, (zz / 7) % 2 == 0);
+        }
+        for (int[] g : new int[][]{{62, 6}, {118, 6}}) {
+            waterGap(j, cx, hw, z + g[0], g[1]);
+            boostPadAt(j, cx - 2, z + g[0] - 4, 5, 2, 0, 1, phaseFor(solveJump((g[1] + 6.5) / REAL, 0)), by - 1);
+        }
+        // valla alta (2 bloques): placa con impulso vertical para pasarla
+        boostPadAt(j, cx - 2, z + 76, 5, 2, 0, 1, phaseWall(8.0 / REAL, 2.0), by - 1);
+        hurdle(j, cx, hw, z + 84, 2);
+        for (int zz : new int[]{96, 99, 102, 105}) {
+            hurdle(j, cx, hw, z + zz, 1);
+        }
+        for (int zz : new int[]{130, 136, 142}) {
+            slalomWall(j, cx, hw, z + zz, h, (zz / 6) % 2 == 0);
+        }
+        for (int pz : new int[]{5, 17, 148}) {
             boostPad(j, cx - 2, z + pz, 5, 2, 0, 1);
+        }
+        ambush(j, cx, z + 20, 1);
+        ambush(j, cx, z + 70, 2);
+        ambush(j, cx, z + 110, 2);
+        ambush(j, cx, z + 138, 1);
+        for (int i = 0; z + 14 + i * 12 < z + len - 14; i++) {
+            dispenser(j, cx + (i % 2 == 0 ? hw + 1 : -(hw + 1)), by + 1, z + 14 + i * 12, i % 2 == 0 ? -1 : 1, 0, i * 11);
         }
         flush(j);
         door(doors, prevEnd, z);

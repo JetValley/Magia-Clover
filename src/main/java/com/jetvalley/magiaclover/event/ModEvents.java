@@ -15,7 +15,30 @@ public final class ModEvents {
     }
 
     @SubscribeEvent
+    public static void spawnPlacements(net.minecraftforge.event.entity.SpawnPlacementRegisterEvent event) {
+        for (var s : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
+            for (var t : com.jetvalley.magiaclover.entity.CurseEntity.Tier.values()) {
+                var type = com.jetvalley.magiaclover.registry.ModEntities.CURSES.get(com.jetvalley.magiaclover.registry.ModEntities.curseName(s, t)).get();
+                event.register(type, net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND,
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (ty, lv, reason, pos, rnd) -> net.minecraft.world.entity.monster.Monster.checkMonsterSpawnRules(
+                                (net.minecraft.world.entity.EntityType) ty, lv, reason, pos, rnd),
+                        net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation.OR);
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void attributes(net.minecraftforge.event.entity.EntityAttributeCreationEvent event) {
+        for (var s : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
+            for (var t : com.jetvalley.magiaclover.entity.CurseEntity.Tier.values()) {
+                event.put(com.jetvalley.magiaclover.registry.ModEntities.CURSES.get(com.jetvalley.magiaclover.registry.ModEntities.curseName(s, t)).get(),
+                        com.jetvalley.magiaclover.entity.CurseEntity.attributes(s, t).build());
+            }
+        }
+        for (var k : com.jetvalley.magiaclover.entity.ShinBossEntity.Kind.values()) {
+            event.put(com.jetvalley.magiaclover.registry.ModEntities.SHIN.get(k).get(), com.jetvalley.magiaclover.entity.ShinBossEntity.attributes(k).build());
+        }
         event.put(com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get(),
                 com.jetvalley.magiaclover.entity.GuardianEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.YGGRA.get(), com.jetvalley.magiaclover.entity.YggraEntity.attributes().build());

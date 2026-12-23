@@ -19,6 +19,8 @@ public class PlayerMagic {
     public int xp;
     public float mana;
     public float secretProgress;
+    /** Dedos del Rey Maldito comidos (no se borra al cambiar de libro). */
+    public int fingers;
     public float ultCharge;
     /** Misión de ascenso: 0 sin misión, 1 en curso, 2 lista para el altar, 3 completada. */
     public int questStage;
@@ -93,6 +95,7 @@ public class PlayerMagic {
         tag.putInt("xp", xp);
         tag.putFloat("mana", mana);
         tag.putFloat("secret", secretProgress);
+        tag.putInt("fingers", fingers);
         tag.putFloat("ult", ultCharge);
         tag.putInt("qs", questStage);
         tag.putInt("qa", questA);
@@ -118,6 +121,7 @@ public class PlayerMagic {
         xp = tag.getInt("xp");
         mana = tag.getFloat("mana");
         secretProgress = tag.getFloat("secret");
+        fingers = tag.getInt("fingers");
         ultCharge = tag.getFloat("ult");
         questStage = tag.getInt("qs");
         questA = tag.getInt("qa");

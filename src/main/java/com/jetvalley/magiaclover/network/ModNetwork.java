@@ -90,6 +90,21 @@ public final class ModNetwork {
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();
+        CHANNEL.messageBuilder(KingFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new KingFxPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(ShinFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new ShinFxPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(KingFormPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new KingFormPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
     }
 
     private ModNetwork() {

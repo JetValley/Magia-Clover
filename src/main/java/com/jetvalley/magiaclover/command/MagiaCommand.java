@@ -25,7 +25,7 @@ public final class MagiaCommand {
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .then(Commands.argument("libro", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                                new String[]{"plantas", "cuervos", "godspeed"}, builder))
+                                                new String[]{"plantas", "cuervos", "godspeed", "rey_maldito"}, builder))
                                         .then(Commands.argument("hojas", IntegerArgumentType.integer(3, 4))
                                                 .executes(ctx -> give(ctx.getSource(),
                                                         EntityArgument.getPlayer(ctx, "jugador"),
@@ -84,11 +84,13 @@ public final class MagiaCommand {
                         .then(Commands.literal("ruina")
                                 .then(Commands.literal("plantas").executes(ctx -> buildRuin(ctx.getSource(), 0)))
                                 .then(Commands.literal("cuervos").executes(ctx -> buildRuin(ctx.getSource(), 1)))
-                                .then(Commands.literal("godspeed").executes(ctx -> buildRuin(ctx.getSource(), 2))))
+                                .then(Commands.literal("godspeed").executes(ctx -> buildRuin(ctx.getSource(), 2)))
+                                .then(Commands.literal("shinjuku").executes(ctx -> buildRuin(ctx.getSource(), 3))))
                         .then(Commands.literal("entrar")
                                 .then(Commands.literal("plantas").executes(ctx -> enterDungeon(ctx.getSource(), 0)))
                                 .then(Commands.literal("cuervos").executes(ctx -> enterDungeon(ctx.getSource(), 1)))
-                                .then(Commands.literal("godspeed").executes(ctx -> enterDungeon(ctx.getSource(), 2))))
+                                .then(Commands.literal("godspeed").executes(ctx -> enterDungeon(ctx.getSource(), 2)))
+                                .then(Commands.literal("shinjuku").executes(ctx -> enterDungeon(ctx.getSource(), 3))))
                         .then(Commands.literal("salir").executes(ctx -> {
                             var pl = ctx.getSource().getPlayerOrException();
                             com.jetvalley.magiaclover.world.DungeonManager.leave(pl, Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));
@@ -105,7 +107,21 @@ public final class MagiaCommand {
                                         return 0;
                                     }
                                     var r = in.rooms.get(n);
+                                    pl.getPersistentData().putBoolean("magia_dm_bypass", true);
                                     pl.teleportTo(pl.serverLevel(), (r.x1 + r.x2) / 2.0 + 0.5, r.y1 + (r.type == com.jetvalley.magiaclover.world.DungeonData.T_PIT ? 9 : 0), r.z1 + 3.5, 0, 0);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("etapa")
+                                .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 9)).executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    return com.jetvalley.magiaclover.world.ShinjukuManager.debugStage(pl, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n")) ? 1 : 0;
+                                })))
+                        .then(Commands.literal("libre")
+                                .then(Commands.argument("activo", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    boolean on = com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "activo");
+                                    pl.getPersistentData().putBoolean("magia_dm_bypass", on);
+                                    ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(on ? "Puedes saltarte salas en las mazmorras." : "Las salas vuelven a bloquear el avance."), false);
                                     return 1;
                                 })))
                         .then(Commands.literal("salida").executes(ctx -> {
@@ -126,6 +142,7 @@ public final class MagiaCommand {
                                 return 0;
                             }
                             var c = in.arenaCenter;
+                            pl.getPersistentData().putBoolean("magia_dm_bypass", true);
                             pl.teleportTo(pl.serverLevel(), c.getX() + 0.5, c.getY(), c.getZ() - 26.5, 0, 0);
                             return 1;
                         })))
@@ -207,6 +224,10 @@ public final class MagiaCommand {
                             MagicManager.sync(pl);
                             return 1;
                         }))
+                .then(Commands.literal("ultimate").requires(src -> src.hasPermission(2))
+                        .executes(ctx -> forceUltimate(ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("jugador", net.minecraft.commands.arguments.EntityArgument.player())
+                                .executes(ctx -> forceUltimate(net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jugador")))))
                 .then(Commands.literal("lanzar")
                         .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
                                 .executes(ctx -> {
@@ -216,6 +237,7 @@ public final class MagiaCommand {
                                         return 0;
                                     }
                                     def.caster.cast(pl, MagicCapability.of(pl), def);
+                                    com.jetvalley.magiaclover.magic.CircleStyles.send(pl, def);
                                     if (def.kind == com.jetvalley.magiaclover.magic.SpellKind.ULTIMATE) {
                                         com.jetvalley.magiaclover.network.SpellAnimPacket.send(pl, "title:" + def.id);
                                     }
@@ -370,6 +392,26 @@ public final class MagiaCommand {
         var pl = src.getPlayerOrException();
         var in = com.jetvalley.magiaclover.world.DungeonManager.create(src.getServer(), theme, pl.blockPosition());
         com.jetvalley.magiaclover.world.DungeonManager.enter(pl, in);
+        return 1;
+    }
+
+    /** Fuerza la ultimate del libro equipado sin condiciones (vida, carga, hojas): solo para pruebas. */
+    private static int forceUltimate(net.minecraft.server.level.ServerPlayer pl) {
+        var m = MagicCapability.of(pl);
+        var bt = m.bookType();
+        String id = bt == null ? null : switch (bt) {
+            case PLANTAS -> "girasol";
+            case CUERVOS -> "noche_mil_alas";
+            case GODSPEED -> "torbellino_godspeed";
+            case REY_MALDITO -> "rey_ultimate";
+        };
+        var def = id == null ? null : com.jetvalley.magiaclover.magic.Spells.get(id);
+        if (def == null || def.caster == null) {
+            pl.displayClientMessage(net.minecraft.network.chat.Component.literal("No tienes un libro equipado con ultimate."), true);
+            return 0;
+        }
+        def.caster.cast(pl, m, def);
+        com.jetvalley.magiaclover.network.SpellAnimPacket.send(pl, "title:" + def.id);
         return 1;
     }
 }

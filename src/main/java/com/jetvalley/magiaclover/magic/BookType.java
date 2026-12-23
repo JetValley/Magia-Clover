@@ -5,7 +5,13 @@ import net.minecraft.network.chat.Component;
 public enum BookType {
     PLANTAS(1, "plantas", 0x4CAF50),
     CUERVOS(2, "cuervos", 0x9C6BFF),
-    GODSPEED(3, "godspeed", 0x3CC8FF);
+    GODSPEED(3, "godspeed", 0x3CC8FF),
+    REY_MALDITO(4, "rey_maldito", 0xD62828);
+
+    /** Libros que ya se pueden obtener en el altar (el Rey Maldito está en desarrollo: por ahora solo con /magiaclover dar). */
+    public boolean atAltar() {
+        return true;
+    }
 
     public final int id;
     public final String key;

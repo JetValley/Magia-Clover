@@ -1,0 +1,60 @@
+{
+ "type": "forge:add_spawns",
+ "biomes": "#minecraft:is_overworld",
+ "spawners": [
+  {
+   "type": "magiaclover:maldicion_encorvado_comun",
+   "weight": 18,
+   "minCount": 1,
+   "maxCount": 3
+  },
+  {
+   "type": "magiaclover:maldicion_encorvado_temida",
+   "weight": 3,
+   "minCount": 1,
+   "maxCount": 1
+  },
+  {
+   "type": "magiaclover:maldicion_encorvado_elite",
+   "weight": 1,
+   "minCount": 1,
+   "maxCount": 1
+  },
+  {
+   "type": "magiaclover:maldicion_peludo_comun",
+   "weight": 10,
+   "minCount": 1,
+   "maxCount": 3
+  },
+  {
+   "type": "magiaclover:maldicion_peludo_temida",
+   "weight": 2,
+   "minCount": 1,
+   "maxCount": 1
+  },
+  {
+   "type": "magiaclover:maldicion_peludo_elite",
+   "weight": 1,
+   "minCount": 1,
+   "maxCount": 1
+  },
+  {
+   "type": "magiaclover:maldicion_pulpo_comun",
+   "weight": 6,
+   "minCount": 1,
+   "maxCount": 3
+  },
+  {
+   "type": "magiaclover:maldicion_pulpo_temida",
+   "weight": 1,
+   "minCount": 1,
+   "maxCount": 1
+  },
+  {
+   "type": "magiaclover:maldicion_pulpo_elite",
+   "weight": 1,
+   "minCount": 1,
+   "maxCount": 1
+  }
+ ]
+}

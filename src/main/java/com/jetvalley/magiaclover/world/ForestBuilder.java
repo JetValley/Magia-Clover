@@ -563,7 +563,7 @@ final class ForestBuilder {
         // piso 0: combate (puerta + base de escalera)
         j.by = yf[0];
         gate(j, rooms[0], cx, zt - 18, 3, 5);
-        rooms[0].gates.add(new int[]{cx - 11, yf[0] + 1, zt + 9, cx - 10, yf[0] + 4, zt + 11});
+        rooms[0].gates.add(new int[]{cx - 11, yf[0] + 1, zt + 9, cx - 11, yf[0] + 4, zt + 11});
         // piso 1: galería de trampas en anillo
         j.by = yf[1];
         for (int i = 0; i < 4; i++) {
@@ -673,10 +673,13 @@ final class ForestBuilder {
         for (int i = 0; i < 18; i++) {
             for (int w = 0; w < 3; w++) {
                 int x = sx + dx * i + ox * w, z = sz + dz * i + oz * w;
-                if (i >= 13 && i <= 16) {
-                    set(j, x, next - 1, z, AIR);
-                    set(j, x, next - 2, z, AIR);
-                    set(j, x, next - 3, z, AIR);
+                if (i >= 11 && i <= 17) {
+                    // despeja todo el techo/suelo del piso superior sobre el peldaño (3 de altura libre)
+                    for (int yy = Math.max(y + i + 1, next - 4); yy <= y + i + 4; yy++) {
+                        if (yy <= next + 1) {
+                            set(j, x, yy, z, AIR);
+                        }
+                    }
                 }
             }
         }

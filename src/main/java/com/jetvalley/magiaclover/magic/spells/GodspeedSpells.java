@@ -653,6 +653,10 @@ public final class GodspeedSpells {
     // ------------------------------------------------------------------ Sostener R (animación para todos)
 
     public static void hold(ServerPlayer player, String id, boolean on) {
+        if (id.startsWith("rey_")) {
+            KingSpells.hold(player, id, on);
+            return;
+        }
         if (!on) {
             if (HOLDING.remove(player.getUUID()) != null) {
                 SpellAnimPacket.send(player, "hold_off");

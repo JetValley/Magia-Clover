@@ -27,6 +27,18 @@ public final class ClientHooks {
         com.jetvalley.magiaclover.client.render.SpellFx.spawn(packet);
     }
 
+    public static void kingFx(com.jetvalley.magiaclover.network.KingFxPacket packet) {
+        com.jetvalley.magiaclover.client.render.KingFx.spawn(packet);
+    }
+
+    public static void shinFx(com.jetvalley.magiaclover.network.ShinFxPacket packet) {
+        com.jetvalley.magiaclover.client.render.ShinFx.spawn(packet);
+    }
+
+    public static void kingForm(com.jetvalley.magiaclover.network.KingFormPacket packet) {
+        com.jetvalley.magiaclover.client.render.KingFx.form(packet);
+    }
+
     public static void sunflower(com.jetvalley.magiaclover.network.SunflowerFxPacket packet) {
         com.jetvalley.magiaclover.client.render.SunflowerFx.spawn(packet);
     }

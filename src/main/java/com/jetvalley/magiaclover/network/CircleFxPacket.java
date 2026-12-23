@@ -14,6 +14,8 @@ public class CircleFxPacket {
     public static final int TUNNEL = 1;
     public static final int GROUND = 2;
     public static final int ULTIMATE = 3;
+    /** Círculo breve a la espalda del lanzador (Rey Maldito): anuncia el hechizo. */
+    public static final int BEHIND = 4;
 
     public final int book;
     public final int style;

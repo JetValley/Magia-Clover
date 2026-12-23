@@ -62,6 +62,15 @@ public final class PlayerAnims {
             case "fuerza_velocidad" -> 26;
             case "torbellino_godspeed" -> 14;
             case "gs_ult" -> 300;
+            case "rey_cut_h", "rey_cut_v", "rey_cut_d", "rey_cut_e" -> 10;
+            case "rey_tajo" -> 140;
+            case "rey_fuga_aim" -> 14;
+            case "rey_fuga_fire" -> 12;
+            case "rey_rejilla" -> 16;
+            case "rey_web" -> 40;
+            case "rey_inversa" -> 120;
+            case "rey_heian" -> 70;
+            case "rey_ult_s", "rey_ult_c" -> 400;
             case "subir_escoba" -> 12;
             case "bajar_escoba" -> 14;
             default -> 0;

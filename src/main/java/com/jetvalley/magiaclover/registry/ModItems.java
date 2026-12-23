@@ -40,6 +40,19 @@ public final class ModItems {
                 }
             });
 
+    /** Dedo del Rey Maldito: se come (Wither 5 s + mareo). 20 comidos desbloquean la Forma Heian. */
+    public static final RegistryObject<Item> RULER_FINGER = ITEMS.register("dedo_rey_maldito",
+            () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).food(
+                    new net.minecraft.world.food.FoodProperties.Builder().nutrition(0).saturationMod(0f).alwaysEat()
+                            .effect(() -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 100, 0), 1.0f)
+                            .effect(() -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0), 1.0f)
+                            .build())) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
     public static final RegistryObject<Item> ROOT_ESSENCE = ITEMS.register("esencia_raiz",
             () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final RegistryObject<Item> MIDNIGHT_FEATHER = ITEMS.register("pluma_medianoche",

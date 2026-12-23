@@ -21,6 +21,7 @@ public class KingFxPacket {
     public static final int CUTS = 5;
     public static final int AIM = 6;
     public static final int TEMPLE = 7;
+    public static final int PILLAR = 8;
 
     public final int kind;
     public final double x;

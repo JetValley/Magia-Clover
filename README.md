@@ -5,6 +5,9 @@ Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
 ## Novedades de la v0.18.7
 
+- **Flecha del Infierno más destructiva con el terreno**: el cráter ahora es mucho mayor (radio 13, hasta 5 de profundidad y 9 de alto; en Calamity radio 20, 9 de profundidad y 15 de alto) con más magma y fuego alrededor. El daño y su radio siguen igual que antes (radio 9 / 45 de daño; Calamity 14 / 90).
+- **Pilar de fuego de Calamity**: ahora se ve como un pilar de luz hecho de fuego (basado en la imagen de referencia: cortina de líneas verticales de luz, núcleo blanco, capas naranjas y rojas, base en forma de cuenco con ondas de choque y brasas que suben), 90 bloques de alto. Su daño y hitbox no cambian (radio 14, 8 de daño por segundo durante 6 s).
+
 - **Noxael**: la escena de invocación y el combate no empiezan hasta que todos los jugadores estén a menos de 32 bloques del Invocador (se avisa cuántos faltan).
 
 - **Parkour de azoteas (Shinjuku)**: si te caes en cualquier punto, vuelves al **inicio** del parkour **sin daño** (antes volvías a la última azotea con 2 de daño).

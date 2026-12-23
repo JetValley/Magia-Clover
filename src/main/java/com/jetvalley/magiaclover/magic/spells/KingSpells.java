@@ -486,24 +486,25 @@ public final class KingSpells {
     }
 
     public static void explodeFuga(ServerLevel level, ServerPlayer owner, Vec3 c, boolean cal) {
-        final double R = cal ? 14.0 : 9.0;
-        final int craterDepth = cal ? 6 : 3;
+        final double R = cal ? 20.0 : 13.0;       // radio de destrucción del terreno
+        final double RD = cal ? 14.0 : 9.0;       // radio de daño: el mismo que antes
+        final int craterDepth = cal ? 9 : 5;
         if (cal) {
             pillar(level, owner, c);
         }
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(R + 1),
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(RD + 1),
                 e -> e != owner && MagicUtil.canHurt(e, owner))) {
             double d = e.position().add(0, e.getBbHeight() * 0.5, 0).distanceTo(c);
-            if (d > R) {
+            if (d > RD) {
                 continue;
             }
-            float dmg = (float) ((cal ? 90.0 : 45.0) - (cal ? 60.0 : 30.0) * (d / R));
+            float dmg = (float) ((cal ? 90.0 : 45.0) - (cal ? 60.0 : 30.0) * (d / RD));
             hurt(owner, e, dmg);
             e.setSecondsOnFire(6);
         }
-        fx(level, c, KingFxPacket.SPHERE, c, Vec3.ZERO, (float) R, 0, 16, 0);
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1, c.z, 3, 2.5, 0.5, 2.5, 0);
-        level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 1, c.z, 260, 4.5, 2.0, 4.5, 0.25);
+        fx(level, c, KingFxPacket.SPHERE, c, Vec3.ZERO, (float) RD, 0, 16, 0);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1, c.z, 6, 5, 1, 5, 0);
+        level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 1, c.z, 400, 7, 3.0, 7, 0.3);
         level.sendParticles(ParticleTypes.LAVA, c.x, c.y + 1, c.z, 60, 4, 1, 4, 0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 2, c.z, 80, 4.5, 2.5, 4.5, 0.06);
         sound(level, c, SoundEvents.GENERIC_EXPLODE, 3f, 0.6f);
@@ -521,18 +522,18 @@ public final class KingSpells {
                 float noise = hash(cx + dx, cz + dz);
                 double rim = R * (0.82 + 0.18 * noise);
                 if (dist > rim) {
-                    if (dist < rim + 3 && hash(dx * 31 + 7, dz * 17 + 3) < 0.12f) {
+                    if (dist < rim + 3 && hash(dx * 31 + 7, dz * 17 + 3) < 0.22f) {
                         BlockDestroyer.queueFire(level, new BlockPos(cx + dx, cy + 1, cz + dz));
                     }
                     continue;
                 }
                 double t = dist / rim;
                 int depth = (int) Math.round(craterDepth * (1 - t * t));
-                int up = (int) Math.round((cal ? 10.0 : 6.0) * (1 - t));
+                int up = (int) Math.round((cal ? 15.0 : 9.0) * (1 - t));
                 for (int dy = -depth; dy <= Math.max(up, 1); dy++) {
                     BlockDestroyer.queue(level, new BlockPos(cx + dx, cy + dy, cz + dz), BlockDestroyer.Mode.ALL);
                 }
-                if (hash(dx + 91, dz + 53) < 0.14f) {
+                if (hash(dx + 91, dz + 53) < 0.2f) {
                     BlockDestroyer.queue(level, new BlockPos(cx + dx, cy - depth - 1, cz + dz), BlockDestroyer.Mode.ALL, true);
                 }
             }
@@ -541,6 +542,13 @@ public final class KingSpells {
 
     /** Pilar de fuego de Calamity: 8 de daño por segundo durante 6 s en radio 14 y 60 de alto. */
     private static void pillar(ServerLevel level, ServerPlayer owner, Vec3 c) {
+        fx(level, c, KingFxPacket.PILLAR, c, Vec3.ZERO, 8f, 90f, 128, 0);
+        sound(level, c, SoundEvents.BEACON_ACTIVATE, 3f, 0.5f);
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6;
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x + Math.cos(a) * 6, c.y + 1, c.z + Math.sin(a) * 6, 0, Math.cos(a), 0.05, Math.sin(a), 1.2);
+            level.sendParticles(ParticleTypes.FLAME, c.x + Math.cos(a) * 4, c.y + 1, c.z + Math.sin(a) * 4, 0, Math.cos(a), 0.1, Math.sin(a), 1.6);
+        }
         for (int i = 1; i <= 24; i++) {
             later(i * 5, () -> {
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,

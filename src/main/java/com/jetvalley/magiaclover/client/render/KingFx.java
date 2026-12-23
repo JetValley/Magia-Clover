@@ -126,6 +126,16 @@ public final class KingFx {
                 Vec3 p = f.pos.add(f.dir.scale(f.age));
                 lv.addParticle(ParticleTypes.FLAME, p.x, p.y, p.z, 0, 0.02, 0);
                 lv.addParticle(ParticleTypes.SMOKE, p.x, p.y, p.z, 0, 0.02, 0);
+            } else if (f.kind == KingFxPacket.PILLAR) {
+                // brasas que suben por la columna
+                for (int k = 0; k < 5; k++) {
+                    double ang = lv.random.nextDouble() * Math.PI * 2;
+                    double rr = f.a * (0.4 + lv.random.nextDouble() * 1.4);
+                    double hh = lv.random.nextDouble() * f.b * 0.8;
+                    lv.addParticle(lv.random.nextInt(3) == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME,
+                            f.pos.x + Math.cos(ang) * rr, f.pos.y + hh, f.pos.z + Math.sin(ang) * rr,
+                            0, 0.25 + lv.random.nextDouble() * 0.3, 0);
+                }
             } else if (f.kind == KingFxPacket.SLASH && f.dir.lengthSqr() > 0.01 && f.age % 2 == 0) {
                 Vec3 p = f.pos.add(f.dir.scale(f.age));
                 lv.addParticle(ParticleTypes.CRIT, p.x, p.y, p.z, 0, 0, 0);
@@ -180,6 +190,7 @@ public final class KingFx {
                 case KingFxPacket.ARROW -> arrow(buffers, m, cam, f.pos.add(f.dir.scale(t)), f.dir, f.a > 0 ? f.a : 1f, 1f);
                 case KingFxPacket.AIM -> aim(buffers, m, cam, f, partial);
                 case KingFxPacket.TEMPLE -> temple(buffers, m, cam, f, t, life);
+                case KingFxPacket.PILLAR -> firePillar(buffers, m, cam, f, t, life);
                 default -> {
                 }
             }
@@ -271,6 +282,123 @@ public final class KingFx {
         Vec3 d2 = new Vec3(1, 0, -1).normalize();
         line(vc, m, cam, f.pos.add(d1.scale(-h * 1.4f)), f.pos.add(d1.scale(h * 1.4f)), d2.scale(thick), al);
         line(vc, m, cam, f.pos.add(d2.scale(-h * 1.4f)), f.pos.add(d2.scale(h * 1.4f)), d1.scale(thick), al);
+    }
+
+    /** Pilar de luz hecho de fuego: columnas anidadas con núcleo blanco, llamas que ondulan, espirales y base con ondas. */
+    private static void firePillar(MultiBufferSource.BufferSource buf, Matrix4f m, Vec3 cam, Fx f, float t, float life) {
+        VertexConsumer vc = buf.getBuffer(FxRenderTypes.additive(GLOW));
+        float grow = Mth.clamp(t / 10f, 0f, 1f);
+        float height = f.b * (1f - (1f - grow) * (1f - grow));
+        float fade = 1f - Mth.clamp((t - (life - 28f)) / 28f, 0f, 1f);
+        float pulse = 0.92f + 0.08f * Mth.sin(t * 0.9f);
+        float[] lm = {1.0f, 0.68f, 0.42f, 0.2f};
+        int[][] lc = {{255, 60, 10, 46}, {255, 130, 25, 62}, {255, 215, 120, 84}, {255, 255, 235, 120}};
+        final int slices = 16;
+        final int seg = 20;
+        for (int L = 0; L < lm.length; L++) {
+            for (int i = 0; i < slices; i++) {
+                float h0 = height * i / slices;
+                float h1 = height * (i + 1) / slices;
+                float p0 = prof(h0, f.b) * fade;
+                float p1 = prof(h1, f.b) * fade;
+                float r0 = pr(f.a * lm[L], h0, t, L) * pulse;
+                float r1 = pr(f.a * lm[L], h1, t, L) * pulse;
+                int a0 = (int) (lc[L][3] * p0);
+                int a1 = (int) (lc[L][3] * p1);
+                for (int j = 0; j < seg; j++) {
+                    double b0 = 2 * Math.PI * j / seg + t * 0.03 * (L + 1);
+                    double b1 = 2 * Math.PI * (j + 1) / seg + t * 0.03 * (L + 1);
+                    Vec3 q00 = f.pos.add(Math.cos(b0) * r0, h0, Math.sin(b0) * r0);
+                    Vec3 q01 = f.pos.add(Math.cos(b1) * r0, h0, Math.sin(b1) * r0);
+                    Vec3 q11 = f.pos.add(Math.cos(b1) * r1, h1, Math.sin(b1) * r1);
+                    Vec3 q10 = f.pos.add(Math.cos(b0) * r1, h1, Math.sin(b0) * r1);
+                    v(vc, m, q00, cam, 0.5f, 0.5f, lc[L][0], lc[L][1], lc[L][2], a0);
+                    v(vc, m, q01, cam, 0.5f, 0.5f, lc[L][0], lc[L][1], lc[L][2], a0);
+                    v(vc, m, q11, cam, 0.5f, 0.5f, lc[L][0], lc[L][1], lc[L][2], a1);
+                    v(vc, m, q10, cam, 0.5f, 0.5f, lc[L][0], lc[L][1], lc[L][2], a1);
+                }
+            }
+        }
+        // cortinas de líneas verticales de luz (como la columna de la referencia): muchas franjas finas que se ensanchan en la base
+        for (int s = 0; s < 64; s++) {
+            float rnd = hash01(s * 7 + 3);
+            float rnd2 = hash01(s * 13 + 5);
+            double ang = (s + rnd * 0.8) * Math.PI * 2 / 64;
+            float len = height * (0.55f + 0.45f * rnd2);
+            float flick = 0.6f + 0.4f * Mth.sin(t * (0.5f + rnd) + s);
+            float rad = f.a * (0.2f + 1.05f * rnd);
+            int n = 14;
+            for (int i = 0; i < n; i++) {
+                float h0 = len * i / n;
+                float h1 = len * (i + 1) / n;
+                float p0 = prof(h0, len) * fade * flick;
+                float p1 = prof(h1, len) * fade * flick;
+                float r0 = bowl(rad, h0) ;
+                float r1 = bowl(rad, h1);
+                Vec3 c0 = f.pos.add(Math.cos(ang) * r0, h0, Math.sin(ang) * r0);
+                Vec3 c1 = f.pos.add(Math.cos(ang) * r1, h1, Math.sin(ang) * r1);
+                Vec3 side = new Vec3(-Math.sin(ang), 0, Math.cos(ang)).scale(0.16 + 0.14 * rnd2);
+                int a0 = (int) (170 * p0);
+                int a1 = (int) (170 * p1);
+                v(vc, m, c0.subtract(side), cam, 0.5f, 0.5f, 255, 235, 190, a0);
+                v(vc, m, c0.add(side), cam, 0.5f, 0.5f, 255, 235, 190, a0);
+                v(vc, m, c1.add(side), cam, 0.5f, 0.5f, 255, 200, 110, a1);
+                v(vc, m, c1.subtract(side), cam, 0.5f, 0.5f, 255, 200, 110, a1);
+            }
+        }
+        // base: disco brillante y ondas de choque
+        float baseR = f.a * (3.4f + 0.25f * Mth.sin(t * 0.7f));
+        for (int j = 0; j < seg; j++) {
+            double b0 = 2 * Math.PI * j / seg;
+            double b1 = 2 * Math.PI * (j + 1) / seg;
+            Vec3 o = f.pos.add(0, 0.15, 0);
+            int ab = (int) (120 * fade);
+            v(vc, m, o, cam, 0.5f, 0.5f, 255, 220, 140, ab);
+            v(vc, m, o, cam, 0.5f, 0.5f, 255, 220, 140, ab);
+            v(vc, m, o.add(Math.cos(b1) * baseR, 0, Math.sin(b1) * baseR), cam, 0.5f, 0.5f, 255, 80, 15, 0);
+            v(vc, m, o.add(Math.cos(b0) * baseR, 0, Math.sin(b0) * baseR), cam, 0.5f, 0.5f, 255, 80, 15, 0);
+        }
+        for (int w = 0; w < 3; w++) {
+            float tw = t - w * 6f;
+            if (tw < 0 || tw > 26) {
+                continue;
+            }
+            float rw = 2f + tw * 1.5f;
+            int aw = (int) (150 * (1f - tw / 26f) * fade);
+            for (int j = 0; j < seg; j++) {
+                double b0 = 2 * Math.PI * j / seg;
+                double b1 = 2 * Math.PI * (j + 1) / seg;
+                Vec3 o = f.pos.add(0, 0.3, 0);
+                v(vc, m, o.add(Math.cos(b0) * rw, 0, Math.sin(b0) * rw), cam, 0.5f, 0.5f, 255, 150, 40, aw);
+                v(vc, m, o.add(Math.cos(b1) * rw, 0, Math.sin(b1) * rw), cam, 0.5f, 0.5f, 255, 150, 40, aw);
+                v(vc, m, o.add(Math.cos(b1) * (rw + 4.0), 0.8, Math.sin(b1) * (rw + 4.0)), cam, 0.5f, 0.5f, 255, 60, 10, 0);
+                v(vc, m, o.add(Math.cos(b0) * (rw + 4.0), 0.8, Math.sin(b0) * (rw + 4.0)), cam, 0.5f, 0.5f, 255, 60, 10, 0);
+            }
+        }
+    }
+
+    /** Intensidad a lo largo de la altura: muy brillante abajo, se desvanece arriba. */
+    private static float prof(float h, float full) {
+        float k = Mth.clamp(h / full, 0f, 1f);
+        return (float) Math.pow(1f - k, 0.7) * Mth.clamp(h / 1.5f + 0.35f, 0f, 1f);
+    }
+
+    private static float hash01(int x) {
+        int h = x * 73856093;
+        h ^= h >>> 13;
+        h *= 1274126177;
+        return (h & 1023) / 1023f;
+    }
+
+    /** Perfil de cuenco: la columna se abre en la base como la onda que barre la ciudad. */
+    private static float bowl(float r, float h) {
+        float k = Math.max(0f, 1f - h / 12f);
+        return r * (1f + 1.9f * k * k);
+    }
+
+    /** Radio con ensanche en la base y ondulación de llama. */
+    private static float pr(float base, float h, float t, int seed) {
+        return bowl(base, h) * (1f + 0.1f * Mth.sin(t * 0.55f + h * 0.22f + seed * 1.7f));
     }
 
     private static void sphere(MultiBufferSource.BufferSource buf, Matrix4f m, Vec3 cam, Fx f, float t, float life) {

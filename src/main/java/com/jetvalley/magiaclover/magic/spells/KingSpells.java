@@ -946,7 +946,8 @@ public final class KingSpells {
             net.minecraft.world.entity.Pose pose = event.getPose();
             if (pose == net.minecraft.world.entity.Pose.STANDING || pose == net.minecraft.world.entity.Pose.CROUCHING) {
                 float h = pose == net.minecraft.world.entity.Pose.CROUCHING ? 3.5f : KingForm.HEIGHT;
-                event.setNewSize(net.minecraft.world.entity.EntityDimensions.scalable(KingForm.WIDTH, h), true);
+                event.setNewSize(net.minecraft.world.entity.EntityDimensions.scalable(KingForm.WIDTH, h), false);
+                event.setNewEyeHeight(h * 0.9f);   // la cámara sube con el cuerpo (los jugadores fijan 1.62 por defecto)
             }
         }
     }

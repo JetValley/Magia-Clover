@@ -3,6 +3,10 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.18.4
+
+- Corregido: en el Rey de la Era Heian la cámara en primera persona se quedaba a la altura normal; ahora sube con el cuerpo de 4 bloques.
+
 ## Novedades de la v0.18.3
 
 - Idiomas separados: **inglés**, **español (México)** y **español (España)** tienen cada uno su propia versión de nombres y descripciones. Los nombres en inglés son equivalentes épicos (por ejemplo Unseen Blade, Rain of a Thousand Cuts, Malevolent Sanctuary). Los mensajes y títulos escritos directamente en el código (avisos de jefes y barras de acción) siguen solo en español.

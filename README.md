@@ -8,7 +8,7 @@ Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 - **Noxael**: la escena de invocación y el combate no empiezan hasta que todos los jugadores estén a menos de 32 bloques del Invocador (se avisa cuántos faltan).
 
 - **Parkour de azoteas (Shinjuku)**: si te caes en cualquier punto, vuelves al **inicio** del parkour **sin daño** (antes volvías a la última azotea con 2 de daño).
-- Todas las azoteas del parkour ahora están separadas por solo 2 bloques de aire (antes hasta 5). Esto solo se nota en mazmorras nuevas; las ya construidas conservan sus huecos, pero con el regreso al inicio sin daño ya no castigan.
+- Los saltos del parkour son exactamente 1 bloque más cortos que antes (siguen siendo un reto). Solo afecta a mazmorras nuevas; las ya construidas conservan sus huecos, pero la caída sin daño sí aplica.
 - **Puertas tras los jefes**: además del aviso de muerte, Shinjuku ahora comprueba que el jefe (Soren, Magmor, Aurelio) ya no exista y abre la siguiente zona igualmente.
 - **Magmor** ya no se queda flotando tras el meteorito: la gravedad se le restaura al terminar el ataque, o si pierde a su objetivo a mitad del ataque.
 

@@ -142,7 +142,7 @@
   "spell.magiaclover.rey_rejilla.name": "Wall of Blades",
   "spell.magiaclover.rey_rejilla.desc": "A 16x16 wall of black lines rushes where you look: 14 damage and destroys almost everything in its path.",
   "spell.magiaclover.rey_ultimate.name": "Malevolent Sanctuary",
-  "spell.magiaclover.rey_ultimate.desc": "Ultimate: a shrine rises behind you and for 20 s everything within 45 blocks (55 in Calamity) suffers constant cuts, slowness and 6 damage per second (7 in Calamity) while the terrain disintegrates from the inside out.",
+  "spell.magiaclover.rey_ultimate.desc": "Ultimate: a shrine rises behind you and for 20 s everything within 45 blocks (55 in Calamity) suffers constant cuts, slowness and 6 damage per second (7 in Calamity) while the terrain disintegrates from the inside out. The ground is spared (half-sphere), but long gouges are carved into it.",
   "entity.magiaclover.soren": "Soren, Blade of the Platform",
   "entity.magiaclover.umbra": "Umbra, Guardian Spirit",
   "entity.magiaclover.magmor": "Magmor, Ashen Smith",

@@ -789,11 +789,40 @@ public final class KingSpells {
                     for (int k = 0; k < 7; k++) {
                         double a = RNG.nextDouble() * Math.PI * 2;
                         double r = Math.sqrt(RNG.nextDouble()) * R;
-                        Vec3 pos = c.add(Math.cos(a) * r, RNG.nextDouble() * 14 - 2, Math.sin(a) * r);
+                        Vec3 pos = c.add(Math.cos(a) * r, 0.3 + RNG.nextDouble() * 14, Math.sin(a) * r);   // media esfera: nada bajo el suelo
                         boolean big = RNG.nextInt(4) == 0;
                         fx(level, c, KingFxPacket.SLASH, pos, Vec3.ZERO, (float) (RNG.nextDouble() * Math.PI),
                                 big ? 6f + RNG.nextFloat() * 6f : 1.5f + RNG.nextFloat() * 2f, 6, cal ? 1 : 0);
                     }
+                }
+                // surcos largos en el suelo (3 a 10 bloques, 2 de profundidad) al azar
+                if (destroy && tt % 8 == 3 && tt <= 380) {
+                    double a = RNG.nextDouble() * Math.PI * 2;
+                    double r = Math.sqrt(RNG.nextDouble()) * (R - 3);
+                    double sx = c.x + Math.cos(a) * r;
+                    double sz = c.z + Math.sin(a) * r;
+                    double da = RNG.nextDouble() * Math.PI * 2;
+                    int len = 3 + RNG.nextInt(8);
+                    double dx = Math.cos(da);
+                    double dz = Math.sin(da);
+                    for (int i = 0; i < len; i++) {
+                        int gx = (int) Math.floor(sx + dx * i);
+                        int gz = (int) Math.floor(sz + dz * i);
+                        if (!level.isLoaded(new BlockPos(gx, cy, gz))) {
+                            continue;
+                        }
+                        for (int y = cy + 2; y >= cy - 6; y--) {
+                            BlockPos gp = new BlockPos(gx, y, gz);
+                            var st = level.getBlockState(gp);
+                            if (!st.isAir() && st.getFluidState().isEmpty() && !st.canBeReplaced()) {
+                                BlockDestroyer.queue(level, gp, BlockDestroyer.Mode.ALL_BUT_OBSIDIAN);
+                                BlockDestroyer.queue(level, gp.below(), BlockDestroyer.Mode.ALL_BUT_OBSIDIAN);
+                                break;
+                            }
+                        }
+                    }
+                    fx(level, c, KingFxPacket.SLASH, new Vec3(sx + dx * len * 0.5, cy + 0.4, sz + dz * len * 0.5), Vec3.ZERO,
+                            (float) da, (float) len, 6, cal ? 1 : 0);
                 }
                 if (tt % 10 == 0) {
                     for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(R),
@@ -813,7 +842,7 @@ public final class KingSpells {
                         if (!level.isLoaded(new BlockPos(x, cy, z))) {
                             continue;
                         }
-                        for (int y = Math.max(level.getMinBuildHeight(), cy - h); y <= Math.min(level.getMaxBuildHeight() - 1, cy + h); y++) {
+                        for (int y = cy; y <= Math.min(level.getMaxBuildHeight() - 1, cy + h); y++) {   // media esfera: el suelo (cy-1) no se toca
                             BlockPos bp = new BlockPos(x, y, z);
                             if (!level.getBlockState(bp).isAir()) {
                                 BlockDestroyer.queue(level, bp, BlockDestroyer.Mode.ALL_BUT_OBSIDIAN);

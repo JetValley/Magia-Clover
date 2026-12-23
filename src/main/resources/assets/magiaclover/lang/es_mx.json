@@ -142,7 +142,7 @@
   "spell.magiaclover.rey_rejilla.name": "Muralla de Cuchillas",
   "spell.magiaclover.rey_rejilla.desc": "Una pared de 16x16 de líneas negras avanza muy rápido hacia donde miras: 14 de daño y destruye casi todo a su paso.",
   "spell.magiaclover.rey_ultimate.name": "Santuario Malevolente",
-  "spell.magiaclover.rey_ultimate.desc": "Ultimate: un santuario aparece a tus espaldas y durante 20 s todo en un radio de 45 bloques (55 en Calamity) sufre cortes constantes, lentitud y 6 de daño por segundo (7 en Calamity) mientras el terreno se desintegra de dentro hacia fuera.",
+  "spell.magiaclover.rey_ultimate.desc": "Ultimate: un santuario aparece a tus espaldas y durante 20 s todo en un radio de 45 bloques (55 en Calamity) sufre cortes constantes, lentitud y 6 de daño por segundo (7 en Calamity) mientras el terreno se desintegra de dentro hacia fuera. El suelo no se destruye (media esfera), pero quedan surcos largos marcados en él.",
   "entity.magiaclover.soren": "Soren, Filo del Andén",
   "entity.magiaclover.umbra": "Umbra, Espíritu Guardián",
   "entity.magiaclover.magmor": "Magmor, Herrero de Ceniza",

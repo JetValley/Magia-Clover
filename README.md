@@ -3,6 +3,10 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.18.5
+
+- **Santuario Malevolente** ahora destruye una **media esfera**: el suelo ya no se toca, pero hacia los lados y hacia arriba corta igual (mismo radio). Durante la ultimate aparecen **surcos largos** en el suelo al azar (3 a 10 bloques de largo, 2 de profundidad, en direcciones aleatorias). No afecta a las mazmorras.
+
 ## Novedades de la v0.18.4
 
 - Corregido: en el Rey de la Era Heian la cámara en primera persona se quedaba a la altura normal; ahora sube con el cuerpo de 4 bloques.

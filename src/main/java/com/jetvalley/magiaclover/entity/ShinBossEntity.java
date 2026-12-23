@@ -517,6 +517,10 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
         if (isDeadOrDying()) {
             return;
         }
+        if (kind == Kind.MAGMOR && atk() != 9 && isNoGravity()) {
+            setNoGravity(false);
+            fallDistance = 0;
+        }
         LivingEntity t = getTarget();
         if (t == null || !t.isAlive()) {
             Player np = level().getNearestPlayer(this, 60);
@@ -524,6 +528,10 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
                 setTarget(np);
                 t = np;
             } else {
+                if (kind == Kind.MAGMOR && atk() == 9) {
+                    endAtk(60);
+                    setNoGravity(false);
+                }
                 return;
             }
         }
@@ -1100,7 +1108,7 @@ public class ShinBossEntity extends Monster implements MagiaBoss {
             lv.sendParticles(ParticleTypes.EXPLOSION_EMITTER, ax, fy + 2, az, 4, 12, 1, 12, 0);
             lv.sendParticles(ParticleTypes.LAVA, ax, fy + 2, az, 150, 20, 2, 20, 0.3);
         }
-        if (atkT == 160) {
+        if (atkT >= 156) {
             setNoGravity(false);
             fallDistance = 0;
         }

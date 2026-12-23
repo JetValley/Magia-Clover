@@ -47,6 +47,19 @@ public final class ShinjukuManager {
         }
     }
 
+    private static final java.util.Set<Long> BOSS_SEEN = new java.util.HashSet<>();
+
+    /** Respaldo: true cuando un jefe visto vivo ya no existe (muerto o descartado) aunque no haya llegado el aviso de muerte. */
+    private static boolean bossGone(ServerLevel dl, DungeonData.Instance in, ShinBossEntity.Kind k) {
+        long key = in.id * 16L + k.ordinal();
+        boolean alive = !dl.getEntities((Entity) null, range(in), e -> e instanceof ShinBossEntity b && b.kind == k && b.isAlive()).isEmpty();
+        if (alive) {
+            BOSS_SEEN.add(key);
+            return false;
+        }
+        return BOSS_SEEN.remove(key);
+    }
+
     // ------------------------------------------------------------------ utilidades
     private static AABB range(DungeonData.Instance in) {
         double x0 = in.id * DungeonBuilder.SLOT;
@@ -158,7 +171,7 @@ public final class ShinjukuManager {
                 }
             }
             case 3 -> {
-                if ((done & 1) != 0) {
+                if ((done & 1) != 0 || bossGone(dl, in, ShinBossEntity.Kind.SOREN)) {
                     DONE.remove(in.id);
                     gates(dl, in, 1, false);
                     chest(dl, new BlockPos(cx + 10, 44, ShinjukuBuilder.Z_HALL1 - 12), 2);
@@ -181,7 +194,7 @@ public final class ShinjukuManager {
                 }
             }
             case 5 -> {
-                if ((done & 2) != 0) {
+                if ((done & 2) != 0 || bossGone(dl, in, ShinBossEntity.Kind.MAGMOR)) {
                     DONE.remove(in.id);
                     gates(dl, in, 2, false);
                     chest(dl, new BlockPos(cx + 4, 64, ShinjukuBuilder.Z_PLAZA1 - 5), 2);
@@ -205,7 +218,7 @@ public final class ShinjukuManager {
                 }
             }
             case 7 -> {
-                if ((done & 8) != 0) {
+                if ((done & 8) != 0 || bossGone(dl, in, ShinBossEntity.Kind.AURELIO)) {
                     DONE.remove(in.id);
                     gates(dl, in, 3, false);
                     chest(dl, new BlockPos(cx - 4, ShinjukuBuilder.GOJO_Y + 1, ShinjukuBuilder.Z_GOJO1 - 8), 3);
@@ -288,6 +301,7 @@ public final class ShinjukuManager {
         if (in.stage == 1 || in.stage == 3 || in.stage == 5 || in.stage == 7 || in.stage == 9) {
             clean(dl, in);
             DONE.remove(in.id);
+            BOSS_SEEN.removeIf(k -> k / 16 == in.id);
             int prev = in.stage - 1;
             int room = in.stage == 1 ? 0 : in.stage == 3 ? 1 : in.stage == 5 ? 2 : in.stage == 9 ? 4 : 3;
             gates(dl, in, room, false);

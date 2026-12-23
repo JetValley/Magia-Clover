@@ -229,6 +229,20 @@ public final class ShinjukuManager {
             }
             case 8 -> {
                 if (z >= ShinjukuBuilder.FINAL_CZ - 52) {
+                    // el jefe solo despierta cuando todos los jugadores están cerca del Invocador
+                    double sx = cx + 0.5, sz = ShinjukuBuilder.FINAL_CZ - 18 + 0.5;
+                    int far = 0;
+                    for (ServerPlayer p : ps) {
+                        if (!p.isSpectator() && Math.hypot(p.getX() - sx, p.getZ() - sz) > 32) {
+                            far++;
+                        }
+                    }
+                    if (far > 0) {
+                        if (t % 40 == 0) {
+                            say(ps, "§8Algo espera en la calle... §7(faltan " + far + " jugador(es) por acercarse)");
+                        }
+                        return;
+                    }
                     spawnFinal(dl, in, cx, ps.size());
                     say(ps, "§8Algo se agita en el centro de la calle...");
                     stage(d, in, 9, t);

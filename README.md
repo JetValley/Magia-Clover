@@ -5,6 +5,8 @@ Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
 ## Novedades de la v0.18.7
 
+- **Noxael**: la escena de invocación y el combate no empiezan hasta que todos los jugadores estén a menos de 32 bloques del Invocador (se avisa cuántos faltan).
+
 - **Parkour de azoteas (Shinjuku)**: si te caes en cualquier punto, vuelves al **inicio** del parkour **sin daño** (antes volvías a la última azotea con 2 de daño).
 - Todas las azoteas del parkour ahora están separadas por solo 2 bloques de aire (antes hasta 5). Esto solo se nota en mazmorras nuevas; las ya construidas conservan sus huecos, pero con el regreso al inicio sin daño ya no castigan.
 - **Puertas tras los jefes**: además del aviso de muerte, Shinjuku ahora comprueba que el jefe (Soren, Magmor, Aurelio) ya no exista y abre la siguiente zona igualmente.

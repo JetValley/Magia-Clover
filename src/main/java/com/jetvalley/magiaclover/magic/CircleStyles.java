@@ -31,10 +31,17 @@ public final class CircleStyles {
             Map.entry("camara_lenta", CircleFxPacket.GROUND),
             Map.entry("estela_electrica", CircleFxPacket.GROUND),
             Map.entry("agarre_downslam", CircleFxPacket.FRONT),
-            Map.entry("fuerza_velocidad", CircleFxPacket.GROUND));
+            Map.entry("fuerza_velocidad", CircleFxPacket.GROUND),
+            Map.entry("baraja_dados", CircleFxPacket.FRONT),
+            Map.entry("baraja_poker", CircleFxPacket.GROUND),
+            Map.entry("baraja_slot", CircleFxPacket.FRONT),
+            Map.entry("baraja_ruleta", CircleFxPacket.GROUND),
+            Map.entry("baraja_truco", CircleFxPacket.FRONT),
+            Map.entry("baraja_doble", CircleFxPacket.GROUND),
+            Map.entry("forma_comodin", CircleFxPacket.GROUND));
 
     private static final java.util.Set<String> FOLLOW = java.util.Set.of("torbellino_cuervos", "remedio_doctor",
-            "tunica_princesa", "doctor_cuervo", "cortina_flores", "poste_flores", "camara_lenta", "estela_electrica", "fuerza_velocidad");
+            "tunica_princesa", "doctor_cuervo", "cortina_flores", "poste_flores", "camara_lenta", "estela_electrica", "fuerza_velocidad", "baraja_doble", "forma_comodin");
 
     public static void send(ServerPlayer player, SpellDef def) {
         int style = def.book == BookType.REY_MALDITO ? CircleFxPacket.BEHIND

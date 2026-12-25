@@ -27,6 +27,10 @@ public final class ClientHooks {
         com.jetvalley.magiaclover.client.render.SpellFx.spawn(packet);
     }
 
+    public static void gambitFx(com.jetvalley.magiaclover.network.GambitFxPacket packet) {
+        com.jetvalley.magiaclover.client.render.GambitFx.spawn(packet);
+    }
+
     public static void kingFx(com.jetvalley.magiaclover.network.KingFxPacket packet) {
         com.jetvalley.magiaclover.client.render.KingFx.spawn(packet);
     }

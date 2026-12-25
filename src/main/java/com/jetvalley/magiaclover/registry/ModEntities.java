@@ -18,6 +18,10 @@ public final class ModEntities {
                     .sized(1.0f, 0.35f).clientTrackingRange(10).updateInterval(1).fireImmune()
                     .build("escoba"));
 
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.CardSoldierEntity>> CARD_SOLDIER = ENTITIES.register("naipe",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.CardSoldierEntity>of(com.jetvalley.magiaclover.entity.CardSoldierEntity::new, MobCategory.MISC)
+                    .sized(0.7f, 1.5f).clientTrackingRange(10).updateInterval(2).fireImmune().build("naipe"));
+
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.GuardianEntity>> GUARDIAN = ENTITIES.register("guardian_torre",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.GuardianEntity>of(
                             com.jetvalley.magiaclover.entity.GuardianEntity::new, MobCategory.MONSTER)

@@ -38,14 +38,14 @@ public final class MagicCircles {
     }
 
     private static final List<Circle> CIRCLES = new ArrayList<>();
-    private static final ResourceLocation[][] TEX = new ResourceLocation[5][5];
+    private static final ResourceLocation[][] TEX = new ResourceLocation[6][5];
     private static final String[] NAMES = {"disc", "disc2", "star", "ring1", "ring2"};
 
     private static ResourceLocation tex(int book, int layer) {
-        int b = book == 4 ? 4 : book == 3 ? 3 : book == 2 ? 2 : 1;
+        int b = book == 5 ? 5 : book == 4 ? 4 : book == 3 ? 3 : book == 2 ? 2 : 1;
         if (TEX[b][layer] == null) {
             TEX[b][layer] = new ResourceLocation(MagiaClover.MODID,
-                    "textures/fx/circle_" + (b == 1 ? "plantas" : b == 3 ? "godspeed" : b == 4 ? "rey_maldito" : "cuervos") + "_" + NAMES[layer] + ".png");
+                    "textures/fx/circle_" + (b == 1 ? "plantas" : b == 3 ? "godspeed" : b == 4 ? "rey_maldito" : b == 5 ? "baraja" : "cuervos") + "_" + NAMES[layer] + ".png");
         }
         return TEX[b][layer];
     }

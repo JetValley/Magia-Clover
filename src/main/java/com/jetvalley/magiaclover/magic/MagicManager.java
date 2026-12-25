@@ -104,7 +104,7 @@ public final class MagicManager {
             return;
         }
         magic.secretProgress += amount;
-        float needed = required == BookType.PLANTAS ? HEAL_FOR_SECRET : required == BookType.GODSPEED ? HITS_FOR_SECRET : PLAGUE_KILLS_FOR_SECRET;
+        float needed = required == BookType.PLANTAS ? HEAL_FOR_SECRET : required == BookType.GODSPEED ? HITS_FOR_SECRET : required == BookType.BARAJA ? com.jetvalley.magiaclover.magic.gambit.Gambit.JACKPOTS_FOR_SECRET : PLAGUE_KILLS_FOR_SECRET;
         if (magic.secretProgress >= needed) {
             magic.unlocked.add(secret.id);
             player.displayClientMessage(Component.literal("¡Descubriste un hechizo secreto: ")
@@ -245,7 +245,7 @@ public final class MagicManager {
     public static final int QUEST_B = 30;
 
     public static String questNameA(BookType type) {
-        return type == BookType.REY_MALDITO ? "Maldiciones exorcizadas" : type == BookType.PLANTAS ? "Flores sembradas" : type == BookType.GODSPEED ? "Golpes veloces conectados" : "Presas cazadas de noche";
+        return type == BookType.BARAJA ? "Jackpots obtenidos" : type == BookType.REY_MALDITO ? "Maldiciones exorcizadas" : type == BookType.PLANTAS ? "Flores sembradas" : type == BookType.GODSPEED ? "Golpes veloces conectados" : "Presas cazadas de noche";
     }
 
     public static String questNameB(BookType type) {

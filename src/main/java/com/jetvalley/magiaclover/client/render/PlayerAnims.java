@@ -71,6 +71,14 @@ public final class PlayerAnims {
             case "rey_inversa" -> 120;
             case "rey_heian" -> 70;
             case "rey_ult_s", "rey_ult_c" -> 400;
+            case "baraja_dados" -> 12;
+            case "baraja_poker" -> 18;
+            case "baraja_slot" -> 34;
+            case "baraja_ruleta" -> 34;
+            case "baraja_truco" -> 10;
+            case "baraja_doble" -> 28;
+            case "forma_comodin" -> 60;
+            case "casa_gana" -> 170;
             case "subir_escoba" -> 12;
             case "bajar_escoba" -> 14;
             default -> 0;

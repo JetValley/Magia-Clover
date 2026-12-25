@@ -31,6 +31,7 @@ public final class ClientForgeEvents {
         ClientBooks.tick();
         com.jetvalley.magiaclover.client.render.MagicCircles.tick();
         com.jetvalley.magiaclover.client.render.KingFx.tick();
+        com.jetvalley.magiaclover.client.render.GambitFx.tick();
         com.jetvalley.magiaclover.client.render.ShinFx.tick();
         com.jetvalley.magiaclover.client.render.SunflowerFx.tick();
         com.jetvalley.magiaclover.client.render.SpellFx.tick();
@@ -195,6 +196,9 @@ public final class ClientForgeEvents {
             com.jetvalley.magiaclover.client.render.KingFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.GambitFx.render(event.getPoseStack(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
+                    event.getCamera().getPosition(), event.getPartialTick());
             com.jetvalley.magiaclover.client.render.ShinFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
@@ -215,6 +219,7 @@ public final class ClientForgeEvents {
     @SubscribeEvent
     public static void onLivingPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
         com.jetvalley.magiaclover.client.render.GodspeedFx.post(event);
+        com.jetvalley.magiaclover.client.render.GambitFx.post(event);
         com.jetvalley.magiaclover.client.render.PlayerAnims.post(event);
     }
 
@@ -232,6 +237,7 @@ public final class ClientForgeEvents {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientBooks.clear();
         com.jetvalley.magiaclover.client.render.KingFx.clear();
+        com.jetvalley.magiaclover.client.render.GambitFx.clear();
         com.jetvalley.magiaclover.client.render.ShinFx.clear();
         AltarAnimations.clear();
         com.jetvalley.magiaclover.client.render.TowerBooks.clear();

@@ -39,6 +39,8 @@ public final class ModEvents {
         for (var k : com.jetvalley.magiaclover.entity.ShinBossEntity.Kind.values()) {
             event.put(com.jetvalley.magiaclover.registry.ModEntities.SHIN.get(k).get(), com.jetvalley.magiaclover.entity.ShinBossEntity.attributes(k).build());
         }
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.CARD_SOLDIER.get(),
+                com.jetvalley.magiaclover.entity.CardSoldierEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get(),
                 com.jetvalley.magiaclover.entity.GuardianEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.YGGRA.get(), com.jetvalley.magiaclover.entity.YggraEntity.attributes().build());

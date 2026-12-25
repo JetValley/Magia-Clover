@@ -43,6 +43,8 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CARD_SOLDIER.get(),
+                com.jetvalley.magiaclover.client.render.CardSoldierRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BOOK_PORTAL.get(),
                 com.jetvalley.magiaclover.client.render.BookPortalRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get(),

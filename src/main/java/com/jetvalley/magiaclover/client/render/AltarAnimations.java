@@ -239,6 +239,12 @@ public final class AltarAnimations {
                     mc.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, chosen.x, chosen.y, chosen.z,
                             (r.nextDouble() - 0.5) * 0.3, r.nextDouble() * 0.3, (r.nextDouble() - 0.5) * 0.3);
                 }
+            } else if (type == BookType.BARAJA) {
+                sound(mc, chosen, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.3f);
+                for (int k = 0; k < 25; k++) {
+                    mc.level.addParticle(ParticleTypes.FIREWORK, chosen.x, chosen.y, chosen.z,
+                            (r.nextDouble() - 0.5) * 0.3, r.nextDouble() * 0.3, (r.nextDouble() - 0.5) * 0.3);
+                }
             } else if (type == BookType.GODSPEED) {
                 sound(mc, chosen, ModSounds.GS_ZAP.get(), 1.4f, 1.0f);
                 for (int k = 0; k < 25; k++) {

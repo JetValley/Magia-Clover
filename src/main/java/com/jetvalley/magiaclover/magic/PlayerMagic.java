@@ -22,6 +22,11 @@ public class PlayerMagic {
     /** Dedos del Rey Maldito comidos (no se borra al cambiar de libro). */
     public int fingers;
     public float ultCharge;
+    /** Baraja del Bufón: fichas, racha de buenas tiradas y última tirada (para el dado sobre la mano). */
+    public int chips;
+    public int streak;
+    public int lastDie;
+    public int dieSeq;
     /** Misión de ascenso: 0 sin misión, 1 en curso, 2 lista para el altar, 3 completada. */
     public int questStage;
     public int questA;
@@ -97,6 +102,10 @@ public class PlayerMagic {
         tag.putFloat("secret", secretProgress);
         tag.putInt("fingers", fingers);
         tag.putFloat("ult", ultCharge);
+        tag.putInt("chips", chips);
+        tag.putInt("streak", streak);
+        tag.putInt("lastDie", lastDie);
+        tag.putInt("dieSeq", dieSeq);
         tag.putInt("qs", questStage);
         tag.putInt("qa", questA);
         tag.putInt("qb", questB);
@@ -123,6 +132,10 @@ public class PlayerMagic {
         secretProgress = tag.getFloat("secret");
         fingers = tag.getInt("fingers");
         ultCharge = tag.getFloat("ult");
+        chips = tag.getInt("chips");
+        streak = tag.getInt("streak");
+        lastDie = tag.getInt("lastDie");
+        dieSeq = tag.getInt("dieSeq");
         questStage = tag.getInt("qs");
         questA = tag.getInt("qa");
         questB = tag.getInt("qb");

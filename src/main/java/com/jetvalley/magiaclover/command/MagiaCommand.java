@@ -25,7 +25,7 @@ public final class MagiaCommand {
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .then(Commands.argument("libro", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                                new String[]{"plantas", "cuervos", "godspeed", "rey_maldito"}, builder))
+                                                new String[]{"plantas", "cuervos", "godspeed", "rey_maldito", "baraja"}, builder))
                                         .then(Commands.argument("hojas", IntegerArgumentType.integer(3, 4))
                                                 .executes(ctx -> give(ctx.getSource(),
                                                         EntityArgument.getPlayer(ctx, "jugador"),
@@ -404,6 +404,7 @@ public final class MagiaCommand {
             case CUERVOS -> "noche_mil_alas";
             case GODSPEED -> "torbellino_godspeed";
             case REY_MALDITO -> "rey_ultimate";
+            case BARAJA -> "casa_gana";
         };
         var def = id == null ? null : com.jetvalley.magiaclover.magic.Spells.get(id);
         if (def == null || def.caster == null) {

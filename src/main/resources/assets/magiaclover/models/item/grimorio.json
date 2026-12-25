@@ -432,6 +432,20 @@
     "magiaclover:leaves": 4
    },
    "model": "magiaclover:item/grimorio_rey_maldito4"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 5,
+    "magiaclover:leaves": 3
+   },
+   "model": "magiaclover:item/grimorio_baraja3"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 5,
+    "magiaclover:leaves": 4
+   },
+   "model": "magiaclover:item/grimorio_baraja4"
   }
  ]
 }

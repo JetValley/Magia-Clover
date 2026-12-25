@@ -3,6 +3,18 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.19.0 — Libro 5: Baraja del Bufón
+
+Un grimorio de casino con aire de Pierrot/Arlequín (carmesí, crema, dorado y celeste, rombos, palos ♠♥♦♣, guantes blancos). Aparece en el altar junto a los demás libros.
+
+- **La Tirada**: cada hechizo lanza un dado de 6 caras (se ve flotando sobre tu mano): **1 Pifia** (~70 % de potencia, efecto cómico, +1 ficha), **2-3 Normal**, **4-5 Buena** (~+25 % y efecto extra), **6 JACKPOT** (versión especial mejorada con fanfarria y +5 fichas). Hay **Racha** (varias tiradas altas seguidas inclinan la suerte a tu favor, un 1 la reinicia), una protección contra mala suerte (no sale un 1 justo después de otro) y **fichas**: una ficha repite automáticamente un 1, y agachado con 2 o más fichas haces una **Apuesta** (dos dados, te quedas con el mejor). El HUD muestra fichas, racha y el último dado.
+- **Hechizos**: **Dados Rebotadores** (inicial), **Mano de Póker** (soldados-naipe con ojos, moños y guantes que caminan y atacan; en Jackpot, una *Escalera Real* dorada que explota), **Tragamonedas** (símbolos, 3 iguales pagan 2/6/12 y el 777 llueve monedas que curan), **Ruleta de Casino**, **Truco de Cartas** (teletransporte/intercambio con aliados), **Doble o Nada** (escudo que se duplica o cuesta maná).
+- **Ruleta de Casino**: una ruleta europea de 37 casillas (rojo, negro y el **0 verde**) aparece sobre el terreno y gira con una canica que da vueltas, cae y rebota; 3 rondas. Apuestas **ROJO** (daño) o, **agachado**, **NEGRO** (control: lentitud y debilidad). Si la canica cae en tu color el efecto es completo, en el otro color solo 35 %, y en el **0 verde** x2,2 con aturdimiento y gran bono para tus aliados. Jackpot: la última ronda es un *Pleno al cero (35 por 1)*.
+- **Secreto — Forma Comodín** (se desbloquea con 10 Jackpots): sombrero de bufón con cuernos y cascabeles, guantes gigantes, el dado nunca baja de 3 y los Jackpots dan el doble de fichas.
+- **Ultimate — La Casa Siempre Gana**: una carpa de circo de **60 bloques de radio** con un tablero numerado gigante en el suelo; la Casa tira un dado gigante cada 5 s (dado de daño a todos los enemigos, dados que caen del cielo) y premia a los aliados en casillas SAFE; la última tirada es siempre un **777**. En mazmorras **no se dibuja el piso** y todos tus aliados reciben el bono SAFE. Como el resto de ultimates, solo se puede lanzar con ≤50 % de vida y no modifica terreno dentro de mazmorras.
+- **Visuales sin estirarse**: el piso de la ruleta y de la ultimate ahora se dibuja como un cuadro por bloque, pegado a la cara superior real de cada bloque (hielo, escalones, nieve, agua), así que ya no se deforma ni se "riega" la textura en terrenos irregulares. Es solo visual (no cambia ni un bloque) y se recorta a lo lejos para cuidar el rendimiento.
+- Idiomas: inglés, español (México) y español (España).
+
 ## Novedades de la v0.18.7
 
 - **Flecha del Infierno más destructiva con el terreno**: el cráter ahora es mucho mayor (radio 13, hasta 5 de profundidad y 9 de alto; en Calamity radio 20, 9 de profundidad y 15 de alto) con más magma y fuego alrededor. El daño y su radio siguen igual que antes (radio 9 / 45 de daño; Calamity 14 / 90).

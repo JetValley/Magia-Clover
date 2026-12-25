@@ -25,8 +25,8 @@ public final class BookRenderer {
     private static final Map<String, ResourceLocation> ICONS = new HashMap<>();
 
     private static ResourceLocation texture(int book, int leaves) {
-        String kind = book == 1 ? "plantas" : book == 2 ? "cuervos" : book == 3 ? "godspeed" : book == 4 ? "rey_maldito" : "misterioso";
-        String name = book >= 1 && book <= 4 ? "grimorio_" + kind + "_" + (leaves >= 4 ? 4 : 3) : "grimorio_misterioso";
+        String kind = book == 1 ? "plantas" : book == 2 ? "cuervos" : book == 3 ? "godspeed" : book == 4 ? "rey_maldito" : book == 5 ? "baraja" : "misterioso";
+        String name = book >= 1 && book <= 5 ? "grimorio_" + kind + "_" + (leaves >= 4 ? 4 : 3) : "grimorio_misterioso";
         return TEX.computeIfAbsent(name, k -> new ResourceLocation(MagiaClover.MODID, "textures/entity/" + k + ".png"));
     }
 

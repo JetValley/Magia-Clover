@@ -60,6 +60,7 @@ public final class Spells {
         reg(new SpellDef("torbellino_godspeed", g, SpellKind.ULTIMATE, 0, 100, 4, 0, 4, "agarre_downslam", "mil_golpes")
                 .leaves(4).caster(com.jetvalley.magiaclover.magic.spells.GodspeedUltimate::torbellino));
         registerRey();
+        com.jetvalley.magiaclover.magic.spells.GambitSpells.register(Spells::reg);
     }
 
     private static void registerRey() {

@@ -43,6 +43,10 @@ public final class ManaOverlay {
             }
         }
 
+        if (magic.book == com.jetvalley.magiaclover.magic.BookType.BARAJA.id) {
+            gambitHud(graphics, mc, magic, baseX, (magic.leaves >= 4 ? rowY - 10 : rowY) - 14);
+        }
+
         SpellDef selected = ClientMagic.selected();
         int fx = x;
         int fy = height - 52;
@@ -80,5 +84,39 @@ public final class ManaOverlay {
     private static final java.util.Map<String, ResourceLocation> ICON_CACHE = new java.util.HashMap<>();
 
     private ManaOverlay() {
+    }
+
+    private static final ResourceLocation GB_DICE = new ResourceLocation(MagiaClover.MODID, "textures/fx/gb_dice.png");
+    private static final ResourceLocation GB_CHIP = new ResourceLocation(MagiaClover.MODID, "textures/fx/gb_chip.png");
+    private static int lastSeq = -1;
+    private static int popStart;
+
+    /** Baraja del Bufón: último dado de la Tirada, fichas y racha de buenas tiradas. */
+    private static void gambitHud(GuiGraphics g, Minecraft mc, com.jetvalley.magiaclover.magic.PlayerMagic m, int baseX, int y) {
+        if (m.dieSeq != lastSeq) {
+            lastSeq = m.dieSeq;
+            popStart = mc.player.tickCount;
+        }
+        int age = mc.player.tickCount - popStart;
+        RenderSystem.enableBlend();
+        g.blit(GB_CHIP, baseX, y + 1, 10, 10, 0, 0, 64, 64, 64, 64);
+        g.drawString(mc.font, "x" + m.chips, baseX + 13, y + 2, 0xFFFFE066);
+        int px = baseX + 13 + mc.font.width("x" + m.chips) + 8;
+        for (int i = 0; i < 5; i++) {
+            boolean on = i < m.streak;
+            int c = on ? (m.streak >= 4 && (mc.player.tickCount / 3) % 2 == 0 ? 0xFFFFFFFF : 0xFFFFC83A) : 0xFF3A2E26;
+            g.drawString(mc.font, "\u25C6", px + i * 7, y + 2, c);
+        }
+        if (m.lastDie >= 1 && m.lastDie <= 6) {
+            int pop = age < 8 ? (8 - age) : 0;
+            int sz = 16 + pop;
+            int face = m.lastDie - 1;
+            int dx = baseX + 81 - sz;
+            int dy = y - 3 - pop / 2;
+            if (m.lastDie == 6 && age < 40 && (age / 3) % 2 == 0) {
+                g.fill(dx - 2, dy - 2, dx + sz + 2, dy + sz + 2, 0x66FFC83A);
+            }
+            g.blit(GB_DICE, dx, dy, sz, sz, (face % 3) * 64, (face / 3) * 64, 64, 64, 192, 128);
+        }
     }
 }

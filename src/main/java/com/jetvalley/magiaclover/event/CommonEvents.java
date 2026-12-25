@@ -229,6 +229,11 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
+        try {
+            com.jetvalley.magiaclover.magic.spells.CasaUltimate.abortAll();
+        } catch (RuntimeException ignored) {
+            // si algo falla al cerrar, el regreso se resuelve al volver a entrar (onLogin)
+        }
         ZoneManager.clear();
         CrowSpells.clearRuntimeData();
         MagicManager.clearRuntimeData();

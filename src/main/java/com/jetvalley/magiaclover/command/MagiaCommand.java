@@ -243,6 +243,13 @@ public final class MagiaCommand {
                                     }
                                     return 1;
                                 })))
+                .then(Commands.literal("casaevento").requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("tipo", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 14))
+                                .executes(ctx -> {
+                                    var pl = ctx.getSource().getPlayerOrException();
+                                    int t = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tipo");
+                                    return com.jetvalley.magiaclover.magic.spells.CasaUltimate.debugEvent(pl, t) ? 1 : 0;
+                                })))
                 .then(Commands.literal("girasolfx")
                         .executes(ctx -> {
                             var pl = ctx.getSource().getPlayerOrException();

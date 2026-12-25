@@ -51,6 +51,7 @@ public final class DungeonManager {
     public static final ResourceKey<Level> DIM_FOREST = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "bosque"));
     public static final ResourceKey<Level> DIM_SPEED = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "velocidad"));
     public static final ResourceKey<Level> DIM_SHIN = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "shinjuku"));
+    public static final ResourceKey<Level> DIM_CASINO = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "casino"));
     public static final int REGION = 384;
 
     /** Tema de una dimensión de mazmorra: 0 bosque, 1 catedral, 2 circuito relámpago. */
@@ -68,7 +69,7 @@ public final class DungeonManager {
     }
 
     public static boolean isDungeonDim(ResourceKey<Level> k) {
-        return k == DIM || k == DIM_FOREST || k == DIM_SPEED || k == DIM_SHIN;
+        return k == DIM || k == DIM_FOREST || k == DIM_SPEED || k == DIM_SHIN || k == DIM_CASINO;
     }
 
     public static ServerLevel dimFor(MinecraftServer server, int theme) {

@@ -30,6 +30,22 @@ public class GambitFxPacket {
     public static final int GLOVES = 14;
     public static final int COINS = 15;
     public static final int TWIST = 16;
+    /** La Casa Siempre Gana (arena): círculo que crece, mini título de evento, marcador de ronda, dados gigantes y eventos. */
+    public static final int GROW = 17;
+    public static final int EVENT = 18;
+    public static final int ROUND = 19;
+    public static final int GDIE = 20;
+    public static final int CARD_DROP = 21;
+    public static final int SHELL = 22;
+    public static final int WARN = 23;
+    public static final int ROLL = 24;
+    public static final int TILES = 25;
+    public static final int PILLAR = 26;
+    public static final int BOMB = 27;
+    public static final int SHOCK = 28;
+    public static final int SLOT_BIG = 29;
+    /** Show de luces antes de revelar un evento: pos = dado en reposo, a = ticks hasta la revelación, extra = cara. */
+    public static final int SPOT = 30;
 
     public final int kind;
     public final double x;

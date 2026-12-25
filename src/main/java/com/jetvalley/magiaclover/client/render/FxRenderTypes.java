@@ -43,6 +43,25 @@ public final class FxRenderTypes extends RenderType {
         });
     }
 
+    private static final Map<ResourceLocation, RenderType> TRANS_TOP = new HashMap<>();
+
+    /** Translúcido sin prueba de profundidad: sirve para oscurecer toda la vista (velo negro alrededor de la cámara). */
+    public static RenderType translucentOnTop(ResourceLocation tex) {
+        return TRANS_TOP.computeIfAbsent(tex, t -> {
+            RenderType rt = RenderType.create("magia_fx_trans_top", DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 1536, false, true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorTexShader))
+                            .setTextureState(new RenderStateShard.TextureStateShard(t, true, false))
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .setDepthTestState(NO_DEPTH_TEST)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .createCompositeState(false));
+            FIXED.put(rt, new BufferBuilder(4096));
+            return rt;
+        });
+    }
+
     private static RenderType make(String name, ResourceLocation tex, RenderStateShard.TransparencyStateShard transparency, boolean depth) {
         RenderType rt = RenderType.create(name, DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 1536, false, true,
                 RenderType.CompositeState.builder()

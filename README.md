@@ -3,6 +3,25 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Novedades de la v0.20.0 — La Casa Siempre Gana, ahora en una carpa propia
+
+La ultimate del Libro 5 se rehízo por completo: ya no dibuja un piso gigante sobre el terreno (se veía de baja calidad al ser tan grande) sino que ocurre en una **carpa de circo ya construida**.
+
+- **Cómo empieza**: al lanzarla crece un círculo de luz de **60 bloques** en el suelo. A los **3.5 s** todo lo que siga dentro (aliados, enemigos, hasta 20 mobs hostiles; nunca jefes) es llevado a la carpa. Quien salga corriendo del círculo a tiempo se salva. Al terminar todos regresan **exactamente donde estaban**.
+- **La carpa** (100 bloques de diámetro, en una dimensión propia `magiaclover:casino`, así que tu mundo nunca se toca): piso ajedrezado rojo/blanco con líneas negras y confeti, gradas rojas y blancas, escenario con cortinas moradas, lámpara de cadena, piezas de ajedrez gigantes, paredes y techo rayados de circo, y una **pared invisible** que no deja salir. Las gradas son solo decorado; los hechizos no rompen la construcción.
+- **En mazmorras no hay teletransporte**: ocurre en el sitio, sin tocar el terreno (como las demás ultimates).
+- **Mucho más caótica**: dos guantes blancos gigantes lanzan **dados enormes** que **rebotan por toda la pista** haciendo daño y dejando cráteres con forma de punto de dado. Cuando un dado se detiene, su cara decide un **evento**, y en cuanto los eventos terminan (o casi) se lanzan los siguientes dados. Son 5 rondas (2/3/3/3/4 dados) y al final el **777**, que barre toda la pista (los ataques llegan hasta los bordes: no hay dónde esconderse).
+- **15 eventos distintos** según la cara del dado: lluvia de monedas que curan, lluvia de cartas afiladas, cañones de confeti explosivo, tragamonedas colosal con pilares, ruleta gigante (rojo/negro/verde), lluvia de dados, fichas rodantes, reflectores, casillas ajedrezadas que castigan un color, ejército de soldados-naipe aliados, racha de suerte, doble lanzamiento, torres de bloques temporales que se derrumban, bomba del bufón y el 777 final.
+- **Show de luces antes de cada evento**: cuando un dado está por decidir el evento, la carpa se oscurece, cinco reflectores de colores barren la pista con un **redoble de tambor** y al final todos apuntan al dado, que queda iluminado con una columna de luz y el **nombre del evento flotando en grande** sobre él, con un golpe de platillo y metales al revelarlo.
+- **Gradas de circo** (como las de un circo de verdad): seis filas escalonadas de butacas (rojas y negras) repartidas en diez cuñas, con pasillos de cuarzo, barandales de madera, una barda acolchada roja alrededor de la pista, banderines colgando de la pared de la carpa y algunos espectadores sentados con cabeza de mob. Son solo decoración: quedan detrás de la pared invisible y no se pueden alcanzar ni romper.
+- **HUD**: marcador **RONDA n/5** arriba a la izquierda y un **mini título por evento** arriba al centro (con la cara del dado, el nombre y una descripción corta). No se encima con otros textos.
+- **Música de fondo**: durante toda la ultimate suena en bucle, bajita (volumen de música al 40 %), la parte final de *Butcher Vanity* (versión jazz de Matt Dusk), con fundido de entrada y de salida; se corta con el 777. Para uso privado: quita `casa_music.ogg` si algún día publicas el mod.
+- **Sonido de casino** (17 sonidos nuevos): monedas, lluvia de fichas, tragamonedas girando y ganando, jackpot, ruleta, canica, traqueteo de dados, golpe seco de dos bloques gigantes al rebotar, cañones, campana, bomba, cartas, alarma, redoble de tambor y golpe de espectáculo.
+- **Daño total proporcional a las demás ultimates** (≈330–350 por enemigo que no esquive nada).
+- **Arreglo**: los círculos mágicos de suelo (por ejemplo, el que gira alrededor de la ruleta) salían cortados en cuestas, arena o nieve. Ahora son una malla que sigue el relieve, y se corrigió un lote de dibujo que dejaba sin vaciar los círculos de los libros 4 y 5.
+- **Optimización**: menos partículas (se ajustan además a *Partículas* de las opciones del juego), menos segmentos en anillos, conos y ondas, sin el disco translúcido gigante del círculo de 60 bloques, reflectores secundarios reducidos cuando hay varios dados, y la carpa se construye en tiras pequeñas mientras crece el círculo (solo la primera vez que se usa; después queda guardada).
+- Comandos de prueba: `/magiaclover lanzar casa_gana` y `/magiaclover casaevento <0-14>` (fuerza un evento durante la ultimate).
+
 ## Novedades de la v0.19.0 — Libro 5: Baraja del Bufón
 
 Un grimorio de casino con aire de Pierrot/Arlequín (carmesí, crema, dorado y celeste, rombos, palos ♠♥♦♣, guantes blancos). Aparece en el altar junto a los demás libros.

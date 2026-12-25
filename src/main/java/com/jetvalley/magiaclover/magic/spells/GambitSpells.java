@@ -78,21 +78,10 @@ public final class GambitSpells {
         final Set<UUID> hit = new HashSet<>();
     }
 
-    private static final class Ult {
-        ServerLevel lv;
-        ServerPlayer o;
-        Vec3 c;
-        int age;
-        int dur;
-        int rolls;
-        boolean dungeon;
-    }
-
     private static final List<Task> TASKS = new ArrayList<>();
     private static final List<Die> DICE = new ArrayList<>();
-    private static final List<Ult> ULTS = new ArrayList<>();
 
-    private static void later(int ticks, Runnable r) {
+    static void later(int ticks, Runnable r) {
         Task t = new Task();
         t.at = tick + ticks;
         t.run = r;
@@ -115,20 +104,20 @@ public final class GambitSpells {
     }
 
     // ------------------------------------------------------------------ utilidades
-    private static boolean hurt(ServerPlayer owner, LivingEntity e, float dmg) {
+    static boolean hurt(ServerPlayer owner, LivingEntity e, float dmg) {
         e.invulnerableTime = 0;
         return e.hurt(((ServerLevel) e.level()).damageSources().indirectMagic(owner, owner), dmg);
     }
 
-    private static void fx(ServerLevel level, Vec3 near, int kind, Vec3 pos, Vec3 dir, float a, float b, int life, int extra) {
+    static void fx(ServerLevel level, Vec3 near, int kind, Vec3 pos, Vec3 dir, float a, float b, int life, int extra) {
         GambitFxPacket.send(level, near, new GambitFxPacket(kind, pos, dir, a, b, life, extra));
     }
 
-    private static void sound(ServerLevel level, Vec3 at, SoundEvent ev, float vol, float pitch) {
+    static void sound(ServerLevel level, Vec3 at, SoundEvent ev, float vol, float pitch) {
         level.playSound(null, at.x, at.y, at.z, ev, SoundSource.PLAYERS, vol, pitch);
     }
 
-    private static Vec3 ground(ServerLevel lv, Vec3 p) {
+    static Vec3 ground(ServerLevel lv, Vec3 p) {
         int x = Mth.floor(p.x);
         int z = Mth.floor(p.z);
         for (int y = Mth.floor(p.y) + 3; y >= Mth.floor(p.y) - 14; y--) {
@@ -140,7 +129,7 @@ public final class GambitSpells {
         return p;
     }
 
-    private static List<LivingEntity> enemies(ServerLevel lv, ServerPlayer o, Vec3 c, double r) {
+    static List<LivingEntity> enemies(ServerLevel lv, ServerPlayer o, Vec3 c, double r) {
         List<LivingEntity> out = new ArrayList<>();
         for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r, Math.max(r, 6), r))) {
             if (!(e instanceof CardSoldierEntity) && MagicUtil.canHurt(e, o) && e.position().distanceToSqr(c) <= r * r) {
@@ -150,7 +139,7 @@ public final class GambitSpells {
         return out;
     }
 
-    private static List<ServerPlayer> allies(ServerLevel lv, ServerPlayer o, Vec3 c, double r) {
+    static List<ServerPlayer> allies(ServerLevel lv, ServerPlayer o, Vec3 c, double r) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer q : lv.players()) {
             if (q.isAlive() && !q.isSpectator() && Party.friendly(q, o) && q.position().distanceToSqr(c) <= r * r) {
@@ -160,7 +149,7 @@ public final class GambitSpells {
         return out;
     }
 
-    private static void poof(ServerLevel lv, Vec3 at, float size, boolean big) {
+    static void poof(ServerLevel lv, Vec3 at, float size, boolean big) {
         fx(lv, at, GambitFxPacket.POOF, at, Vec3.ZERO, size, 0, 1, big ? 1 : 0);
     }
 
@@ -670,130 +659,9 @@ public final class GambitSpells {
         return def.cooldown;
     }
 
-    // ------------------------------------------------------------------ Ultimate: La Casa Siempre Gana
-    private static final int ULT_R = 60;
-    private static final int ULT_DUR = 800;
-
+    // ------------------------------------------------------------------ Ultimate: La Casa Siempre Gana (ver CasaUltimate)
     private static int casa(ServerPlayer p, PlayerMagic m, SpellDef def) {
-        ServerLevel lv = p.serverLevel();
-        Ult u = new Ult();
-        u.lv = lv;
-        u.o = p;
-        u.c = ground(lv, p.position());
-        u.dur = ULT_DUR;
-        ULTS.add(u);
-        u.dungeon = com.jetvalley.magiaclover.world.DungeonManager.isDungeonDim(lv.dimension());
-        if (!u.dungeon) {
-            // en el mundo normal se dibuja el piso y la carpa; en mazmorras no se toca nada visual del suelo
-            fx(lv, u.c, GambitFxPacket.ULT, u.c, Vec3.ZERO, ULT_R, 0, ULT_DUR + 60, p.getId());
-            fx(lv, u.c, GambitFxPacket.COINS, u.c, Vec3.ZERO, 42f, 0, ULT_DUR, 0);
-        }
-        fx(lv, u.c, GambitFxPacket.GLOVES, u.c.add(0, 26, 0), p.getLookAngle(), 5.5f, 0, ULT_DUR, 0);
-        sound(lv, u.c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 6f, 0.7f);
-        sound(lv, u.c, SoundEvents.BEACON_ACTIVATE, 6f, 0.6f);
-        return def.cooldown;
-    }
-
-    private static void tickUlt(Ult u) {
-        u.age++;
-        ServerLevel lv = u.lv;
-        // cortina de carpa: empuja suavemente hacia dentro a los enemigos que no son jefes
-        if (u.age % 10 == 0) {
-            List<Mob> edge = lv.getEntitiesOfClass(Mob.class, new AABB(u.c, u.c).inflate(ULT_R + 14, 40, ULT_R + 14));
-            for (Mob e : edge) {
-                double dx = e.getX() - u.c.x, dz = e.getZ() - u.c.z;
-                double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > ULT_R - 2 && d < ULT_R + 14 && !(e instanceof MagiaBoss) && !(e instanceof CardSoldierEntity) && MagicUtil.canHurt(e, u.o)) {
-                    e.setDeltaMovement(e.getDeltaMovement().add(-dx / d * 0.55, 0.12, -dz / d * 0.55));
-                    e.hurtMarked = true;
-                }
-            }
-        }
-        if (u.age >= 40 && (u.age - 40) % 100 == 0 && u.rolls < 8) {
-            u.rolls++;
-            houseRoll(u, u.rolls == 8);
-        }
-        if (u.age == u.dur) {
-            Vec3 at = u.c.add(0, 2, 0);
-            poof(lv, at, 2.4f, true);
-            sound(lv, u.c, SoundEvents.PLAYER_LEVELUP, 4f, 0.6f);
-            MagicUtil.msg(u.o, "\u00A76\u00A7lLa Casa cierra... \u00A7egracias por jugar.");
-        }
-    }
-
-    private static void houseRoll(Ult u, boolean last) {
-        ServerLevel lv = u.lv;
-        ServerPlayer o = u.o;
-        int v = last ? 6 : 1 + RNG.nextInt(6);
-        Vec3 top = u.c.add(0, 32, 0);
-        fx(lv, u.c, GambitFxPacket.HOUSE_DIE, top, Vec3.ZERO, 6f, 0, 64, v);
-        sound(lv, u.c, SoundEvents.NOTE_BLOCK_XYLOPHONE.get(), 4f, 0.6f + v * 0.1f);
-        MagicUtil.msg(o, last ? "\u00A76\u00A7l\u00A1LA CASA SACA 777!" : "\u00A7eLa Casa tira: \u00A7f" + v);
-        later(28, () -> {
-            if (!o.isAlive() && !last) {
-                return;
-            }
-            float base = (last ? 40f : 5f * v) * Gambit.formMul(o);
-            List<LivingEntity> foes = enemies(lv, o, u.c, ULT_R);
-            for (LivingEntity e : foes) {
-                hurt(o, e, e instanceof MagiaBoss ? base * 0.5f : base);
-                if (RNG.nextInt(4) == 0) {
-                    lv.sendParticles(ParticleTypes.FIREWORK, e.getX(), e.getY() + 1, e.getZ(), 4, 0.3, 0.4, 0.3, 0.1);
-                }
-            }
-            // dados gigantes que caen sobre los enemigos (hasta 6)
-            Collections.shuffle(foes, RNG);
-            int drops = Math.min(last ? 8 : 6, foes.size());
-            for (int i = 0; i < drops; i++) {
-                LivingEntity t = foes.get(i);
-                final int face = 1 + RNG.nextInt(6);
-                later(i * 3, () -> {
-                    if (!t.isAlive()) {
-                        return;
-                    }
-                    Vec3 at = ground(lv, t.position());
-                    fx(lv, at, GambitFxPacket.DROP_DIE, at, Vec3.ZERO, 2.4f, 0, 34, face);
-                    later(20, () -> {
-                        sound(lv, at, SoundEvents.ANVIL_LAND, 1.4f, 0.5f);
-                        for (LivingEntity e : enemies(lv, o, at, 5)) {
-                            hurt(o, e, (14f + 2f * face) * Gambit.formMul(o));
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 2));
-                        }
-                    });
-                });
-            }
-            // aliados: bonificaci\u00F3n si est\u00E1n sobre una casilla SAFE (la del tablero) o en toda la zona con el 777
-            for (ServerPlayer q : allies(lv, o, u.c, ULT_R)) {
-                int sec = sectorOf(u.c, q.position());
-                boolean safe = u.dungeon || sec == 3 || sec == 7 || sec == 11;
-                q.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 50, 0));
-                if (safe || last) {
-                    int lvl = v >= 6 ? 2 : v >= 3 ? 1 : 0;
-                    q.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, lvl));
-                    q.setAbsorptionAmount(Math.max(q.getAbsorptionAmount(), 2f * v));
-                    if (v >= 5) {
-                        q.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, v >= 6 ? 1 : 0));
-                        q.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0));
-                    }
-                    if (v >= 6) {
-                        q.heal(q.getMaxHealth());
-                        q.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 1));
-                    }
-                    lv.sendParticles(ParticleTypes.HAPPY_VILLAGER, q.getX(), q.getY() + 1, q.getZ(), 8, 0.4, 0.6, 0.4, 0.1);
-                    if (safe) {
-                        MagicUtil.msg(q, "\u00A7a\u2714 En SAFE: bono de la Casa (" + v + ")");
-                    }
-                }
-            }
-            PlayerMagic mm = MagicCapability.of(o);
-            mm.chips = Math.min(30, mm.chips + (last ? 5 : 1));
-            MagicManager.sync(o);
-            if (last) {
-                fx(lv, u.c, GambitFxPacket.JACKPOT, o.position(), Vec3.ZERO, 0, 0, 60, o.getId());
-                poof(lv, u.c.add(0, 3, 0), 2.6f, true);
-                sound(lv, u.c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 6f, 1.0f);
-            }
-        });
+        return CasaUltimate.cast(p, m, def);
     }
 
     // ------------------------------------------------------------------ tick
@@ -816,14 +684,7 @@ public final class GambitSpells {
                 }
             }
         }
-        for (Iterator<Ult> it = ULTS.iterator(); it.hasNext(); ) {
-            Ult u = it.next();
-            if (u.o.hasDisconnected() || u.age > u.dur + 80) {
-                it.remove();
-                continue;
-            }
-            tickUlt(u);
-        }
+        CasaUltimate.tick();
         if (!TASKS.isEmpty()) {
             List<Task> due = new ArrayList<>();
             for (Iterator<Task> it = TASKS.iterator(); it.hasNext(); ) {

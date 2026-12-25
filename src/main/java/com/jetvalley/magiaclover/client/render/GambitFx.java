@@ -31,17 +31,17 @@ import java.util.Random;
 
 /** Efectos visuales de la Baraja del Bufón: dados, cartas, tragamonedas, tablero de apuestas, fichas, carpa y la forma Comodín. */
 public final class GambitFx {
-    private static final ResourceLocation DICE = tex("gb_dice");
-    private static final ResourceLocation CARDS = tex("gb_cards");
-    private static final ResourceLocation CHIP = tex("gb_chip");
-    private static final ResourceLocation CHIP_SIDE = tex("gb_chip_side");
-    private static final ResourceLocation BOARD = tex("gb_board");
-    private static final ResourceLocation WHEEL = tex("gb_wheel");
-    private static final ResourceLocation SLOT = tex("gb_slot");
-    private static final ResourceLocation TENT = tex("gb_tent");
-    private static final ResourceLocation GLOVE = tex("gb_glove");
-    private static final ResourceLocation GLOW = tex("king_glow");
-    private static final ResourceLocation SOLID = tex("king_solid");
+    static final ResourceLocation DICE = tex("gb_dice");
+    static final ResourceLocation CARDS = tex("gb_cards");
+    static final ResourceLocation CHIP = tex("gb_chip");
+    static final ResourceLocation CHIP_SIDE = tex("gb_chip_side");
+    static final ResourceLocation BOARD = tex("gb_board");
+    static final ResourceLocation WHEEL = tex("gb_wheel");
+    static final ResourceLocation SLOT = tex("gb_slot");
+    static final ResourceLocation TENT = tex("gb_tent");
+    static final ResourceLocation GLOVE = tex("gb_glove");
+    static final ResourceLocation GLOW = tex("king_glow");
+    static final ResourceLocation SOLID = tex("king_solid");
     private static final Random RNG = new Random();
 
     private static ResourceLocation tex(String n) {
@@ -79,6 +79,7 @@ public final class GambitFx {
     public static void clear() {
         LIST.clear();
         FORM.clear();
+        CasaFx.clear();
     }
 
     private static ClientLevel level() {
@@ -89,6 +90,10 @@ public final class GambitFx {
     public static void spawn(GambitFxPacket p) {
         ClientLevel lv = level();
         if (lv == null) {
+            return;
+        }
+        if (CasaFx.handles(p.kind)) {
+            CasaFx.spawn(p);
             return;
         }
         Fx f = new Fx();
@@ -120,7 +125,7 @@ public final class GambitFx {
                 FORM.put(f.extra, f.life);
                 return;
             }
-            case GambitFxPacket.BOARD, GambitFxPacket.ULT -> sampleGrid(lv, f);
+            case GambitFxPacket.BOARD -> sampleGrid(lv, f);
             default -> {
             }
         }
@@ -194,7 +199,21 @@ public final class GambitFx {
         return Float.isNaN(h) ? (float) f.pos.y : h;
     }
 
-    private static void confetti(ClientLevel lv, Vec3 c, float size, int n) {
+    /** Factor de partículas según el ajuste del jugador (Todas / Reducidas / Mínimas) y un tope propio para no saturar. */
+    static float pq() {
+        return switch (Minecraft.getInstance().options.particles().get()) {
+            case ALL -> 0.5f;
+            case DECREASED -> 0.22f;
+            default -> 0.06f;
+        };
+    }
+
+    static int pq(int n) {
+        return Math.max(n > 0 ? 1 : 0, Math.round(n * pq()));
+    }
+
+    static void confetti(ClientLevel lv, Vec3 c, float size, int n) {
+        n = pq(n);
         float[][] cols = {{1f, 0.2f, 0.3f}, {1f, 0.85f, 0.2f}, {0.3f, 0.7f, 1f}, {1f, 1f, 1f}, {0.4f, 1f, 0.5f}};
         for (int i = 0; i < n; i++) {
             float[] col = cols[RNG.nextInt(cols.length)];
@@ -211,8 +230,10 @@ public final class GambitFx {
         if (lv == null) {
             LIST.clear();
             FORM.clear();
+            CasaFx.clear();
             return;
         }
+        CasaFx.tick();
         for (var it = FORM.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
             e.setValue(e.getValue() - 1);
@@ -253,19 +274,10 @@ public final class GambitFx {
                 }
                 case GambitFxPacket.DROP_DIE -> {
                     if (f.age == 20) {
+                        CasaFx.dropImpact(f.pos, 1 + RNG.nextInt(6));
                         confetti(lv, f.pos.add(0, 0.5, 0), 1.8f, 40);
                         lv.playLocalSound(f.pos.x, f.pos.y, f.pos.z, net.minecraft.sounds.SoundEvents.ANVIL_LAND,
                                 net.minecraft.sounds.SoundSource.PLAYERS, 3.0f, 0.6f, false);
-                    }
-                }
-                case GambitFxPacket.ULT -> {
-                    if (f.age % 6 == 0) {
-                        for (int k = 0; k < 14; k++) {
-                            double a = RNG.nextDouble() * Math.PI * 2;
-                            double r = Math.sqrt(RNG.nextDouble()) * f.a * 0.95;
-                            lv.addParticle(new DustParticleOptions(new Vector3f(RNG.nextBoolean() ? 1f : 0.95f, RNG.nextFloat(), 0.3f + RNG.nextFloat() * 0.5f), 1.4f),
-                                    f.pos.x + Math.cos(a) * r, f.pos.y + 20 + RNG.nextDouble() * 25, f.pos.z + Math.sin(a) * r, 0, -0.18, 0);
-                        }
                     }
                 }
                 case GambitFxPacket.BOARD -> {
@@ -319,6 +331,7 @@ public final class GambitFx {
 
     // ------------------------------------------------------------------ render
     public static void render(PoseStack ps, MultiBufferSource.BufferSource buffers, Vec3 cam, float partial) {
+        CasaFx.render(ps, buffers, cam, partial);
         if (LIST.isEmpty()) {
             return;
         }
@@ -343,7 +356,6 @@ public final class GambitFx {
                 case GambitFxPacket.SLOT -> slot(buffers, m, cam, f, t);
                 case GambitFxPacket.BEAM -> beam(buffers, m, cam, f, t);
                 case GambitFxPacket.BOARD -> wheel(buffers, m, cam, f, t);
-                case GambitFxPacket.ULT -> floor(buffers, m, cam, f, t);
                 case GambitFxPacket.CHIPS -> chips(buffers, m, cam, f, t, lv, partial);
                 case GambitFxPacket.HOUSE_DIE -> houseDie(buffers, m, cam, f, t);
                 case GambitFxPacket.DROP_DIE -> dropDie(buffers, m, cam, f, t);
@@ -356,11 +368,11 @@ public final class GambitFx {
         ps.popPose();
     }
 
-    private static void v(VertexConsumer vc, Matrix4f m, Vec3 p, Vec3 cam, float u, float w, int r, int g, int b, int a) {
+    static void v(VertexConsumer vc, Matrix4f m, Vec3 p, Vec3 cam, float u, float w, int r, int g, int b, int a) {
         vc.vertex(m, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z)).color(r, g, b, a).uv(u, w).endVertex();
     }
 
-    private static void quad(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3,
+    static void quad(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3,
                              float u0, float v0, float u1, float v1, int r, int g, int b, int a) {
         v(vc, m, p0, cam, u0, v1, r, g, b, a);
         v(vc, m, p1, cam, u1, v1, r, g, b, a);
@@ -368,7 +380,7 @@ public final class GambitFx {
         v(vc, m, p3, cam, u0, v0, r, g, b, a);
     }
 
-    private static Vec3 tv(Quaternionf q, double x, double y, double z) {
+    static Vec3 tv(Quaternionf q, double x, double y, double z) {
         Vector3f w = q.transform(new Vector3f((float) x, (float) y, (float) z));
         return new Vec3(w.x, w.y, w.z);
     }
@@ -377,7 +389,7 @@ public final class GambitFx {
     private static final float[] SHADE = {1.0f, 0.62f, 0.82f, 0.9f, 0.76f, 0.7f};
 
     /** Dado con la cara indicada hacia arriba (las demás caras llevan el resto de números). */
-    private static void cube(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Vec3 c, float size, Quaternionf q,
+    static void cube(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Vec3 c, float size, Quaternionf q,
                              int topValue, int cr, int cg, int cb, int alpha) {
         if (alpha <= 2) {
             return;
@@ -443,7 +455,7 @@ public final class GambitFx {
         }
     }
 
-    private static void billboard(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, float size, int r, int g, int b, int a) {
+    static void billboard(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, float size, int r, int g, int b, int a) {
         Vec3 look = c.subtract(cam).normalize();
         Vec3 right = look.cross(new Vec3(0, 1, 0));
         if (right.lengthSqr() < 1.0E-4) {
@@ -480,8 +492,8 @@ public final class GambitFx {
         }
     }
 
-    private static void ring(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, float r, float w, int cr, int cg, int cb, int a) {
-        int n = Mth.clamp((int) (r * 1.6f), 36, 128);
+    static void ring(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, float r, float w, int cr, int cg, int cb, int a) {
+        int n = Mth.clamp((int) (r * 1.0f), 24, 80);
         for (int i = 0; i < n; i++) {
             double a0 = Math.PI * 2 * i / n;
             double a1 = Math.PI * 2 * (i + 1) / n;
@@ -512,31 +524,35 @@ public final class GambitFx {
 
     // ---- tragamonedas
     private static void slot(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Fx f, float t) {
-        Vec3 fw = new Vec3(f.dir.x, 0, f.dir.z).normalize();
+        slotAt(buffers, m, cam, f.pos, f.dir, f.extra, t, f.life, 1f, 14, 6);
+    }
+
+    /** Tragamonedas de tamaño escalable (sc = 1 la normal; 7 u 8 la colosal de la Casa). */
+    static void slotAt(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Vec3 c, Vec3 dir, int code, float t, float life, float sc, int stop0, int gap) {
+        Vec3 fw = new Vec3(dir.x, 0, dir.z).normalize();
         Vec3 right = new Vec3(-fw.z, 0, fw.x);
         float pop = Mth.clamp(t / 6f, 0f, 1f);
-        float fade = Mth.clamp((f.life - t) / 6f, 0f, 1f);
-        Vec3 c = f.pos;
+        float fade = Mth.clamp((life - t) / 6f, 0f, 1f);
         VertexConsumer solid = buffers.getBuffer(FxRenderTypes.solid(SOLID));
-        float W = 2.0f * pop, H = 1.35f * pop;
+        float W = 2.0f * pop * sc, H = 1.35f * pop * sc;
         int al = (int) (255 * fade);
         // cuerpo rojo y marco dorado
         Vec3 r = right.scale(W / 2);
         Vec3 u = new Vec3(0, H / 2, 0);
-        Vec3 back = fw.scale(0.06);
+        Vec3 back = fw.scale(0.06 * sc);
         quad(solid, m, cam, c.subtract(r).subtract(u).add(back), c.add(r).subtract(u).add(back), c.add(r).add(u).add(back), c.subtract(r).add(u).add(back), 0.2f, 0.2f, 0.8f, 0.8f, 200, 28, 52, al);
-        Vec3 r2 = right.scale(W / 2 + 0.12f);
-        Vec3 u2 = new Vec3(0, H / 2 + 0.12f, 0);
+        Vec3 r2 = right.scale(W / 2 + 0.12f * sc);
+        Vec3 u2 = new Vec3(0, H / 2 + 0.12f * sc, 0);
         quad(solid, m, cam, c.subtract(r2).subtract(u2).add(back.scale(2)), c.add(r2).subtract(u2).add(back.scale(2)), c.add(r2).add(u2).add(back.scale(2)), c.subtract(r2).add(u2).add(back.scale(2)), 0.2f, 0.2f, 0.8f, 0.8f, 255, 214, 80, al);
         quad(solid, m, cam, c.subtract(r).subtract(u).add(back), c.add(r).subtract(u).add(back), c.add(r).add(u).add(back), c.subtract(r).add(u).add(back), 0.2f, 0.2f, 0.8f, 0.8f, 200, 28, 52, al);
         // tres rodillos
         VertexConsumer rv = buffers.getBuffer(FxRenderTypes.solid(SLOT));
-        int[] sym = {f.extra & 7, (f.extra >> 3) & 7, (f.extra >> 6) & 7};
-        int[] stop = {14, 20, 26};
+        int[] sym = {code & 7, (code >> 3) & 7, (code >> 6) & 7};
+        int[] stop = {stop0, stop0 + gap, stop0 + 2 * gap};
         for (int k = 0; k < 3; k++) {
-            Vec3 rc = c.add(right.scale((k - 1) * 0.64f * pop)).add(0, 0.14f * pop, 0).subtract(fw.scale(0.03));
-            Vec3 rr = right.scale(0.28f * pop);
-            Vec3 ru = new Vec3(0, 0.34f * pop, 0);
+            Vec3 rc = c.add(right.scale((k - 1) * 0.64f * pop * sc)).add(0, 0.14f * pop * sc, 0).subtract(fw.scale(0.03 * sc));
+            Vec3 rr = right.scale(0.28f * pop * sc);
+            Vec3 ru = new Vec3(0, 0.34f * pop * sc, 0);
             float vOff;
             if (t < stop[k]) {
                 vOff = ((t * 0.9f + k * 2f) % 6f) / 6f;
@@ -552,20 +568,20 @@ public final class GambitFx {
             boolean on = ((int) (t * 0.6f) + i) % 2 == 0;
             float x = (i - 4) * (W / 9f) * 1.0f;
             int a = (int) ((on ? 230 : 70) * fade);
-            billboard(bulbs, m, cam, c.add(right.scale(x)).add(0, H / 2 + 0.17f, 0).subtract(fw.scale(0.1)), 0.12f * pop, 255, 230, 120, a);
-            billboard(bulbs, m, cam, c.add(right.scale(x)).add(0, -H / 2 - 0.17f, 0).subtract(fw.scale(0.1)), 0.12f * pop, 255, 90, 110, (int) ((on ? 70 : 230) * fade));
+            billboard(bulbs, m, cam, c.add(right.scale(x)).add(0, H / 2 + 0.17f * sc, 0).subtract(fw.scale(0.1 * sc)), 0.12f * pop * sc, 255, 230, 120, a);
+            billboard(bulbs, m, cam, c.add(right.scale(x)).add(0, -H / 2 - 0.17f * sc, 0).subtract(fw.scale(0.1 * sc)), 0.12f * pop * sc, 255, 90, 110, (int) ((on ? 70 : 230) * fade));
         }
         // palanca
-        Vec3 lever = c.add(right.scale(W / 2 + 0.25f)).add(0, 0.1f, 0);
-        quad(solid, m, cam, lever.add(0, -0.4 * pop, -0.03), lever.add(0, -0.4 * pop, 0.03), lever.add(0, 0.35 * pop, 0.03), lever.add(0, 0.35 * pop, -0.03), 0.3f, 0.3f, 0.7f, 0.7f, 190, 190, 200, al);
+        Vec3 lever = c.add(right.scale(W / 2 + 0.25f * sc)).add(0, 0.1f * sc, 0);
+        quad(solid, m, cam, lever.add(0, -0.4 * pop * sc, -0.03 * sc), lever.add(0, -0.4 * pop * sc, 0.03 * sc), lever.add(0, 0.35 * pop * sc, 0.03 * sc), lever.add(0, 0.35 * pop * sc, -0.03 * sc), 0.3f, 0.3f, 0.7f, 0.7f, 190, 190, 200, al);
         VertexConsumer g = buffers.getBuffer(FxRenderTypes.additive(GLOW));
-        billboard(g, m, cam, lever.add(0, 0.42 * pop, 0), 0.22f * pop, 255, 60, 80, (int) (200 * fade));
-        if (t > 26) {
+        billboard(g, m, cam, lever.add(0, 0.42 * pop * sc, 0), 0.22f * pop * sc, 255, 60, 80, (int) (200 * fade));
+        if (t > stop[2]) {
             boolean all = sym[0] == sym[1] && sym[1] == sym[2];
             boolean two = sym[0] == sym[1] || sym[1] == sym[2] || sym[0] == sym[2];
             if (all || two) {
                 float pulse = 0.6f + 0.4f * Mth.sin(t * 1.4f);
-                billboard(g, m, cam, c, (all ? 2.6f : 1.8f) * pulse, 255, 215, 90, (int) (110 * fade));
+                billboard(g, m, cam, c, (all ? 2.6f : 1.8f) * pulse * sc, 255, 215, 90, (int) (110 * fade));
             }
         }
     }
@@ -604,12 +620,12 @@ public final class GambitFx {
         }
     }
 
-    private static double hash(int i, int seed) {
+    static double hash(int i, int seed) {
         double v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
         return v - Math.floor(v);
     }
 
-    private static void tube(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 a, Vec3 b, float r, int cr, int cg, int cb, int al) {
+    static void tube(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 a, Vec3 b, float r, int cr, int cg, int cb, int al) {
         Vec3 d = b.subtract(a);
         double len = d.length();
         if (len < 0.01 || al <= 1) {
@@ -784,55 +800,6 @@ public final class GambitFx {
         }
     }
 
-    /** Piso de la ultimate: tablero gigante pegado al terreno, carpa y poste dorado. */
-    private static void floor(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Fx f, float t) {
-        float in = Mth.clamp(t / 12f, 0f, 1f);
-        float out = Mth.clamp((f.life - t) / 14f, 0f, 1f);
-        float a = in * out;
-        decal(buffers, m, cam, f, BOARD, 0f, (int) (235 * a), true);
-        curtain(buffers, m, cam, f, t, a);
-    }
-
-    /** Cortina de carpa de circo alrededor de la zona de la ultimate. */
-    private static void curtain(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Fx f, float t, float a) {
-        VertexConsumer vc = buffers.getBuffer(FxRenderTypes.translucent(TENT));
-        int seg = 96;
-        float H = 46f * Math.min(1f, t / 30f);
-        float R = f.a;
-        // techo cónico de la carpa (translúcido para no tapar el cielo) y bandera dorada en la punta
-        float apexY = (float) f.pos.y + H + 34f * Math.min(1f, t / 40f);
-        for (int i = 0; i < seg; i++) {
-            double a0 = Math.PI * 2 * i / seg, a1 = Math.PI * 2 * (i + 1) / seg;
-            float u0 = (i % 12) / 12f, u1 = u0 + 1f / 12f;
-            Vec3 t0 = new Vec3(f.pos.x + Math.cos(a0) * (R - 6), f.pos.y + H, f.pos.z + Math.sin(a0) * (R - 6));
-            Vec3 t1 = new Vec3(f.pos.x + Math.cos(a1) * (R - 6), f.pos.y + H, f.pos.z + Math.sin(a1) * (R - 6));
-            Vec3 ap = new Vec3(f.pos.x, apexY, f.pos.z);
-            int al = (int) (70 * a);
-            v(vc, m, t0, cam, u0, 1f, 255, 255, 255, al);
-            v(vc, m, t1, cam, u1, 1f, 255, 255, 255, al);
-            v(vc, m, ap, cam, u1, 0f, 255, 255, 255, al / 3);
-            v(vc, m, ap, cam, u0, 0f, 255, 255, 255, al / 3);
-        }
-        VertexConsumer glow = buffers.getBuffer(FxRenderTypes.additive(GLOW));
-        tube(glow, m, cam, f.pos.add(0, 0.5, 0), new Vec3(f.pos.x, apexY, f.pos.z), 0.7f + 0.15f * Mth.sin(t * 0.2f), 255, 210, 90, (int) (55 * a));
-        billboard(glow, m, cam, new Vec3(f.pos.x, apexY, f.pos.z), 9f, 255, 220, 120, (int) (140 * a));
-        for (int i = 0; i < seg; i++) {
-            double a0 = Math.PI * 2 * i / seg, a1 = Math.PI * 2 * (i + 1) / seg;
-            float u0 = i / (float) seg * 8f, u1 = (i + 1) / (float) seg * 8f;
-            double sway0 = Math.sin(t * 0.05 + i * 0.4) * 0.8, sway1 = Math.sin(t * 0.05 + (i + 1) * 0.4) * 0.8;
-            double y0 = f.pos.y - 1, y1 = f.pos.y + H;
-            int al0 = (int) (150 * a), al1 = (int) (20 * a);
-            Vec3 b0 = new Vec3(f.pos.x + Math.cos(a0) * R, y0, f.pos.z + Math.sin(a0) * R);
-            Vec3 b1 = new Vec3(f.pos.x + Math.cos(a1) * R, y0, f.pos.z + Math.sin(a1) * R);
-            Vec3 t1 = new Vec3(f.pos.x + Math.cos(a1) * (R - 6 + sway1), y1, f.pos.z + Math.sin(a1) * (R - 6 + sway1));
-            Vec3 t0 = new Vec3(f.pos.x + Math.cos(a0) * (R - 6 + sway0), y1, f.pos.z + Math.sin(a0) * (R - 6 + sway0));
-            v(vc, m, b0, cam, u0 % 1f, 1f, 255, 255, 255, al0);
-            v(vc, m, b1, cam, u1 % 1f == 0f ? 1f : u1 % 1f, 1f, 255, 255, 255, al0);
-            v(vc, m, t1, cam, u1 % 1f == 0f ? 1f : u1 % 1f, 0f, 255, 255, 255, al1);
-            v(vc, m, t0, cam, u0 % 1f, 0f, 255, 255, 255, al1);
-        }
-    }
-
     // ---- fichas orbitando (Doble o Nada)
     private static void chips(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Fx f, float t, ClientLevel lv, float partial) {
         Entity e = lv == null ? null : lv.getEntity(f.extra);
@@ -891,7 +858,7 @@ public final class GambitFx {
 
     private static void dropDie(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Fx f, float t) {
         float fall = Mth.clamp(t / 20f, 0f, 1f);
-        float y = (float) (f.pos.y + f.a * 0.5f + 46f * (1f - fall * fall));
+        float y = (float) (f.pos.y + f.a * 0.5f + (f.b > 1f ? f.b : 46f) * (1f - fall * fall));
         float spin = 1f - fall;
         Quaternionf q = new Quaternionf().rotationYXZ(t * 0.3f * spin, t * 0.22f * spin, t * 0.14f * spin);
         float fade = Mth.clamp((f.life - t) / 10f, 0f, 1f);
@@ -935,7 +902,7 @@ public final class GambitFx {
         billboard(g, m, cam, c.subtract(palmDir.scale(0.2f * s)), s * 1.6f, 255, 255, 235, (int) (al * 0.2f));
     }
 
-    private static void box(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, Vec3 ax, Vec3 ay, Vec3 az, float lx, float ly, float lz, int al) {
+    static void box(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, Vec3 ax, Vec3 ay, Vec3 az, float lx, float ly, float lz, int al) {
         Vec3 x = ax.normalize().scale(lx * 0.5f), y = ay.normalize().scale(ly * 0.5f), z = az.normalize().scale(lz * 0.5f);
         Vec3[][] faces = {
                 {x, y, z}, {x.scale(-1), y, z}, {y, x, z}, {y.scale(-1), x, z}, {z, x, y}, {z.scale(-1), x, y}};

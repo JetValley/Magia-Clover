@@ -8,17 +8,25 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 /** Círculos mágicos por capas giratorias (disco, estrella, dos anillos y un halo), ambientados según el libro. */
 public final class MagicCircles {
@@ -130,6 +138,10 @@ public final class MagicCircles {
     }
 
     public static void tick() {
+        if (++surfAge > 40) {
+            SURF.clear();
+            surfAge = 0;
+        }
         ClientLevel level = Minecraft.getInstance().level;
         for (Circle c : CIRCLES) {
             if (c.follow != null && c.follow.isAlive()) {
@@ -266,7 +278,7 @@ public final class MagicCircles {
             f.pos = feet.add(0, 0.06, 0);
             f.radius = (1.1f + 0.7f * holdFrac) * grow;
             drawCircle(f, ps, buffers, cam, t, 0.9f, 1);
-            for (int book = 1; book <= 3; book++) {
+            for (int book = 1; book <= 5; book++) {
                 for (int l = 0; l < 5; l++) {
                     buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                     buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
@@ -292,7 +304,7 @@ public final class MagicCircles {
             g.radius = 2.6f * grow;
             drawCircle(g, ps, buffers, cam, t, 0.85f, 1);
         }
-        for (int book = 1; book <= 3; book++) {
+        for (int book = 1; book <= 5; book++) {
             for (int l = 0; l < 5; l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
@@ -305,6 +317,7 @@ public final class MagicCircles {
         basis(c.normal, b);
         ps.pushPose();
         ps.translate(c.pos.x - cam.x, c.pos.y - cam.y, c.pos.z - cam.z);
+        gOrigin = c.pos;
         Matrix4f m = ps.last().pose();
         float dir = c.spin;
         float sc = c.radius;
@@ -342,6 +355,7 @@ public final class MagicCircles {
             ps.pushPose();
             Vec3 cp = c.follow != null && c.follow.isAlive() ? c.follow.getPosition(partial).add(c.off) : c.pos;
             ps.translate(cp.x - cam.x, cp.y - cam.y, cp.z - cam.z);
+            gOrigin = cp;
             Matrix4f m = ps.last().pose();
             float dir = c.spin;
             // capa: textura, giro (rad/tick), escala relativa, alpha, aditivo
@@ -353,7 +367,7 @@ public final class MagicCircles {
             layer(buffers, m, b, c, 4, c.roll - t * 0.022f * dir, sc, al, true);
             ps.popPose();
         }
-        for (int book = 1; book <= 3; book++) {
+        for (int book = 1; book <= 5; book++) {
             for (int l = 0; l < 5; l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
@@ -373,10 +387,99 @@ public final class MagicCircles {
         Vec3 ax = b[0].scale(cr).add(b[1].scale(sr));
         Vec3 ay = b[1].scale(cr).subtract(b[0].scale(sr));
         int a = (int) (Mth.clamp(alpha, 0, 1) * 255);
+        if (c.ground && gOrigin != null) {
+            groundMesh(vc, m, ax, ay, a, scale);
+            return;
+        }
         corner(vc, m, ax, ay, -1, -1, 0, 1, a);
         corner(vc, m, ax, ay, 1, -1, 1, 1, a);
         corner(vc, m, ax, ay, 1, 1, 1, 0, a);
         corner(vc, m, ax, ay, -1, 1, 0, 0, a);
+    }
+
+    // ---- círculos de suelo: malla que sigue el relieve (un plano recto se hundía en cuestas, nieve, arena...)
+    private static Vec3 gOrigin;
+    private static final Map<Long, Float> SURF = new HashMap<>();
+    private static int surfAge;
+
+    private static float surface(int ix, int iz, int ry) {
+        long key = ((long) (ix & 0x3FFFFFF) << 38) | ((long) (iz & 0x3FFFFFF) << 12) | ((ry + 64) & 0xFFF);
+        Float v = SURF.get(key);
+        if (v != null) {
+            return v;
+        }
+        ClientLevel lv = Minecraft.getInstance().level;
+        float res = ry;
+        if (lv != null) {
+            BlockPos.MutableBlockPos bp = new BlockPos.MutableBlockPos();
+            for (int y = ry + 2; y >= ry - 5; y--) {
+                bp.set(ix, y, iz);
+                BlockState st = lv.getBlockState(bp);
+                if (st.isAir()) {
+                    continue;
+                }
+                if (!st.getFluidState().isEmpty()) {
+                    res = y + Math.max(0.2f, st.getFluidState().getHeight(lv, bp));
+                    break;
+                }
+                if (st.is(Blocks.SNOW)) {
+                    res = y + 0.125f * st.getValue(SnowLayerBlock.LAYERS);
+                    break;
+                }
+                VoxelShape sh = st.getCollisionShape(lv, bp);
+                if (!sh.isEmpty()) {
+                    res = (float) (y + sh.max(Direction.Axis.Y));
+                    break;
+                }
+            }
+        }
+        if (SURF.size() > 6000) {
+            SURF.clear();
+        }
+        SURF.put(key, res);
+        return res;
+    }
+
+    /** Altura del suelo en un punto: el máximo de las columnas vecinas, para que el plano nunca quede bajo el bloque. */
+    private static float groundH(double wx, double wz, int ry) {
+        float h = -1e9f;
+        for (int dx = -1; dx <= 1; dx += 2) {
+            for (int dz = -1; dz <= 1; dz += 2) {
+                h = Math.max(h, surface(Mth.floor(wx + dx * 0.3), Mth.floor(wz + dz * 0.3), ry));
+            }
+        }
+        return h;
+    }
+
+    private static void groundMesh(VertexConsumer vc, Matrix4f m, Vec3 ax, Vec3 ay, int a, float scale) {
+        int n = Mth.clamp(Math.round(scale * 2.2f), 4, 18);
+        int ry = Mth.floor(gOrigin.y);
+        // por encima de las alfombras (ruleta, pisos), cuyo despegue del suelo crece con la distancia a la cámara
+        Vec3 cp = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        double dd = Math.sqrt(gOrigin.distanceToSqr(cp));
+        double lift = 0.09 + 0.004 * dd;
+        float[] ys = new float[(n + 1) * (n + 1)];
+        for (int i = 0; i <= n; i++) {
+            float sx = -1f + 2f * i / n;
+            for (int j = 0; j <= n; j++) {
+                float sy = -1f + 2f * j / n;
+                double wx = gOrigin.x + ax.x * sx + ay.x * sy;
+                double wz = gOrigin.z + ax.z * sx + ay.z * sy;
+                ys[i * (n + 1) + j] = (float) (groundH(wx, wz, ry) + lift - gOrigin.y);
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                for (int k = 0; k < 4; k++) {
+                    int ii = i + ((k == 1 || k == 2) ? 1 : 0);
+                    int jj = j + (k >= 2 ? 1 : 0);
+                    float sx = -1f + 2f * ii / n;
+                    float sy = -1f + 2f * jj / n;
+                    vc.vertex(m, (float) (ax.x * sx + ay.x * sy), ys[ii * (n + 1) + jj], (float) (ax.z * sx + ay.z * sy))
+                            .color(255, 255, 255, a).uv((sx + 1f) * 0.5f, (1f - sy) * 0.5f).endVertex();
+                }
+            }
+        }
     }
 
     private static void corner(VertexConsumer vc, Matrix4f m, Vec3 ax, Vec3 ay, int sx, int sy, float u, float v, int a) {

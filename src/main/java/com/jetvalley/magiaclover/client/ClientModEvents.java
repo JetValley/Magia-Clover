@@ -121,6 +121,8 @@ public final class ClientModEvents {
                 graphics.drawCenteredString(mc.font, "Aguante de vuelo", width / 2, y - 10, 0xFFE8DCC0);
             }
         });
+        event.registerAboveAll("magia_casa", (gui, graphics, partialTick, width, height) ->
+                CasaHud.render(graphics, width, height, partialTick));
         event.registerAboveAll("magia_title", (gui, graphics, partialTick, width, height) ->
                 UltimateTitle.render(graphics, partialTick, width, height));
         event.registerAboveAll("magia_shin", (gui, graphics, partialTick, width, height) ->

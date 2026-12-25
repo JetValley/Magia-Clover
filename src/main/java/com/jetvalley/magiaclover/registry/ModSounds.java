@@ -37,6 +37,24 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> GS_CHARGE_LOOP = reg("gs_charge_loop");
     public static final RegistryObject<SoundEvent> GS_THEME = reg("gs_theme");
     public static final RegistryObject<SoundEvent> AURELIO_RISE = reg("aurelio_rise");
+    public static final RegistryObject<SoundEvent> CASA_COIN = reg("casa_coin");
+    public static final RegistryObject<SoundEvent> CASA_COIN_RAIN = reg("casa_coin_rain");
+    public static final RegistryObject<SoundEvent> CASA_SLOT_SPIN = reg("casa_slot_spin");
+    public static final RegistryObject<SoundEvent> CASA_SLOT_WIN = reg("casa_slot_win");
+    public static final RegistryObject<SoundEvent> CASA_JACKPOT = reg("casa_jackpot");
+    public static final RegistryObject<SoundEvent> CASA_TICK = reg("casa_tick");
+    public static final RegistryObject<SoundEvent> CASA_BALL = reg("casa_ball");
+    public static final RegistryObject<SoundEvent> CASA_RATTLE = reg("casa_rattle");
+    public static final RegistryObject<SoundEvent> CASA_THUD = reg("casa_thud");
+    public static final RegistryObject<SoundEvent> CASA_WHOOSH = reg("casa_whoosh");
+    public static final RegistryObject<SoundEvent> CASA_CANNON = reg("casa_cannon");
+    public static final RegistryObject<SoundEvent> CASA_BELL = reg("casa_bell");
+    public static final RegistryObject<SoundEvent> CASA_BOOM = reg("casa_boom");
+    public static final RegistryObject<SoundEvent> CASA_CARD = reg("casa_card");
+    public static final RegistryObject<SoundEvent> CASA_ALARM = reg("casa_alarm");
+    public static final RegistryObject<SoundEvent> CASA_DRUMROLL = reg("casa_drumroll");
+    public static final RegistryObject<SoundEvent> CASA_STING = reg("casa_sting");
+    public static final RegistryObject<SoundEvent> CASA_MUSIC = reg("casa_music");
 
     private ModSounds() {
     }

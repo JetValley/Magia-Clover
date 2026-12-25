@@ -132,5 +132,115 @@
     "stream": true
    }
   ]
+ },
+ "casa_coin": {
+  "subtitle": "subtitles.magiaclover.casa_coin",
+  "sounds": [
+   "magiaclover:casa_coin"
+  ]
+ },
+ "casa_coin_rain": {
+  "subtitle": "subtitles.magiaclover.casa_coin_rain",
+  "sounds": [
+   "magiaclover:casa_coin_rain"
+  ]
+ },
+ "casa_slot_spin": {
+  "subtitle": "subtitles.magiaclover.casa_slot_spin",
+  "sounds": [
+   "magiaclover:casa_slot_spin"
+  ]
+ },
+ "casa_slot_win": {
+  "subtitle": "subtitles.magiaclover.casa_slot_win",
+  "sounds": [
+   "magiaclover:casa_slot_win"
+  ]
+ },
+ "casa_jackpot": {
+  "subtitle": "subtitles.magiaclover.casa_jackpot",
+  "sounds": [
+   "magiaclover:casa_jackpot"
+  ]
+ },
+ "casa_tick": {
+  "subtitle": "subtitles.magiaclover.casa_tick",
+  "sounds": [
+   "magiaclover:casa_tick"
+  ]
+ },
+ "casa_ball": {
+  "subtitle": "subtitles.magiaclover.casa_ball",
+  "sounds": [
+   "magiaclover:casa_ball"
+  ]
+ },
+ "casa_rattle": {
+  "subtitle": "subtitles.magiaclover.casa_rattle",
+  "sounds": [
+   "magiaclover:casa_rattle"
+  ]
+ },
+ "casa_thud": {
+  "subtitle": "subtitles.magiaclover.casa_thud",
+  "sounds": [
+   "magiaclover:casa_thud"
+  ]
+ },
+ "casa_whoosh": {
+  "subtitle": "subtitles.magiaclover.casa_whoosh",
+  "sounds": [
+   "magiaclover:casa_whoosh"
+  ]
+ },
+ "casa_cannon": {
+  "subtitle": "subtitles.magiaclover.casa_cannon",
+  "sounds": [
+   "magiaclover:casa_cannon"
+  ]
+ },
+ "casa_bell": {
+  "subtitle": "subtitles.magiaclover.casa_bell",
+  "sounds": [
+   "magiaclover:casa_bell"
+  ]
+ },
+ "casa_boom": {
+  "subtitle": "subtitles.magiaclover.casa_boom",
+  "sounds": [
+   "magiaclover:casa_boom"
+  ]
+ },
+ "casa_card": {
+  "subtitle": "subtitles.magiaclover.casa_card",
+  "sounds": [
+   "magiaclover:casa_card"
+  ]
+ },
+ "casa_alarm": {
+  "subtitle": "subtitles.magiaclover.casa_alarm",
+  "sounds": [
+   "magiaclover:casa_alarm"
+  ]
+ },
+ "casa_drumroll": {
+  "subtitle": "subtitles.magiaclover.casa_drumroll",
+  "sounds": [
+   "magiaclover:casa_drumroll"
+  ]
+ },
+ "casa_sting": {
+  "subtitle": "subtitles.magiaclover.casa_sting",
+  "sounds": [
+   "magiaclover:casa_sting"
+  ]
+ },
+ "casa_music": {
+  "sounds": [
+   {
+    "name": "magiaclover:casa_music",
+    "stream": true
+   }
+  ]
  }
 }

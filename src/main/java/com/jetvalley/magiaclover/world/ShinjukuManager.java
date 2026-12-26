@@ -17,6 +17,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.phys.AABB;
 
@@ -33,6 +36,8 @@ public final class ShinjukuManager {
     private static final Map<Integer, Integer> DONE = new HashMap<>();
     private static final Map<Integer, Long> SEEN = new HashMap<>();
     private static final Map<Integer, Long> STAGE_T = new HashMap<>();
+    private static final Map<Integer, Integer> WAVE_LEFT = new HashMap<>();
+    private static final Map<Integer, Long> WAVE_T = new HashMap<>();
 
     private ShinjukuManager() {
     }
@@ -118,6 +123,119 @@ public final class ShinjukuManager {
         }
     }
 
+    // ------------------------------------------------------------------ palancas de las compuertas
+    // Al completar cada fase la salida sigue cerrada y aparece una palanca; al activarla se abre la siguiente zona.
+    private static final int[] LV_Z = {144, 377, 502, 783};
+    private static final int[] LV_DX = {0, -3, -2, 3};
+    private static final int[] LV_Y0 = {66, 47, 66, 108};
+    private static final String[] LV_NEXT = {"el camino al metro", "la salida a la superficie", "la torre", "la calle final"};
+    private static final Map<Integer, Long> LV_HINT = new HashMap<>();
+    /** Fase de la palanca que está esperando según la etapa (2 -> 0, 4 -> 1, 6 -> 2, 8 -> 3), o -1. */
+    private static int leverPhase(int stage) {
+        return stage == 2 ? 0 : stage == 4 ? 1 : stage == 6 ? 2 : stage == 8 ? 3 : -1;
+    }
+
+    private static BlockPos leverPos(ServerLevel dl, int cx, int phase) {
+        int x = cx + LV_DX[phase], z = LV_Z[phase];
+        for (int y = LV_Y0[phase]; y > LV_Y0[phase] - 20; y--) {
+            BlockPos bp = new BlockPos(x, y, z);
+            BlockState st = dl.getBlockState(bp);
+            if (st.is(Blocks.LEVER)) {
+                return bp;
+            }
+            if (!st.isAir()) {
+                return bp.above();
+            }
+        }
+        return new BlockPos(x, LV_Y0[phase] - 20, z);
+    }
+
+    private static boolean exitClosed(ServerLevel dl, DungeonData.Room r) {
+        if (r.gates.size() < 2) {
+            return false;
+        }
+        int[] g = r.gates.get(1);
+        return !dl.getBlockState(new BlockPos((g[0] + g[3]) / 2, g[1] + 1, g[2])).isAir();
+    }
+
+    private static void placeLever(ServerLevel dl, int cx, int phase) {
+        BlockPos lp = leverPos(dl, cx, phase);
+        if (!dl.getBlockState(lp).is(Blocks.LEVER)) {
+            dl.setBlock(lp.below(), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+            dl.setBlock(lp, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR)
+                    .setValue(LeverBlock.FACING, Direction.SOUTH).setValue(LeverBlock.POWERED, false), 3);
+        }
+        AABB box = new AABB(lp).inflate(3, 4, 3);
+        for (Entity e : dl.getEntities((Entity) null, box, e -> e.getTags().contains("shin_lever"))) {
+            e.discard();
+        }
+        Entity label = CasinoManager.sign(dl, lp.getX() + 0.5, lp.getY() + 1.7, lp.getZ() + 0.5, "§e§l⚡ PALANCA\n§7Abre " + LV_NEXT[phase], 1.1f);
+        if (label != null) {
+            label.addTag("shin_lever");
+        }
+        dl.playSound(null, lp, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.4f, 1.1f);
+        dl.sendParticles(ParticleTypes.END_ROD, lp.getX() + 0.5, lp.getY() + 0.9, lp.getZ() + 0.5, 40, 0.4, 0.7, 0.4, 0.05);
+    }
+
+    private static void removeLabel(ServerLevel dl, BlockPos lp) {
+        for (Entity e : dl.getEntities((Entity) null, new AABB(lp).inflate(3, 4, 3), e -> e.getTags().contains("shin_lever"))) {
+            e.discard();
+        }
+    }
+
+    /** Fase terminada: la entrada se abre, la salida espera y aparece la palanca. */
+    private static void phaseDone(ServerLevel dl, DungeonData d, DungeonData.Instance in, int phase, int cx, long t, List<ServerPlayer> ps, String msg) {
+        if (phase < in.rooms.size()) {
+            DungeonManager.setGate(dl, in.rooms.get(phase), 0, false);
+        }
+        placeLever(dl, cx, phase);
+        BlockPos lp = leverPos(dl, cx, phase);
+        setSpawn(d, in, lp.getX(), lp.getY(), lp.getZ() - 3);
+        LV_HINT.put(in.id, t);
+        say(ps, msg);
+    }
+
+    /** Vigila la palanca de la fase en espera: al activarla se abre la compuerta de salida. */
+    private static void leverCheck(ServerLevel dl, DungeonData d, DungeonData.Instance in, List<ServerPlayer> ps, int cx, int phase, long t) {
+        if (phase < 0 || phase >= in.rooms.size() || t % 3 != 0) {
+            return;
+        }
+        BlockPos lp = leverPos(dl, cx, phase);
+        if (!dl.isLoaded(lp)) {
+            return;
+        }
+        DungeonData.Room r = in.rooms.get(phase);
+        BlockState ls = dl.getBlockState(lp);
+        if (!ls.is(Blocks.LEVER)) {
+            // partida guardada antes de las palancas, o la palanca se perdió: si la salida sigue cerrada, vuelve a aparecer
+            if (exitClosed(dl, r)) {
+                placeLever(dl, cx, phase);
+            }
+            return;
+        }
+        if (ls.getValue(LeverBlock.POWERED)) {
+            if (exitClosed(dl, r)) {
+                DungeonManager.setGate(dl, r, 1, false);
+                removeLabel(dl, lp);
+                dl.sendParticles(ParticleTypes.ELECTRIC_SPARK, lp.getX() + 0.5, lp.getY() + 1, lp.getZ() + 0.5, 50, 0.5, 0.8, 0.5, 0.2);
+                switch (phase) {
+                    case 0 -> setSpawn(d, in, cx, 64, ShinjukuBuilder.Z_PAV0 - 6);
+                    case 1 -> setSpawn(d, in, cx, 64, ShinjukuBuilder.Z_KIOSK1 + 2);
+                    case 2 -> setSpawn(d, in, cx, 64, ShinjukuBuilder.Z_TOWER0 - 4);
+                    default -> setSpawn(d, in, cx, ShinjukuBuilder.GOJO_Y + 1, ShinjukuBuilder.Z_GOJO1 - 4);
+                }
+                say(ps, "§b⚡ La compuerta se abre: sigue hacia " + LV_NEXT[phase] + ".");
+            }
+        } else if (t - LV_HINT.getOrDefault(in.id, 0L) >= 120 && exitClosed(dl, r)) {
+            LV_HINT.put(in.id, t);
+            for (ServerPlayer p : ps) {
+                if (p.isAlive() && !p.isSpectator() && Math.abs(p.getZ() - lp.getZ()) < 45) {
+                    p.displayClientMessage(Component.literal("§e⚡ Activa la palanca para abrir " + LV_NEXT[phase] + "."), true);
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ tick
     public static void tick(ServerLevel dl, DungeonData d, DungeonData.Instance in, List<ServerPlayer> ps, long t) {
         if (!in.built || ps.isEmpty()) {
@@ -145,16 +263,29 @@ public final class ShinjukuManager {
             }
             case 1 -> {
                 if (t % 10 == 0 && t - STAGE_T.getOrDefault(in.id, t) > 60) {
-                    long left = dl.getEntities((Entity) null, range(in), e -> e instanceof CurseEntity && e.getTags().contains("shin_wave") && e.isAlive()).size();
+                    List<Entity> wave = dl.getEntities((Entity) null, range(in), e -> e instanceof CurseEntity && e.getTags().contains("shin_wave") && e.isAlive());
+                    long left = wave.size();
+                    // respaldo: si quedan pocas maldiciones atascadas (sin morir durante 45 s), se disipan
+                    Integer prev = WAVE_LEFT.get(in.id);
+                    if (prev == null || prev != left) {
+                        WAVE_LEFT.put(in.id, (int) left);
+                        WAVE_T.put(in.id, t);
+                    } else if (left > 0 && left <= 3 && t - WAVE_T.getOrDefault(in.id, t) > 900) {
+                        for (Entity e : wave) {
+                            dl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX(), e.getY() + 1, e.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
+                            e.discard();
+                        }
+                        left = 0;
+                    }
                     if (left == 0) {
-                        gates(dl, in, 0, false);
-                        say(ps, "§a✔ Calle despejada. Baja al metro.");
-                        setSpawn(d, in, cx, 64, ShinjukuBuilder.Z_PAV0 - 6);
+                        WAVE_LEFT.remove(in.id);
+                        phaseDone(dl, d, in, 0, cx, t, ps, "§a✔ Calle despejada. §eActiva la palanca §apara abrir el camino al metro.");
                         stage(d, in, 2, t);
                     }
                 }
             }
             case 2 -> {
+                leverCheck(dl, d, in, ps, cx, 0, t);
                 if (z >= ShinjukuBuilder.Z_HALL0 + 8) {
                     gates(dl, in, 1, true);
                     ShinBossEntity s = boss(dl, ShinBossEntity.Kind.SOREN, cx + 0.5, 44, 272, in.id);
@@ -173,14 +304,13 @@ public final class ShinjukuManager {
             case 3 -> {
                 if ((done & 1) != 0 || bossGone(dl, in, ShinBossEntity.Kind.SOREN)) {
                     DONE.remove(in.id);
-                    gates(dl, in, 1, false);
                     chest(dl, new BlockPos(cx + 10, 44, ShinjukuBuilder.Z_HALL1 - 12), 2);
-                    say(ps, "§a✔ Soren ha caído. Sube a la superficie.");
-                    setSpawn(d, in, cx, 64, ShinjukuBuilder.Z_KIOSK1 + 2);
+                    phaseDone(dl, d, in, 1, cx, t, ps, "§a✔ Soren ha caído. §eActiva la palanca §apara abrir la salida a la superficie.");
                     stage(d, in, 4, t);
                 }
             }
             case 4 -> {
+                leverCheck(dl, d, in, ps, cx, 1, t);
                 if (z >= ShinjukuBuilder.Z_PLAZA0 + 8) {
                     gates(dl, in, 2, true);
                     ShinBossEntity m = boss(dl, ShinBossEntity.Kind.MAGMOR, cx + 0.5, 64, ShinjukuBuilder.PLAZA_CZ + 16, in.id);
@@ -196,14 +326,13 @@ public final class ShinjukuManager {
             case 5 -> {
                 if ((done & 2) != 0 || bossGone(dl, in, ShinBossEntity.Kind.MAGMOR)) {
                     DONE.remove(in.id);
-                    gates(dl, in, 2, false);
                     chest(dl, new BlockPos(cx + 4, 64, ShinjukuBuilder.Z_PLAZA1 - 5), 2);
-                    say(ps, "§a✔ Magmor se apaga. Sube al edificio.");
-                    setSpawn(d, in, cx, 64, ShinjukuBuilder.Z_TOWER0 - 4);
+                    phaseDone(dl, d, in, 2, cx, t, ps, "§a✔ Magmor se apaga. §eActiva la palanca §apara abrir el paso a la torre.");
                     stage(d, in, 6, t);
                 }
             }
             case 6 -> {
+                leverCheck(dl, d, in, ps, cx, 2, t);
                 parkour(dl, in, ps, cx);
                 if (z >= ShinjukuBuilder.Z_GOJO0 + 6) {
                     gates(dl, in, 3, true);
@@ -220,14 +349,13 @@ public final class ShinjukuManager {
             case 7 -> {
                 if ((done & 8) != 0 || bossGone(dl, in, ShinBossEntity.Kind.AURELIO)) {
                     DONE.remove(in.id);
-                    gates(dl, in, 3, false);
                     chest(dl, new BlockPos(cx - 4, ShinjukuBuilder.GOJO_Y + 1, ShinjukuBuilder.Z_GOJO1 - 8), 3);
-                    say(ps, "§a✔ El alba se disipa. Baja a la calle final.");
-                    setSpawn(d, in, cx, ShinjukuBuilder.GOJO_Y + 1, ShinjukuBuilder.Z_GOJO1 - 4);
+                    phaseDone(dl, d, in, 3, cx, t, ps, "§a✔ El alba se disipa. §eActiva la palanca §apara abrir el camino a la calle final.");
                     stage(d, in, 8, t);
                 }
             }
             case 8 -> {
+                leverCheck(dl, d, in, ps, cx, 3, t);
                 if (z >= ShinjukuBuilder.FINAL_CZ - 52) {
                     // el jefe solo despierta cuando todos los jugadores están cerca del Invocador
                     double sx = cx + 0.5, sz = ShinjukuBuilder.FINAL_CZ - 18 + 0.5;
@@ -254,6 +382,14 @@ public final class ShinjukuManager {
                     chest(dl, new BlockPos(cx + 4, 64, ShinjukuBuilder.FINAL_CZ + 4), 3);
                     ExitPortals.spawn(dl, in.arenaCenter, 63, 3);
                     say(ps, "§6✔ Noxael ha caído. Shinjuku descansa...");
+                    for (ServerPlayer rp : ps) {
+                        if (!rp.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.NOXAEL_EYE.get()))) {
+                            if (!rp.getInventory().add(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.NOXAEL_EYE.get()))) {
+                                rp.drop(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.NOXAEL_EYE.get()), false);
+                            }
+                            rp.sendSystemMessage(net.minecraft.network.chat.Component.literal("§5✦ Obtienes el Ojo de Noxael: ofrécelo en el altar para evolucionar tu grimorio."));
+                        }
+                    }
                     in.bossDead = true;
                     in.finished = t;
                     stage(d, in, 10, t);

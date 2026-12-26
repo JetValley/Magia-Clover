@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["MRM", "RNR", "MRM"], "key": {"M": {"item": "minecraft:moss_block"}, "R": {"item": "magiaclover:esencia_raiz"}, "N": {"item": "magiaclover:nucleo_savia"}}, "result": {"item": "magiaclover:catalizador_bosque"}}

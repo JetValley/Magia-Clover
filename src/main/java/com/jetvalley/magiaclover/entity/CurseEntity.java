@@ -213,6 +213,9 @@ public class CurseEntity extends Monster {
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
+        if (tier != Tier.COMUN && random.nextFloat() < (tier == Tier.ELITE ? 0.14f : 0.05f)) {
+            spawnAtLocation(new ItemStack(ModItems.CURSE_SHARD.get()));
+        }
         if (tier == Tier.ELITE && random.nextFloat() < FINGER_CHANCE) {
             spawnAtLocation(new ItemStack(ModItems.RULER_FINGER.get()));
         }

@@ -114,6 +114,9 @@ public final class Spells {
         if (def.kind == SpellKind.SECRET) {
             return "Hechizo secreto: cumple su requisito para descubrirlo";
         }
+        if (def.kind == SpellKind.ULTIMATE && magic.leaves >= 4 && !magic.evolved) {
+            return "Evoluciona tu grimorio en el altar ofreciendo el objeto del jefe de tu mazmorra";
+        }
         if (magic.leaves < def.minLeaves) {
             return "Requiere un grimorio de " + def.minLeaves + " hojas";
         }

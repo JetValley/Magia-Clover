@@ -60,6 +60,16 @@ public class BroomRenderer extends EntityRenderer<BroomEntity> {
             tr = 0.75f;
             tg = 0.9f;
             tb = 1.15f;
+        } else if (kind == BookType.REY_MALDITO) {
+            // madera ennegrecida y paja chamuscada, con un tinte carmesí
+            tr = 0.66f;
+            tg = 0.46f;
+            tb = 0.5f;
+        } else if (kind == BookType.BARAJA) {
+            // mango y paja de bufón: carmesí y crema
+            tr = 1.08f;
+            tg = 0.8f;
+            tb = 0.78f;
         }
         Matrix4f m = ps.last().pose();
         if (kind == BookType.CUERVOS) {
@@ -68,7 +78,10 @@ public class BroomRenderer extends EntityRenderer<BroomEntity> {
             super.render(e, yaw, partial, ps, buffers, light);
             return;
         }
-        BroomModel.drawBase(buffers, m, b, b * tr, b * tg, b * tb, e.tickCount + partial, e.speedVisO + (e.speedVis - e.speedVisO) * partial);
+        float svis = e.speedVisO + (e.speedVis - e.speedVisO) * partial;
+        BroomModel.drawBase(buffers, m, b, b * tr, b * tg, b * tb, e.tickCount + partial, svis);
+        BroomModel.ctxSpeed = svis;
+        BroomModel.ctxLum = b;
         BroomModel.decorate(kind, buffers, m, e.tickCount + partial, e.getId());
         ps.popPose();
         super.render(e, yaw, partial, ps, buffers, light);

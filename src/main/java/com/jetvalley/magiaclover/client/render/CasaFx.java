@@ -621,8 +621,10 @@ public final class CasaFx {
         if (conv > 0.01f) {
             // el dado queda iluminado: columna de luz, halo y anillo
             Vec3 top = floorPt.add(0, 34, 0);
-            GambitFx.tube(vc, m, cam, floorPt, top, 1.7f, 255, 240, 190, (int) (16 * inten * lock));
-            GambitFx.tube(vc, m, cam, floorPt, top, 0.9f, 255, 255, 255, (int) (20 * inten * lock));
+            // si la cámara está pegada al dado, la columna y el halo se desvanecen (antes tapaban toda la pantalla)
+            float colK = (float) Mth.clamp((Math.hypot(cam.x - floorPt.x, cam.z - floorPt.z) - 2.5) / 6.0, 0.0, 1.0);
+            GambitFx.tube(vc, m, cam, floorPt, top, 1.7f, 255, 240, 190, (int) (16 * inten * lock * colK));
+            GambitFx.tube(vc, m, cam, floorPt, top, 0.9f, 255, 255, 255, (int) (20 * inten * lock * colK));
             GambitFx.billboard(vc, m, cam, f.pos, 7f + 2f * Mth.sin(t * 0.8f), 255, 235, 170, (int) (95 * inten * lock));
             GambitFx.ring(vc, m, cam, floorPt.add(0, 0.16, 0), 3.4f + 0.5f * Mth.sin(t * 0.5f), 0.7f, 255, 225, 120, (int) (170 * inten * lock));
         }
@@ -639,13 +641,15 @@ public final class CasaFx {
             return;
         }
         float alpha = Mth.clamp(Math.min(t / 4f, (life - t) / 14f), 0f, 1f);
+        Vec3 p = bPos.add(0, 5.5 + Math.min(t, 24f) * 0.07, 0);
+        // cerca de la cámara el título del mundo se desvanece (el mini título del HUD ya dice lo mismo)
+        alpha *= near(cam, p, 9, 20);
         int al = (int) (255 * alpha);
         if (al < 12) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         net.minecraft.client.gui.Font font = mc.font;
-        Vec3 p = bPos.add(0, 5.5 + Math.min(t, 24f) * 0.07, 0);
         double dist = Math.max(6.0, p.distanceTo(cam));
         float k = Mth.clamp(t / 7f, 0f, 1f);
         float pop = 1f + 0.25f * Mth.sin(k * (float) Math.PI) - (1f - k) * 0.6f;
@@ -1253,6 +1257,11 @@ public final class CasaFx {
         float fade = 1f - k;
         GambitFx.ring(g, m, cam, f.pos.add(0, 0.12, 0), f.a * (0.2f + 0.8f * k), 0.9f + k * 0.8f, 255, 225, 140, (int) (200 * fade));
         GambitFx.billboard(g, m, cam, f.pos.add(0, 0.6, 0), f.a * 0.7f * (1f - k * 0.5f), 255, 200, 90, (int) (110 * fade));
+    }
+
+    /** 0 pegado a la cámara y 1 desde "outer" bloques: los destellos grandes nunca deben tapar la pantalla. */
+    private static float near(Vec3 cam, Vec3 p, double inner, double outer) {
+        return (float) Mth.clamp((cam.distanceTo(p) - inner) / (outer - inner), 0.0, 1.0);
     }
 
     private CasaFx() {

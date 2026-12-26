@@ -105,8 +105,11 @@ public final class CasinoManager {
         if (in.stage < 1 || in.stage > 3) {
             return 0;
         }
-        return (int) (in.chipBase * (in.stage + 0.5));
+        return (int) (in.chipBase * GOAL_MULT[in.stage - 1]);
     }
+
+    /** Meta de fichas de cada zona, en múltiplos de las fichas iniciales (300 → 900, 1500 y 2400). */
+    private static final double[] GOAL_MULT = {3.0, 5.0, 8.0};
 
     static int zoneOf(double z) {
         if (z < CasinoBuilder.RIB[0]) {
@@ -364,7 +367,7 @@ public final class CasinoManager {
         }
         if (k < 3) {
             title(ps, "§6✦ ZONA " + (k + 1) + " ✦", "§7La cinta se abre... §e+" + bonus + " fichas §7de cortesía");
-            chat(ps, "§6✦ §eMeta alcanzada. §7La casa te invita a la siguiente zona. Próxima meta: §e" + (int) (in.chipBase * (in.stage + 0.5)) + " fichas§7.");
+            chat(ps, "§6✦ §eMeta alcanzada. §7La casa te invita a la siguiente zona. Próxima meta: §e" + goal(in) + " fichas§7.");
         } else {
             title(ps, "§c§l✦ SALÓN DEL TRONO ✦", "§7Mammón os espera... §e+" + bonus + " fichas");
             chat(ps, "§c✦ La última cinta cae. §7Cuando todos crucen, el Serafín de la Casa os hará una proposición.");

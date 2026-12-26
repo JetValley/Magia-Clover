@@ -835,6 +835,17 @@ public final class DungeonManager {
         }
     }
 
+    /** Abre o cierra una sola compuerta de una sala (0 = la de entrada, 1 = la de salida). */
+    public static void setGate(ServerLevel dl, DungeonData.Room r, int idx, boolean closed) {
+        if (idx < 0 || idx >= r.gates.size()) {
+            return;
+        }
+        int theme = dimTheme(dl.dimension());
+        int[] g = r.gates.get(idx);
+        fillRect(dl, g, closed ? gateBlock(theme) : AIR);
+        dl.playSound(null, g[0], g[1], g[2], closed ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.0f, 0.6f);
+    }
+
     public static void sealBoss(ServerLevel any, int id, boolean sealed) {
         MinecraftServer server = any.getServer();
         DungeonData d = DungeonData.get(server);
@@ -1257,6 +1268,9 @@ public final class DungeonManager {
             loot.add(new ItemStack(ModItems.RULER_FINGER.get(), 1 + r.nextInt(tier + 1)));
         }
         if (theme == 4) {
+            if (tier >= 2 && r.nextInt(100) < 35) {
+                loot.add(new ItemStack(ModItems.MARKED_CHIP.get()));
+            }
             loot.add(new ItemStack(Items.GOLD_INGOT, 4 + r.nextInt(6 * tier)));
             loot.add(new ItemStack(Items.REDSTONE_BLOCK, 1 + r.nextInt(2 * tier)));
             if (r.nextInt(100) < 20 + tier * 15) {

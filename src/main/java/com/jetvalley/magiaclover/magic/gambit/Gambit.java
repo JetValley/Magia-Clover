@@ -20,10 +20,10 @@ import java.util.UUID;
 
 /** La Tirada: cada hechizo de la Baraja del Bufón lanza un dado de 6 caras que decide su calidad. */
 public final class Gambit {
-    public static final int JACKPOTS_FOR_SECRET = 10;
+    public static final int JACKPOTS_FOR_SECRET = 5;
     public static final int MAX_STREAK = 5;
     /** Pesos base de las caras 1..6: el Jackpot es raro y la Racha lo hace más probable. */
-    private static final double[] BASE = {14, 17, 20, 20, 17, 12};
+    private static final double[] BASE = {14, 18, 24, 24, 17.5, 2.5};
     private static final Random RNG = new Random();
     /** Quien sacó 1 la última vez no puede sacar otro 1 seguido. */
     private static final Map<UUID, Boolean> LAST_WAS_ONE = new HashMap<>();
@@ -103,9 +103,9 @@ public final class Gambit {
         double[] w = BASE.clone();
         int r = m.streak;
         w[0] = Math.max(0, w[0] - 3.0 * r);
-        w[3] += 0.6 * r;
+        w[3] += 0.8 * r;
         w[4] += 1.6 * r;
-        w[5] += 1.8 * r;
+        w[5] += 0.3 * r;
         if (comodin) {
             w[0] = 0;
             w[1] = 0;

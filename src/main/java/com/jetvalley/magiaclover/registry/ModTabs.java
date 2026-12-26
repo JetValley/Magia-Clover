@@ -21,6 +21,22 @@ public final class ModTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModItems.ALTAR_ITEM.get());
                         output.accept(ModItems.ANCIENT_PAGE.get());
+                        output.accept(ModItems.MAGIC_HELMET.get());
+                        output.accept(ModItems.MAGIC_CHESTPLATE.get());
+                        output.accept(ModItems.MAGIC_LEGGINGS.get());
+                        output.accept(ModItems.MAGIC_BOOTS.get());
+                        output.accept(ModItems.MAGIC_SWORD.get());
+                        output.accept(ModItems.MAGIC_PICKAXE.get());
+                        output.accept(ModItems.MAGIC_AXE.get());
+                        output.accept(ModItems.MAGIC_SHOVEL.get());
+                        output.accept(ModItems.MAGIC_HOE.get());
+                        output.accept(ModItems.SAP_CORE.get());
+                        output.accept(ModItems.CULT_EYE.get());
+                        output.accept(ModItems.THUNDER_CRYSTAL.get());
+                        output.accept(ModItems.CURSE_SHARD.get());
+                        output.accept(ModItems.MARKED_CHIP.get());
+                        ModItems.CATALYSTS.values().forEach(r -> output.accept(r.get()));
+                        ModItems.DUNGEON_ARMOR.values().forEach(r -> output.accept(r.get()));
                         output.accept(ModItems.RULER_FINGER.get());
                         output.accept(ModItems.BOOKMARK.get());
                         output.accept(ModItems.MAGIC_SHELF_ITEM.get());
@@ -32,6 +48,8 @@ public final class ModTabs {
                         output.accept(ModItems.MORVATH_PLUME.get());
                         output.accept(ModItems.LIGHTNING_ESSENCE.get());
                         output.accept(ModItems.KAIROS_SPARK.get());
+                        output.accept(ModItems.NOXAEL_EYE.get());
+                        output.accept(ModItems.MAMMON_CHIP.get());
                         output.accept(ModItems.DUNGEON_PORTAL_ITEM.get());
                         for (BookType type : BookType.values()) {
                             output.accept(GrimoireItem.make(type, 3));

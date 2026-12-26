@@ -143,11 +143,33 @@ public final class CommonEvents {
         }
         if (player.tickCount % 40 == 0) {
             var inv = player.getInventory();
+            for (com.jetvalley.magiaclover.item.DungeonSet ds : com.jetvalley.magiaclover.item.DungeonSet.values()) {
+                boolean full = true;
+                for (int i = 0; i < 4; i++) {
+                    net.minecraft.world.item.ItemStack worn = player.getItemBySlot(com.jetvalley.magiaclover.item.DungeonSet.SLOTS[i]);
+                    if (!(worn.getItem() instanceof com.jetvalley.magiaclover.item.DungeonArmorItem da) || da.set != ds) {
+                        full = false;
+                        break;
+                    }
+                }
+                if (full) {
+                    for (var b : ds.bonus) {
+                        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(b.effect(), b.effect() == net.minecraft.world.effect.MobEffects.NIGHT_VISION ? 260 : 100, b.amp(), true, false, true));
+                    }
+                }
+            }
             if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.YGGRA_SEED.get()))) {
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 100, 0, true, false, true));
             }
             if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.KAIROS_SPARK.get()))) {
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 100, 1, true, false, true));
+            }
+            if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.NOXAEL_EYE.get()))) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100, 0, true, false, true));
+            }
+            if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MAMMON_CHIP.get()))) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LUCK, 100, 1, true, false, true));
             }
             if (inv.contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MORVATH_PLUME.get()))) {
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 100, 0, true, false, true));

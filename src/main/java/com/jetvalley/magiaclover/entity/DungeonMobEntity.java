@@ -527,6 +527,15 @@ public class DungeonMobEntity extends Monster implements GeoEntity, MagiaBoss {
             } else if (random.nextInt(14) == 0) {
                 spawnAtLocation(new ItemStack(ModItems.ANCIENT_PAGE.get()));
             }
+            net.minecraft.world.item.Item rare = switch (kind.theme) {
+                case 1 -> ModItems.SAP_CORE.get();
+                case 2 -> ModItems.CULT_EYE.get();
+                default -> ModItems.THUNDER_CRYSTAL.get();
+            };
+            int chance = kind.mini ? 40 : (kind == Kind.ESPORA || kind == Kind.CULTISTA || kind == Kind.CORREDOR) ? 8 : 3;
+            if (random.nextInt(100) < chance) {
+                spawnAtLocation(new ItemStack(rare));
+            }
         }
     }
 

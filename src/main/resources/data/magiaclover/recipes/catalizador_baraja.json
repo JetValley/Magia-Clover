@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["PGP", "GCG", "PGP"], "key": {"P": {"item": "magiaclover:pagina_antigua"}, "G": {"item": "minecraft:gold_ingot"}, "C": {"item": "magiaclover:ficha_marcada"}}, "result": {"item": "magiaclover:catalizador_baraja"}}

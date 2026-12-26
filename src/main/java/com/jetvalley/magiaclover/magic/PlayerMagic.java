@@ -21,6 +21,8 @@ public class PlayerMagic {
     public float secretProgress;
     /** Dedos del Rey Maldito comidos (no se borra al cambiar de libro). */
     public int fingers;
+    /** El grimorio ya evolucionó en el altar (ofrenda del jefe de su mazmorra): requisito para la ultimate. */
+    public boolean evolved;
     public float ultCharge;
     /** Baraja del Bufón: fichas, racha de buenas tiradas y última tirada (para el dado sobre la mano). */
     public int chips;
@@ -80,6 +82,7 @@ public class PlayerMagic {
         mana = 0;
         secretProgress = 0;
         ultCharge = 0;
+        evolved = false;
         questStage = 0;
         questA = 0;
         questB = 0;
@@ -101,6 +104,7 @@ public class PlayerMagic {
         tag.putFloat("mana", mana);
         tag.putFloat("secret", secretProgress);
         tag.putInt("fingers", fingers);
+        tag.putBoolean("evolved", evolved);
         tag.putFloat("ult", ultCharge);
         tag.putInt("chips", chips);
         tag.putInt("streak", streak);
@@ -131,6 +135,7 @@ public class PlayerMagic {
         mana = tag.getFloat("mana");
         secretProgress = tag.getFloat("secret");
         fingers = tag.getInt("fingers");
+        evolved = tag.getBoolean("evolved");
         ultCharge = tag.getFloat("ult");
         chips = tag.getInt("chips");
         streak = tag.getInt("streak");

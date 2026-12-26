@@ -28,6 +28,66 @@ public final class ModItems {
     public static final RegistryObject<Item> MAGIC_SHELF_ITEM = ITEMS.register("estanteria_magica",
             () -> new BlockItem(ModBlocks.MAGIC_SHELF.get(), new Item.Properties()));
 
+    // ---- Equipo mágico (v0.23): netherita + páginas en la mesa de herrería ----
+    private static net.minecraftforge.registries.RegistryObject<Item> gear(String id, java.util.function.Supplier<Item> s) {
+        return ITEMS.register(id, s);
+    }
+
+    private static Item.Properties gearProps() {
+        return new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC);
+    }
+
+    public static final RegistryObject<Item> MAGIC_HELMET = gear("magico_helmet",
+            () -> new net.minecraft.world.item.ArmorItem(com.jetvalley.magiaclover.item.MagicGear.ARMOR, net.minecraft.world.item.ArmorItem.Type.HELMET, gearProps()));
+    public static final RegistryObject<Item> MAGIC_CHESTPLATE = gear("magico_chestplate",
+            () -> new net.minecraft.world.item.ArmorItem(com.jetvalley.magiaclover.item.MagicGear.ARMOR, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, gearProps()));
+    public static final RegistryObject<Item> MAGIC_LEGGINGS = gear("magico_leggings",
+            () -> new net.minecraft.world.item.ArmorItem(com.jetvalley.magiaclover.item.MagicGear.ARMOR, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, gearProps()));
+    public static final RegistryObject<Item> MAGIC_BOOTS = gear("magico_boots",
+            () -> new net.minecraft.world.item.ArmorItem(com.jetvalley.magiaclover.item.MagicGear.ARMOR, net.minecraft.world.item.ArmorItem.Type.BOOTS, gearProps()));
+    public static final RegistryObject<Item> MAGIC_SWORD = gear("magico_sword",
+            () -> new net.minecraft.world.item.SwordItem(com.jetvalley.magiaclover.item.MagicGear.TIER, 3, -2.4f, gearProps()));
+    public static final RegistryObject<Item> MAGIC_PICKAXE = gear("magico_pickaxe",
+            () -> new net.minecraft.world.item.PickaxeItem(com.jetvalley.magiaclover.item.MagicGear.TIER, 1, -2.8f, gearProps()));
+    public static final RegistryObject<Item> MAGIC_AXE = gear("magico_axe",
+            () -> new net.minecraft.world.item.AxeItem(com.jetvalley.magiaclover.item.MagicGear.TIER, 5.0f, -3.0f, gearProps()));
+    public static final RegistryObject<Item> MAGIC_SHOVEL = gear("magico_shovel",
+            () -> new net.minecraft.world.item.ShovelItem(com.jetvalley.magiaclover.item.MagicGear.TIER, 1.5f, -3.0f, gearProps()));
+    public static final RegistryObject<Item> MAGIC_HOE = gear("magico_hoe",
+            () -> new net.minecraft.world.item.HoeItem(com.jetvalley.magiaclover.item.MagicGear.TIER, -5, 0.0f, gearProps()));
+
+    // ---- v0.24: drops raros, catalizadores y armaduras de mazmorra ----
+    private static RegistryObject<Item> simple(String id, net.minecraft.world.item.Rarity r, boolean foil) {
+        return ITEMS.register(id, () -> new Item(new Item.Properties().rarity(r)) {
+            @Override
+            public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                return foil;
+            }
+        });
+    }
+
+    public static final RegistryObject<Item> SAP_CORE = simple("nucleo_savia", net.minecraft.world.item.Rarity.RARE, false);
+    public static final RegistryObject<Item> CULT_EYE = simple("ojo_cultista", net.minecraft.world.item.Rarity.RARE, false);
+    public static final RegistryObject<Item> THUNDER_CRYSTAL = simple("cristal_trueno", net.minecraft.world.item.Rarity.RARE, false);
+    public static final RegistryObject<Item> CURSE_SHARD = simple("fragmento_maldito", net.minecraft.world.item.Rarity.RARE, false);
+    public static final RegistryObject<Item> MARKED_CHIP = simple("ficha_marcada", net.minecraft.world.item.Rarity.RARE, false);
+
+    public static final java.util.Map<String, RegistryObject<Item>> CATALYSTS = new java.util.LinkedHashMap<>();
+    public static final java.util.Map<String, RegistryObject<Item>> DUNGEON_ARMOR = new java.util.LinkedHashMap<>();
+
+    static {
+        for (com.jetvalley.magiaclover.item.DungeonSet set : com.jetvalley.magiaclover.item.DungeonSet.values()) {
+            CATALYSTS.put(set.id, simple("catalizador_" + set.id, net.minecraft.world.item.Rarity.EPIC, true));
+            net.minecraft.world.item.ArmorItem.Type[] types = {net.minecraft.world.item.ArmorItem.Type.HELMET, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE,
+                    net.minecraft.world.item.ArmorItem.Type.LEGGINGS, net.minecraft.world.item.ArmorItem.Type.BOOTS};
+            for (int i = 0; i < 4; i++) {
+                final net.minecraft.world.item.ArmorItem.Type t = types[i];
+                DUNGEON_ARMOR.put(set.id + "_" + com.jetvalley.magiaclover.item.DungeonSet.PIECES[i],
+                        ITEMS.register(set.id + "_" + com.jetvalley.magiaclover.item.DungeonSet.PIECES[i], () -> new com.jetvalley.magiaclover.item.DungeonArmorItem(set, t)));
+            }
+        }
+    }
+
     public static final RegistryObject<Item> ANCIENT_PAGE = ITEMS.register("pagina_antigua",
             () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
@@ -47,6 +107,24 @@ public final class ModItems {
                             .effect(() -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 100, 0), 1.0f)
                             .effect(() -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0), 1.0f)
                             .build())) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
+    /** Reliquia de Noxael (jefe final de Shinjuku): visión nocturna y resistencia leve mientras la llevas. Se ofrece en el altar para evolucionar el libro del Rey Maldito. */
+    public static final RegistryObject<Item> NOXAEL_EYE = ITEMS.register("ojo_noxael",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
+    /** Reliquia de Mammón (jefe del Casino Carmesí): suerte mientras la llevas. Se ofrece en el altar para evolucionar la Baraja del Bufón. */
+    public static final RegistryObject<Item> MAMMON_CHIP = ITEMS.register("ficha_mammon",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)) {
                 @Override
                 public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
                     return true;

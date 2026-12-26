@@ -7,6 +7,7 @@ import com.jetvalley.magiaclover.magic.PlayerMagic;
 import com.jetvalley.magiaclover.network.SpellAnimPacket;
 import com.jetvalley.magiaclover.registry.ModEntities;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,6 +15,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /** Escoba voladora: asiento de piloto y de pasajero, como un bote pero en el aire. */
 public class BroomEntity extends Entity {
@@ -362,6 +366,26 @@ public class BroomEntity extends Entity {
         }
     }
 
+    // ---- vuelos personalizados por libro
+    /** Rey Maldito: color del humo maldito. */
+    private static final DustParticleOptions CURSE_RED = new DustParticleOptions(new Vector3f(0.78f, 0.04f, 0.08f), 1.1f);
+    private static final DustParticleOptions CURSE_DARK = new DustParticleOptions(new Vector3f(0.12f, 0.02f, 0.05f), 1.3f);
+    /** Baraja del Bufón: confeti. */
+    private static final DustParticleOptions[] CONFETTI = {
+            new DustParticleOptions(new Vector3f(0.92f, 0.10f, 0.22f), 0.9f),
+            new DustParticleOptions(new Vector3f(1.00f, 0.80f, 0.20f), 0.9f),
+            new DustParticleOptions(new Vector3f(1.00f, 0.95f, 0.85f), 0.9f),
+            new DustParticleOptions(new Vector3f(0.10f, 0.10f, 0.12f), 0.9f),
+            new DustParticleOptions(new Vector3f(0.15f, 0.75f, 0.75f), 0.9f)
+    };
+    /** Baraja: pesos de la tirada de impulso (igual de rara la cara 6 que el Jackpot) y multiplicador de velocidad de cada cara. */
+    private static final float[] ROLL_W = {14f, 18f, 24f, 24f, 17.5f, 2.5f};
+    private static final float[] ROLL_MULT = {1.45f, 1.6f, 1.8f, 2.0f, 2.3f, 3.0f};
+    private static final String DICE_FACES = "\u2680\u2681\u2682\u2683\u2684\u2685";
+    /** Solo en el cliente del piloto: el impulso estaba activo el tick anterior, y el multiplicador de la tirada vigente. */
+    private boolean boostLatch;
+    private float rollMult = 1.7f;
+
     private void clientFx(double speed) {
         BookType type = getBookType();
         if (type == BookType.CUERVOS && seatAge[0] == 2) {
@@ -418,18 +442,84 @@ public class BroomEntity extends Entity {
                 level().addParticle(ParticleTypes.SQUID_INK, px + r.nextGaussian() * 0.35, getY() - 1.0 + r.nextGaussian() * 0.5, pz + r.nextGaussian() * 0.35, 0, 0, 0);
                 level().addParticle(ParticleTypes.WITCH, px + r.nextGaussian() * 0.35, getY() - 1.0 + r.nextGaussian() * 0.5, pz + r.nextGaussian() * 0.35, 0, 0, 0);
             }
+        } else if (type == BookType.REY_MALDITO) {
+            // humo maldito rojo y negro que se arrastra detrás; el tajo (a gran velocidad) deja una estela de brasas y almas
+            double bkx = -Math.sin(yaw);
+            double bkz = Math.cos(yaw);
+            if (r.nextInt(2) == 0) {
+                level().addParticle(CURSE_RED, bx + r.nextGaussian() * 0.12, by + r.nextGaussian() * 0.08, bz + r.nextGaussian() * 0.12,
+                        -bkx * 0.02, 0.01, -bkz * 0.02);
+            }
+            if (r.nextInt(3) == 0) {
+                level().addParticle(CURSE_DARK, bx + r.nextGaussian() * 0.15, by + r.nextGaussian() * 0.1, bz + r.nextGaussian() * 0.15, 0, 0.015, 0);
+            }
+            if (r.nextInt(8) == 0) {
+                level().addParticle(ParticleTypes.SCULK_SOUL, bx, by + 0.05, bz, r.nextGaussian() * 0.01, 0.03, r.nextGaussian() * 0.01);
+            }
+            if (speed > 0.72) {
+                level().addParticle(ParticleTypes.SMOKE, bx + r.nextGaussian() * 0.25, by + r.nextGaussian() * 0.2, bz + r.nextGaussian() * 0.25,
+                        -bkx * 0.06, 0.0, -bkz * 0.06);
+                level().addParticle(CURSE_RED, bx + r.nextGaussian() * 0.3, by + r.nextGaussian() * 0.2, bz + r.nextGaussian() * 0.3,
+                        -bkx * 0.05, 0.0, -bkz * 0.05);
+                if (r.nextInt(2) == 0) {
+                    level().addParticle(ParticleTypes.CRIMSON_SPORE, bx + r.nextGaussian() * 0.5, by + r.nextGaussian() * 0.35, bz + r.nextGaussian() * 0.5, 0, 0.02, 0);
+                }
+            }
+        } else if (type == BookType.BARAJA) {
+            // confeti, notas de cascabel y chispas doradas; con impulso la estela se llena de fuegos artificiales
+            if (r.nextInt(2) == 0) {
+                level().addParticle(CONFETTI[r.nextInt(CONFETTI.length)], bx + r.nextGaussian() * 0.18, by + r.nextGaussian() * 0.12, bz + r.nextGaussian() * 0.18,
+                        r.nextGaussian() * 0.012, -0.018, r.nextGaussian() * 0.012);
+            }
+            if (r.nextInt(7) == 0) {
+                level().addParticle(ParticleTypes.NOTE, bx, by + 0.4, bz, r.nextInt(24) / 24.0, 0, 0);
+            }
+            if (r.nextInt(5) == 0) {
+                level().addParticle(ParticleTypes.WAX_ON, bx + r.nextGaussian() * 0.2, by + r.nextGaussian() * 0.15, bz + r.nextGaussian() * 0.2, 0, 0, 0);
+            }
+            if (speed > 0.7) {
+                for (int i = 0; i < 3; i++) {
+                    level().addParticle(CONFETTI[r.nextInt(CONFETTI.length)], bx + r.nextGaussian() * 0.45, by + r.nextGaussian() * 0.35, bz + r.nextGaussian() * 0.45,
+                            r.nextGaussian() * 0.03, 0.01, r.nextGaussian() * 0.03);
+                }
+                if (r.nextInt(3) == 0) {
+                    level().addParticle(ParticleTypes.FIREWORK, bx + r.nextGaussian() * 0.3, by + r.nextGaussian() * 0.2, bz + r.nextGaussian() * 0.3,
+                            -Math.sin(yaw) * 0.05, 0.02, Math.cos(yaw) * 0.05);
+                }
+            }
         } else {
             level().addParticle(ParticleTypes.ENCHANT, bx, by, bz, 0, 0.02, 0);
         }
     }
 
-    /** Física del vuelo (la ejecuta el cliente del piloto). */
+    /** Física del vuelo (la ejecuta el cliente del piloto). Cada libro con vuelo propio ajusta peso, inercia e impulso. */
     public void drive(LivingEntity pilot, float fwd, float side, boolean jump, boolean boost) {
         float stam = getStamina();
-        boolean gs = getBookType() == BookType.GODSPEED;
-        double max = 0.50 * (hasUpgrade(UPG_SPEED) ? 1.25 : 1.0) * (gs ? 1.15 : 1.0);
+        BookType bk = getBookType();
+        boolean gs = bk == BookType.GODSPEED;
+        boolean king = bk == BookType.REY_MALDITO;
+        boolean joker = bk == BookType.BARAJA;
+        double max = 0.50 * (hasUpgrade(UPG_SPEED) ? 1.25 : 1.0) * (gs ? 1.15 : king ? 1.08 : 1.0);
+        boolean lunge = false;
         if (boost && stam > 8f) {
-            max *= gs ? 2.6 : 1.7;
+            if (!boostLatch) {
+                boostLatch = true;
+                if (king) {
+                    lunge = true;
+                    level().playLocalSound(getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3f, 0.55f, false);
+                    level().playLocalSound(getX(), getY(), getZ(), SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 0.35f, 1.7f, false);
+                    for (int i = 0; i < 18; i++) {
+                        double a = i * Mth.TWO_PI / 18.0;
+                        level().addParticle(CURSE_RED, getX() + Math.cos(a) * 0.5, getY() + 0.2, getZ() + Math.sin(a) * 0.5,
+                                Math.cos(a) * 0.18, 0.02, Math.sin(a) * 0.18);
+                    }
+                } else if (joker) {
+                    rollImpulse(pilot);
+                }
+            }
+            max *= gs ? 2.6 : king ? 2.0 : joker ? rollMult : 1.7;
+        } else {
+            boostLatch = false;
         }
         if (stam <= 2f) {
             max *= 0.4;
@@ -438,7 +528,9 @@ public class BroomEntity extends Entity {
         float pp = pilot.getXRot();
         float dyaw = Mth.wrapDegrees(py - getYRot());
         if (!DEBUG_FREEZE_YAW) {
-            setYRot(getYRot() + Mth.clamp(dyaw, -22f, 22f));
+            // el Rey Maldito pesa: gira más despacio
+            float turn = king ? 15f : 22f;
+            setYRot(getYRot() + Mth.clamp(dyaw, -turn, turn));
         }
         setXRot(Mth.lerp(0.25f, getXRot(), Mth.clamp(pp * 0.7f, -45f, 45f)));
         double yr = Math.toRadians(py);
@@ -455,10 +547,67 @@ public class BroomEntity extends Entity {
             want = want.add(0, 0.28 * (hasUpgrade(UPG_TAKEOFF) ? 1.5 : 1.0), 0);
         }
         Vec3 v = getDeltaMovement();
-        double k = want.equals(Vec3.ZERO) ? (gs ? 0.12 : 0.08) : (gs ? 0.24 : 0.14);
-        v = v.add(want.subtract(v).scale(k)).add(0, Math.sin(tickCount * 0.2) * 0.004, 0);
+        // aceleración y frenado: Rey Maldito = mucha inercia (se arrastra al soltar), Bufón = ligera y juguetona
+        double kIn = gs ? 0.24 : king ? 0.10 : joker ? 0.17 : 0.14;
+        double kIdle = gs ? 0.12 : king ? 0.045 : joker ? 0.065 : 0.08;
+        double k = want.equals(Vec3.ZERO) ? kIdle : kIn;
+        double bob = joker ? Math.sin(tickCount * 0.26) * 0.011 : Math.sin(tickCount * 0.2) * 0.004;
+        v = v.add(want.subtract(v).scale(k)).add(0, bob, 0);
+        if (joker && v.horizontalDistanceSqr() > 0.01) {
+            // vaivén lateral de bufón
+            double sw = Math.sin(tickCount * 0.17) * 0.012;
+            v = v.add(left.x * sw, 0, left.z * sw);
+        }
+        if (lunge) {
+            // el tajo: un empujón instantáneo hacia donde mira el piloto
+            v = v.add(look.scale(0.34));
+        }
         setDeltaMovement(v);
         move(MoverType.SELF, v);
+    }
+
+    /** Baraja del Bufón: cada impulso es una tirada de dado; la cara decide el multiplicador (el 6 es muy raro). */
+    private void rollImpulse(LivingEntity pilot) {
+        var r = level().random;
+        float total = 0f;
+        for (float w : ROLL_W) {
+            total += w;
+        }
+        float x = r.nextFloat() * total;
+        int face = 0;
+        for (int i = 0; i < ROLL_W.length; i++) {
+            x -= ROLL_W[i];
+            if (x <= 0f) {
+                face = i;
+                break;
+            }
+            face = i;
+        }
+        rollMult = ROLL_MULT[face];
+        boolean jackpot = face == 5;
+        float pitch = 0.7f + face * 0.14f;
+        level().playLocalSound(getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1.1f, pitch, false);
+        level().playLocalSound(getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.7f, pitch * 1.26f, false);
+        if (jackpot) {
+            level().playLocalSound(getX(), getY(), getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.2f, false);
+        }
+        int n = jackpot ? 60 : 22 + face * 4;
+        for (int i = 0; i < n; i++) {
+            double a = r.nextDouble() * Mth.TWO_PI;
+            double sp = 0.08 + r.nextDouble() * (jackpot ? 0.35 : 0.2);
+            level().addParticle(CONFETTI[r.nextInt(CONFETTI.length)], getX(), getY() + 0.3, getZ(), Math.cos(a) * sp, 0.05 + r.nextDouble() * 0.2, Math.sin(a) * sp);
+        }
+        if (jackpot) {
+            for (int i = 0; i < 14; i++) {
+                level().addParticle(ParticleTypes.FIREWORK, getX() + r.nextGaussian() * 0.3, getY() + 0.4, getZ() + r.nextGaussian() * 0.3,
+                        r.nextGaussian() * 0.12, 0.1 + r.nextDouble() * 0.1, r.nextGaussian() * 0.12);
+            }
+        }
+        if (pilot instanceof Player p) {
+            String msg = DICE_FACES.charAt(face) + " Tirada de impulso: " + (face + 1) + "  \u00d7" + String.format(java.util.Locale.ROOT, "%.1f", rollMult);
+            p.displayClientMessage(Component.literal(jackpot ? "\u2605 JACKPOT! " + msg : msg)
+                    .withStyle(jackpot ? ChatFormatting.GOLD : face >= 3 ? ChatFormatting.YELLOW : ChatFormatting.WHITE), true);
+        }
     }
 
     public int[] debugSeatAge() {

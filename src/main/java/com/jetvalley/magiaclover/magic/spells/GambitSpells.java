@@ -237,13 +237,13 @@ public final class GambitSpells {
         d.vel = st[1];
         for (LivingEntity e : d.lv.getEntitiesOfClass(LivingEntity.class, new AABB(d.pos, d.pos).inflate(half + 0.55))) {
             if (!(e instanceof CardSoldierEntity) && MagicUtil.canHurt(e, d.o) && d.hit.add(e.getUUID())) {
-                hurt(d.o, e, d.value * 1.5f * d.mul);
+                hurt(d.o, e, d.value * 0.8f * d.mul);
                 d.lv.sendParticles(ParticleTypes.CRIT, e.getX(), e.getY() + e.getBbHeight() * 0.6, e.getZ(), 6, 0.2, 0.2, 0.2, 0.25);
             }
         }
         if (d.age >= d.life) {
             float rad = d.dbl ? 3.8f : 2.4f;
-            float dmg = (d.dbl ? d.sum * 1.3f : d.value * 0.9f) * d.mul;
+            float dmg = (d.dbl ? d.sum * 0.75f : d.value * 0.5f) * d.mul;
             d.lv.sendParticles(d.dbl ? ParticleTypes.EXPLOSION : ParticleTypes.POOF, d.pos.x, d.pos.y, d.pos.z, 1, 0, 0, 0, 0);
             sound(d.lv, d.pos, SoundEvents.GENERIC_EXPLODE, d.dbl ? 0.9f : 0.4f, 1.6f);
             for (LivingEntity e : enemies(d.lv, d.o, d.pos, rad)) {
@@ -281,7 +281,7 @@ public final class GambitSpells {
                 continue;
             }
             c.moveTo(hand.x, hand.y - 0.6, hand.z, (float) Math.toDegrees(a) - 90f, 0);
-            c.setup(p, r.jackpot() ? i % 4 : i % 4, r.jackpot(), life, 4f * mul, false, r.jackpot(), 28f * Gambit.formMul(p));
+            c.setup(p, r.jackpot() ? i % 4 : i % 4, r.jackpot(), life, (r.jackpot() ? 4f : 1.8f) * mul, false, r.jackpot(), 28f * Gambit.formMul(p));
             c.setDeltaMovement(dir.x * 0.5, 0.32, dir.z * 0.5);
             lv.addFreshEntity(c);
         }
@@ -334,7 +334,7 @@ public final class GambitSpells {
         boolean two = !all && (s[0] == s[1] || s[1] == s[2] || s[0] == s[2]);
         boolean j777 = all && s[0] == 1;
         int pay = j777 ? 77 : all ? 12 : two ? 6 : 2;
-        float dmg = (j777 ? 60f : all ? 38f : two ? 18f : 8f) * mul / (r.jackpot() ? 1.6f : 1f);
+        float dmg = (j777 ? 60f : all ? 26f : two ? 12f : 6f) * mul / (r.jackpot() ? 1.6f : 1f);
         float rad = j777 ? 2.1f : all ? 1.4f : two ? 0.95f : 0.55f;
         int tier = j777 ? 3 : all ? 3 : two ? 2 : 1;
         Vec3 look = p.getLookAngle();
@@ -426,7 +426,7 @@ public final class GambitSpells {
         MagicUtil.msg(p, black ? "\u00A78\u25A0 Ruleta: apuestas NEGRO \u00A77(control)" : "\u00A7c\u25A0 Ruleta: apuestas ROJO \u00A77(da\u00F1o)");
         for (int k = 0; k < rounds; k++) {
             final int round = k;
-            later(8 + k * PERIOD + SPIN, () -> resolveSpin(lv, p, c, R, bet, colors[round], Gambit.WHEEL[pockets[round]], mul, r.tier() >= Gambit.BUENA));
+            later(8 + k * PERIOD + SPIN, () -> resolveSpin(lv, p, c, R, bet, colors[round], Gambit.WHEEL[pockets[round]], mul, r.tier() >= Gambit.BUENA, r.jackpot() ? 1f : 0.55f));
         }
         if (r.jackpot()) {
             MagicUtil.msg(p, "\u00A76\u00A7l\u00A1PLENO AL CERO! \u00A7a35 por 1");
@@ -435,7 +435,7 @@ public final class GambitSpells {
     }
 
     /** La canica cae: si coincide con tu color se aplica todo el efecto; en el otro color, poco; en el cero verde, el m\u00E1ximo. */
-    private static void resolveSpin(ServerLevel lv, ServerPlayer o, Vec3 c, float R, int bet, int color, int number, float mul, boolean good) {
+    private static void resolveSpin(ServerLevel lv, ServerPlayer o, Vec3 c, float R, int bet, int color, int number, float mul, boolean good, float dmgScale) {
         if (!o.isAlive() || o.hasDisconnected()) {
             return;
         }
@@ -475,12 +475,12 @@ public final class GambitSpells {
                 continue;
             }
             if (bet == 1) {
-                hurt(o, e, 5f * mul * k);
+                hurt(o, e, 5f * mul * k * dmgScale);
                 int dur = (good ? 100 : 50);
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, green ? 70 : win ? dur : 30, green ? 6 : win ? 2 : 0));
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, win || green ? dur * 2 : 40, 1));
             } else {
-                hurt(o, e, 16f * mul * k);
+                hurt(o, e, 16f * mul * k * dmgScale);
                 if (green) {
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 6));
                 }
@@ -552,7 +552,7 @@ public final class GambitSpells {
             if (r.tier() >= Gambit.BUENA) {
                 float rad = r.jackpot() ? 5.5f : 4f;
                 for (LivingEntity e : enemies(lv, p, at, rad)) {
-                    hurt(p, e, (r.jackpot() ? 16f : 8f) * mul / (r.jackpot() ? 1.6f : 1.25f));
+                    hurt(p, e, (r.jackpot() ? 16f : 5f) * mul / (r.jackpot() ? 1.6f : 1.25f));
                     Vec3 k = e.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.9);
                     e.setDeltaMovement(e.getDeltaMovement().add(k.x, 0.4, k.z));
                     e.hurtMarked = true;

@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["BFB", "FXF", "BFB"], "key": {"B": {"item": "minecraft:bone_block"}, "F": {"item": "magiaclover:dedo_rey_maldito"}, "X": {"item": "magiaclover:fragmento_maldito"}}, "result": {"item": "magiaclover:catalizador_maldito"}}

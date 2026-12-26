@@ -483,6 +483,13 @@ public final class GambitFx {
     }
 
     static void billboard(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 c, float size, int r, int g, int b, int a) {
+        if (size > 1.2f) {
+            // un destello grande nunca debe tapar la pantalla: se desvanece cuando la cámara se acerca
+            a = (int) (a * Mth.clamp((float) ((c.distanceTo(cam) - size * 0.35) / (size * 0.5)), 0f, 1f));
+            if (a <= 1) {
+                return;
+            }
+        }
         Vec3 look = c.subtract(cam).normalize();
         Vec3 right = look.cross(new Vec3(0, 1, 0));
         if (right.lengthSqr() < 1.0E-4) {

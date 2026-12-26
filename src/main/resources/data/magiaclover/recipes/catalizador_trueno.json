@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["GLG", "LCL", "GLG"], "key": {"G": {"item": "minecraft:gold_ingot"}, "L": {"item": "magiaclover:esencia_relampago"}, "C": {"item": "magiaclover:cristal_trueno"}}, "result": {"item": "magiaclover:catalizador_trueno"}}

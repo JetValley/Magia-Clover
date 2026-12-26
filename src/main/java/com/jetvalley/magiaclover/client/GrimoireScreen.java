@@ -256,7 +256,7 @@ public class GrimoireScreen extends Screen {
         boolean unlocked = magic.unlocked.contains(def.id);
         boolean hiddenSecret = def.kind == SpellKind.SECRET && !unlocked;
         boolean available = Spells.unlockError(magic, def) == null;
-        boolean ultLocked = def.kind == SpellKind.ULTIMATE && magic.leaves < def.minLeaves;
+        boolean ultLocked = def.kind == SpellKind.ULTIMATE && (magic.leaves < def.minLeaves || !magic.evolved);
 
         int base = switch (def.kind) {
             case NORMAL -> bookColor;

@@ -3,11 +3,53 @@
 Mod de magia con grimorios al estilo Black Clover para **Minecraft Java 1.20.1 (Forge)**.
 Diseño completo en [docs/DISENO.md](docs/DISENO.md).
 
+## Regla de diseño para cada grimorio nuevo
+
+Todo grimorio nuevo debe incluir:
+
+1. Grimorio nuevo con su temática y habilidades.
+2. Mazmorra con la temática del grimorio.
+3. Drop de jefe especial (reliquia) para desbloquear la ultimate: se ofrece en el altar para evolucionar el libro de 4 hojas.
+4. Escoba con la temática del grimorio o vuelo personalizado (según el grimorio).
+5. Drops especiales de la mazmorra y crafteo de su catalizador con esos drops.
+6. Set de armadura del grimorio (modelo 3D, textura y sprites propios; se forja en el altar con el catalizador).
+
+## Novedades de la v0.24.0 — catalizadores y armaduras de mazmorra
+
+- **Drops raros por mazmorra:** Núcleo de Savia (Espora/Brote del bosque), Ojo del Cultista (Cultistas y Cuervos), Cristal de Trueno (Corredores y Chispas de Godspeed), Fragmento Maldito (maldiciones temidas y élite de Shinjuku) y Ficha Marcada (Mammón y el botín del Casino). Los mini-jefes de cada mazmorra los sueltan con mucha más probabilidad.
+- **Catalizadores:** cada drop raro se combina en la mesa de crafteo con otros ingredientes (vanilla y del mod) para crear el catalizador de su mazmorra.
+- **Forja en el altar:** clic derecho en el altar con una pieza de **armadura mágica** (v0.23) para que flote y absorba la magia (60 puntos de estanterías cerca). Después, clic derecho con un catalizador: la pieza se transforma en la de esa mazmorra, conservando los encantamientos. Shift + clic con la mano vacía recoge la pieza.
+- **5 armaduras de mazmorra** (20 piezas), todas con los mismos números, los mejores del mod (armadura 28, dureza 5, durabilidad ×58): Savia Eterna (Plantas), Cuervo Nocturno (Cuervos), Relámpago (Godspeed), Rey Maldito (Shinjuku) y Bufón (Casino Carmesí). Cada una tiene **modelo 3D propio al llevarla puesta**, textura propia y sprite de inventario propio.
+- **Bonus con el set completo:** Savia: Regeneración I + Resistencia I · Cuervo: Velocidad I + Caída lenta + Visión nocturna · Relámpago: Velocidad II + Prisa I · Rey Maldito: Fuerza I + Resistencia al fuego · Bufón: Suerte III + Salto mejorado.
+
+## Novedades de la v0.23.0 — equipo mágico
+
+- **Armadura y herramientas mágicas** (yelmo, peto, grebas, botas, espada, pico, hacha, pala y azada), mejores que la netherita: armadura total 24 (netherita 20), dureza 4, durabilidad ×46 (netherita ×37), herramientas con 2800 usos (2031), más velocidad y daño, y encantabilidad 25. Resisten el fuego y se reparan con páginas antiguas.
+- **Cómo se fabrican:** mesa de herrería con la pieza de netherita (conserva sus encantamientos) + 2 páginas antiguas (una en la plantilla y otra como material).
+- Texturas propias de inventario y de armadura puesta en tonos violeta y oro. Las piezas por mazmorra con modelo 3D propio llegan en la v0.24.
+
+## Novedades de la v0.22.0 — evolución del grimorio y reliquias de Shinjuku y el Casino
+
+- **Reliquias nuevas**: el **Ojo de Noxael** (jefe final de Shinjuku, libro del Rey Maldito: visión nocturna y resistencia mientras lo llevas) y la **Ficha de Mammón** (jefe del Casino Carmesí, Baraja del Bufón: suerte). Se entregan a todos los jugadores al vencer al jefe.
+- **Ritual de evolución en el altar** (solo grimorios de 4 hojas): con **Shift + clic derecho** pones tu grimorio sobre el altar (hacen falta 60 puntos de estanterías cerca; la mágica vale el triple). El libro flota y absorbe la magia de las estanterías. Con **clic derecho** y la reliquia del jefe de la mazmorra de tu libro (Yggra, Morvath, Kairós, Noxael o Mammón) la reliquia gira hacia el libro: tiembla la pantalla, suena un estruendo y aparece "✦ DESPERTAR ✦". Con Shift + clic recoges el libro si te arrepientes.
+- **La ultimate ahora exige haber evolucionado el grimorio.** Quien ya la tenía la pierde hasta evolucionarlo.
+
+## Novedades de la v0.21.1 — palanca en Shinjuku, Jackpot más raro y escobas completas
+
+- **Shinjuku: palanca para abrir la siguiente zona** (solo en esta mazmorra; las demás no cambian). Al completar cada fase (oleada de la calle, Soren, Magmor y Aurelio) la compuerta de entrada de la zona se abre y, en el sitio por donde hay que seguir, aparece una **palanca sobre una linterna marina con un letrero "⚡ PALANCA – Abre …"**. La compuerta de salida **solo se abre al accionarla**, y aparece un recordatorio si pasas un rato sin hacerlo. Si la oleada de la calle se atasca (quedan ≤ 3 maldiciones sin cambios por ~45 s), las maldiciones sobrantes se descartan para no bloquear la mazmorra.
+- **La Casa Siempre Gana**: arreglado el brillo/disco gigante que cubría la pantalla cuando la cámara quedaba pegada a un dado iluminado por el foco (columna de luz, halo y títulos flotantes ahora se desvanecen al acercarse; cualquier destello grande hace lo mismo).
+- **Jackpot de la Baraja mucho más raro**: ahora ~2,5 % por tirada (antes ~12 %), y las rachas lo suben mucho menos. El secreto **Forma Comodín** se desbloquea con **5 Jackpots** (antes 10).
+- **Casino Carmesí: metas de fichas mucho más altas**: ahora son **3×, 5× y 8×** las fichas iniciales por zona (con 300 fichas: **900, 1500 y 2400**; antes 450, 750 y 1050). El bono de cortesía al cruzar cada meta no cambia.
+- **Baraja del Bufón — daño sin Jackpot reducido** para quedar en proporción con Plantas y Godspeed (los Jackpots **no** cambian): *Dados Rebotadores* ~½ del daño (≈9 por tirada normal, antes ≈17), *Mano de Póker* soldados-naipe con ~45 % del daño por golpe, *Tragamonedas* 6 / 12 / 26 (antes 8 / 18 / 38), *Ruleta* ~55 % de daño y *Truco de Carta* 5 en vez de 8 al sacar buena tirada.
+- **Escobas de Rey Maldito y Baraja del Bufón**, con visuales y vuelo propio (Plantas, Cuervos y Godspeed ya los tenían):
+  - **Rey Maldito — "Zancada del Rey"**: madera ennegrecida con venas rojas que laten, **vendas con sellos atadas a la cuerda** (algunas manchadas de sangre), un **dedo momificado colgando** de la punta y un aura roja tras la paja; humo maldito rojo y negro y almas. Vuelo pesado: gira más despacio, acelera con calma y **se desliza lejos al soltar**; al pulsar el impulso (Ctrl) da un **Tajo**: empujón instantáneo, onda de maldición y **×2 de velocidad** dejando tajos rojos en la estela.
+  - **Baraja del Bufón — "Vuelo del Bufón"**: mango con cinta en espiral carmesí y oro, **cartas clavadas en la paja**, **dados y cascabeles colgando** que se balancean con el viento, **ficha dorada giratoria** y confeti/notas/destellos. Vuelo ligero y juguetón (vaivén y bamboleo). El impulso es una **Tirada de impulso**: se lanza un dado y la cara decide la velocidad (×1,45 a ×2,3; el **6 = JACKPOT ×3** es muy raro), con campanita, confeti y mensaje en pantalla.
+
 ## Novedades de la v0.21.0 — Casino Carmesí y Mammón, Serafín de la Casa
 
 La mazmorra del **Libro 5 (Baraja del Bufón)**: un casino infernal donde **casi nada se pelea: todo se apuesta**. Se entra por una ruina con portal (como las demás mazmorras) y se llega a un salón enorme rojo, negro y dorado (candelabros, cortinas de terciopelo, alfombra roja, filas de tragamonedas y mesas) donde **se ven todas las zonas desde la entrada**: están separadas solo por **cintas de casino** (postes dorados con cuerda de terciopelo rojo) que se abren al cumplir la meta.
 
-- **Fichas compartidas**: el grupo entra con **300 fichas (+100 por cada jugador extra)**, todas en un mismo bolsillo que se ve en un panel arriba a la izquierda. Para abrir la siguiente cinta hay que llegar a la meta de la zona (**1.5×, 2.5× y 3.5× la cantidad inicial**; al cruzar cada meta la casa regala un pequeño bono). Si se acaban las fichas (y no hay apuestas en juego) antes del jefe, **la mazmorra expulsa a todos como si hubieran muerto** ("No eres digno").
+- **Fichas compartidas**: el grupo entra con **300 fichas (+100 por cada jugador extra)**, todas en un mismo bolsillo que se ve en un panel arriba a la izquierda. Para abrir la siguiente cinta hay que llegar a la meta de la zona (**3×, 5× y 8× la cantidad inicial** desde la v0.21.1, antes 1.5×, 2.5× y 3.5×; al cruzar cada meta la casa regala un pequeño bono). Si se acaban las fichas (y no hay apuestas en juego) antes del jefe, **la mazmorra expulsa a todos como si hubieran muerto** ("No eres digno").
 - **3 zonas + sala del trono**, cada una con **al menos 3 mesas** para que varios jugadores apuesten a la vez, y **NPC crupieres originales que no atacan** (clic derecho): **Monsieur Naipe**, **Señor Dado**, **Lord Calavera** y **Madame Ficha**, además de **La Tragaperras** (una máquina viviente) y **El Cajero** en la entrada.
 - **Blackjack (21) estilo "Gamble With Your Friends"**: pantalla en primera persona con el crupier, sus guantes blancos, cartas grandes y botones PEDIR / PLANTARSE / DOBLAR. Paga 3:2, el crupier se planta en 17, se puede doblar y **cinco cartas sin pasarse (Charlie) ganan 2 a 1**. También hay **ruleta** (con *la partage* en el cero), **tragamonedas** y mesas **VIP** (apuesta mínima 50). Apuesta mínima 5; máximas 500 / 2000 / 1500 / 100 según el juego.
 - **El jefe espera en su trono**, al fondo, y se ve desde la entrada. Cuando **todo el grupo** llega a la sala del trono, Mammón propone una **apuesta al azar** (cara o cruz, rojo o negro, par o impar, alto o bajo, carta roja o negra): hay que **pararse en una de las dos casillas del suelo** (quien no elige ninguna, pierde). **Si el grupo pierde**, Mammón se ríe, se levanta y salta a la arena diciendo que sus almas son suyas: los perdedores reciben **"Alma empeñada" (−3 corazones durante el combate)**. **Si gana**, se levanta furioso ("nadie le gana a la casa"), empieza con menos vida y los ganadores reciben Absorción.
@@ -49,7 +91,7 @@ Un grimorio de casino con aire de Pierrot/Arlequín (carmesí, crema, dorado y c
 - **La Tirada**: cada hechizo lanza un dado de 6 caras (se ve flotando sobre tu mano): **1 Pifia** (~70 % de potencia, efecto cómico, +1 ficha), **2-3 Normal**, **4-5 Buena** (~+25 % y efecto extra), **6 JACKPOT** (versión especial mejorada con fanfarria y +5 fichas). Hay **Racha** (varias tiradas altas seguidas inclinan la suerte a tu favor, un 1 la reinicia), una protección contra mala suerte (no sale un 1 justo después de otro) y **fichas**: una ficha repite automáticamente un 1, y agachado con 2 o más fichas haces una **Apuesta** (dos dados, te quedas con el mejor). El HUD muestra fichas, racha y el último dado.
 - **Hechizos**: **Dados Rebotadores** (inicial), **Mano de Póker** (soldados-naipe con ojos, moños y guantes que caminan y atacan; en Jackpot, una *Escalera Real* dorada que explota), **Tragamonedas** (símbolos, 3 iguales pagan 2/6/12 y el 777 llueve monedas que curan), **Ruleta de Casino**, **Truco de Cartas** (teletransporte/intercambio con aliados), **Doble o Nada** (escudo que se duplica o cuesta maná).
 - **Ruleta de Casino**: una ruleta europea de 37 casillas (rojo, negro y el **0 verde**) aparece sobre el terreno y gira con una canica que da vueltas, cae y rebota; 3 rondas. Apuestas **ROJO** (daño) o, **agachado**, **NEGRO** (control: lentitud y debilidad). Si la canica cae en tu color el efecto es completo, en el otro color solo 35 %, y en el **0 verde** x2,2 con aturdimiento y gran bono para tus aliados. Jackpot: la última ronda es un *Pleno al cero (35 por 1)*.
-- **Secreto — Forma Comodín** (se desbloquea con 10 Jackpots): sombrero de bufón con cuernos y cascabeles, guantes gigantes, el dado nunca baja de 3 y los Jackpots dan el doble de fichas.
+- **Secreto — Forma Comodín** (se desbloquea con 5 Jackpots; el Jackpot sale solo ~2,5 % de las tiradas, así que cada uno cuesta): sombrero de bufón con cuernos y cascabeles, guantes gigantes, el dado nunca baja de 3 y los Jackpots dan el doble de fichas.
 - **Ultimate — La Casa Siempre Gana**: una carpa de circo de **60 bloques de radio** con un tablero numerado gigante en el suelo; la Casa tira un dado gigante cada 5 s (dado de daño a todos los enemigos, dados que caen del cielo) y premia a los aliados en casillas SAFE; la última tirada es siempre un **777**. En mazmorras **no se dibuja el piso** y todos tus aliados reciben el bono SAFE. Como el resto de ultimates, solo se puede lanzar con ≤50 % de vida y no modifica terreno dentro de mazmorras.
 - **Visuales sin estirarse**: el piso de la ruleta y de la ultimate ahora se dibuja como un cuadro por bloque, pegado a la cara superior real de cada bloque (hielo, escalones, nieve, agua), así que ya no se deforma ni se "riega" la textura en terrenos irregulares. Es solo visual (no cambia ni un bloque) y se recorta a lo lejos para cuidar el rendimiento.
 - Idiomas: inglés, español (México) y español (España).

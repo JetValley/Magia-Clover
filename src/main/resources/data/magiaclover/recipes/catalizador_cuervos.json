@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["AFA", "FOF", "APA"], "key": {"A": {"item": "minecraft:amethyst_shard"}, "F": {"item": "magiaclover:pluma_medianoche"}, "O": {"item": "magiaclover:ojo_cultista"}, "P": {"item": "minecraft:ender_pearl"}}, "result": {"item": "magiaclover:catalizador_cuervos"}}

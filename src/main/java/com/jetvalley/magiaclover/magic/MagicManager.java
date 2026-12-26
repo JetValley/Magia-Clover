@@ -406,7 +406,7 @@ public final class MagicManager {
         sync(player);
     }
 
-    private static void giveItem(ServerPlayer player, ItemStack stack) {
+    static void giveItem(ServerPlayer player, ItemStack stack) {
         if (stack.is(ModItems.GRIMOIRE.get()) && GrimoireSlot.equip(player, stack)) {
             return;
         }
@@ -432,7 +432,7 @@ public final class MagicManager {
         return block == Blocks.BOOKSHELF || block == Blocks.CHISELED_BOOKSHELF ? 1 : 0;
     }
 
-    private static int countShelfPoints(ServerLevel level, BlockPos altar) {
+    static int countShelfPoints(ServerLevel level, BlockPos altar) {
         int total = 0;
         int r = 7;
         for (int dx = -r; dx <= r; dx++) {
@@ -445,7 +445,7 @@ public final class MagicManager {
         return total;
     }
 
-    private static java.util.List<BlockPos> findShelves(ServerLevel level, BlockPos altar) {
+    static java.util.List<BlockPos> findShelves(ServerLevel level, BlockPos altar) {
         java.util.List<BlockPos> found = new java.util.ArrayList<>();
         int r = 7;
         for (int dx = -r; dx <= r; dx++) {
@@ -467,6 +467,9 @@ public final class MagicManager {
         PlayerMagic magic = MagicCapability.of(player);
         ServerLevel level = player.serverLevel();
 
+        if (EvolutionRitual.interact(player, altar, magic)) {
+            return;
+        }
         if (magic.hasBook() && magic.leaves == 3 && magic.questStage >= 1 && magic.questStage < 3) {
             if (magic.questStage == 2) {
                 startAscension(player, altar);
@@ -490,7 +493,7 @@ public final class MagicManager {
                 giveItem(player, GrimoireItem.make(magic.bookType(), magic.leaves));
                 player.displayClientMessage(Component.literal("El altar te devuelve tu grimorio."), true);
             } else {
-                player.displayClientMessage(Component.literal("Ya tienes un grimorio. El libro te eligió una vez."), true);
+                player.displayClientMessage(Component.literal(magic.leaves == 4 && !magic.evolved ? "Ya tienes un grimorio. Agáchate (Shift) y clic derecho para ofrecerlo y evolucionarlo." : "Ya tienes un grimorio. El libro te eligió una vez."), true);
             }
             return;
         }
@@ -602,6 +605,10 @@ public final class MagicManager {
         if (ultimate) {
             if (magic.leaves < 4) {
                 player.displayClientMessage(Component.literal("Solo los grimorios de 4 hojas tienen ultimate."), true);
+                return;
+            }
+            if (!magic.evolved) {
+                player.displayClientMessage(Component.literal("Tu grimorio debe evolucionar en el altar (ofrenda del jefe de tu mazmorra).").withStyle(ChatFormatting.LIGHT_PURPLE), true);
                 return;
             }
             if (player.getHealth() > player.getMaxHealth() * 0.5f && magic.ultCharge >= ULT_MAX) {

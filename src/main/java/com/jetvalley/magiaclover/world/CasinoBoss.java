@@ -408,6 +408,17 @@ public final class CasinoBoss {
         dl.sendParticles(ParticleTypes.WAX_ON, chest.getX() + 0.5, chest.getY() + 1, chest.getZ() + 0.5, 60, 0.6, 1.0, 0.6, 0.05);
         ExitPortals.spawn(dl, in.arenaCenter, CasinoBuilder.FLOOR, 4);
         CasinoManager.say(ps, "§6✔ Mammón ha caído. §7La casa pierde... por esta noche.");
+        for (ServerPlayer rp : ps) {
+            if (!rp.getInventory().add(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MARKED_CHIP.get(), 1 + dl.random.nextInt(2)))) {
+                rp.drop(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MARKED_CHIP.get()), false);
+            }
+            if (!rp.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MAMMON_CHIP.get()))) {
+                if (!rp.getInventory().add(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MAMMON_CHIP.get()))) {
+                    rp.drop(new net.minecraft.world.item.ItemStack(com.jetvalley.magiaclover.registry.ModItems.MAMMON_CHIP.get()), false);
+                }
+                rp.sendSystemMessage(net.minecraft.network.chat.Component.literal("§5✦ Obtienes la Ficha de Mammón: ofrécela en el altar para evolucionar tu grimorio."));
+            }
+        }
         CasinoManager.chat(ps, "§6✔ Has vencido a Mammón. §7Abre el cofre y cruza el portal para salir.");
         CasinoBuilder.setGate(dl, cx, 3, false);
         for (ServerPlayer p : dl.players()) {

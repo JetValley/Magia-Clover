@@ -46,6 +46,8 @@ public class GambitFxPacket {
     public static final int SLOT_BIG = 29;
     /** Show de luces antes de revelar un evento: pos = dado en reposo, a = ticks hasta la revelación, extra = cara. */
     public static final int SPOT = 30;
+    /** Casino Carmesí: sectores peligrosos de la ruleta del suelo. a = sin uso, b = ticks de aviso, extra = color cantado (1 rojo, 0 negro). */
+    public static final int WHEEL = 31;
 
     public final int kind;
     public final double x;

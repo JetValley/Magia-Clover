@@ -52,11 +52,13 @@ public final class DungeonManager {
     public static final ResourceKey<Level> DIM_SPEED = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "velocidad"));
     public static final ResourceKey<Level> DIM_SHIN = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "shinjuku"));
     public static final ResourceKey<Level> DIM_CASINO = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "casino"));
+    /** Casino Carmesí (tema 4): el casino del Libro 5, con su propia dimensión. */
+    public static final ResourceKey<Level> DIM_CARMESI = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "carmesi"));
     public static final int REGION = 384;
 
     /** Tema de una dimensión de mazmorra: 0 bosque, 1 catedral, 2 circuito relámpago. */
     public static int dimTheme(ResourceKey<Level> k) {
-        return k == DIM_FOREST ? 0 : k == DIM_SPEED ? 2 : k == DIM_SHIN ? 3 : 1;
+        return k == DIM_FOREST ? 0 : k == DIM_SPEED ? 2 : k == DIM_SHIN ? 3 : k == DIM_CARMESI ? 4 : 1;
     }
 
     /** Las escobas solo se permiten en mazmorras especiales (temas 2 en adelante); las de Plantas y Cuervos no. */
@@ -69,11 +71,11 @@ public final class DungeonManager {
     }
 
     public static boolean isDungeonDim(ResourceKey<Level> k) {
-        return k == DIM || k == DIM_FOREST || k == DIM_SPEED || k == DIM_SHIN || k == DIM_CASINO;
+        return k == DIM || k == DIM_FOREST || k == DIM_SPEED || k == DIM_SHIN || k == DIM_CASINO || k == DIM_CARMESI;
     }
 
     public static ServerLevel dimFor(MinecraftServer server, int theme) {
-        return server.getLevel(theme == 0 ? DIM_FOREST : theme == 2 ? DIM_SPEED : theme == 3 ? DIM_SHIN : DIM);
+        return server.getLevel(theme == 0 ? DIM_FOREST : theme == 2 ? DIM_SPEED : theme == 3 ? DIM_SHIN : theme == 4 ? DIM_CARMESI : DIM);
     }
     private static final Map<Integer, DungeonBuilder.Job> JOBS = new HashMap<>();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -130,7 +132,7 @@ public final class DungeonManager {
         BlockPos s = in.spawn;
         sp.teleportTo(dl, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, 0, 0);
         sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 4));
-        sp.displayClientMessage(Component.literal(in.theme == 0 ? "§a✦ Jardín Corrupto §7— el bosque recuerda..." : in.theme == 2 ? "§b⚡ Circuito Relámpago §7— no parpadees..." : in.theme == 3 ? "§d✦ Shinjuku §7— la ciudad contiene el aliento..." : "§5✦ Catedral de la Noche Larga §7— mil ojos te observan..."), true);
+        sp.displayClientMessage(Component.literal(in.theme == 0 ? "§a✦ Jardín Corrupto §7— el bosque recuerda..." : in.theme == 2 ? "§b⚡ Circuito Relámpago §7— no parpadees..." : in.theme == 3 ? "§d✦ Shinjuku §7— la ciudad contiene el aliento..." : in.theme == 4 ? "§c✦ Casino Carmesí §7— la casa nunca cierra..." : "§5✦ Catedral de la Noche Larga §7— mil ojos te observan..."), true);
     }
 
     public static void leave(ServerPlayer sp, int id) {
@@ -196,6 +198,7 @@ public final class DungeonManager {
         boolean forest = sp.level().dimension() == DIM_FOREST;
         boolean speed = sp.level().dimension() == DIM_SPEED;
         boolean shin = sp.level().dimension() == DIM_SHIN;
+        boolean casino = sp.level().dimension() == DIM_CARMESI;
         sp.getPersistentData().putInt("magia_expel", EXPEL_TICKS);
         sp.setHealth(Math.max(4.0f, sp.getMaxHealth() * 0.3f));
         sp.removeAllEffects();
@@ -207,8 +210,8 @@ public final class DungeonManager {
         sp.setDeltaMovement(0, 0, 0);
         sp.hurtMarked = true;
         sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(8, 55, 25));
-        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(forest ? "§2El bosque te devuelve a la tierra..." : shin ? "§dLa ciudad te escupe de vuelta a la calle..." : speed ? "§bEl circuito te expulsa, demasiado lento..." : "§5La noche te escupe de su catedral...")));
-        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal((forest ? "§a§l" : speed ? "§b§l" : shin ? "§d§l" : "§4§l") + eggTitle(sp.level().random.nextInt(100)))));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal(forest ? "§2El bosque te devuelve a la tierra..." : casino ? "§cLa casa se queda con todo lo que traías..." : shin ? "§dLa ciudad te escupe de vuelta a la calle..." : speed ? "§bEl circuito te expulsa, demasiado lento..." : "§5La noche te escupe de su catedral...")));
+        sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal((forest ? "§a§l" : speed ? "§b§l" : shin ? "§d§l" : casino ? "§c§l" : "§4§l") + eggTitle(sp.level().random.nextInt(100)))));
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 1.6f, 0.5f);
         sp.level().playSound(null, sp.blockPosition(), forest ? SoundEvents.WITHER_AMBIENT : speed ? SoundEvents.LIGHTNING_BOLT_THUNDER : SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.2f, 0.5f);
     }
@@ -339,7 +342,9 @@ public final class DungeonManager {
         tickDim(server, dimFor(server, 1), 1, d, t);
         tickDim(server, dimFor(server, 2), 2, d, t);
         tickDim(server, dimFor(server, 3), 3, d, t);
+        tickDim(server, dimFor(server, 4), 4, d, t);
         ShinjukuManager.globalTick(server, t);
+        CasinoManager.globalTick(server, t);
         if (t % 100 == 50) {
             scanRuins(server, d);
         }
@@ -408,6 +413,10 @@ public final class DungeonManager {
     private static void tickInstance(ServerLevel dl, DungeonData d, DungeonData.Instance in, List<ServerPlayer> ps, long t) {
         if (in.theme == 3) {
             ShinjukuManager.tick(dl, d, in, ps, t);
+            return;
+        }
+        if (in.theme == 4) {
+            CasinoManager.tick(dl, d, in, ps, t);
             return;
         }
         tickMovers(dl, in, ps);
@@ -806,6 +815,9 @@ public final class DungeonManager {
     }
 
     public static BlockState gateBlock(int theme) {
+        if (theme == 4) {
+            return com.jetvalley.magiaclover.registry.ModBlocks.CINTA.get().defaultBlockState();
+        }
         if (theme == 3) {
             return Blocks.BLACK_STAINED_GLASS.defaultBlockState();
         }
@@ -1244,6 +1256,13 @@ public final class DungeonManager {
         if (theme == 3 && r.nextInt(100) < 25 + tier * 20) {
             loot.add(new ItemStack(ModItems.RULER_FINGER.get(), 1 + r.nextInt(tier + 1)));
         }
+        if (theme == 4) {
+            loot.add(new ItemStack(Items.GOLD_INGOT, 4 + r.nextInt(6 * tier)));
+            loot.add(new ItemStack(Items.REDSTONE_BLOCK, 1 + r.nextInt(2 * tier)));
+            if (r.nextInt(100) < 20 + tier * 15) {
+                loot.add(new ItemStack(Items.GOLD_BLOCK, 1 + r.nextInt(tier)));
+            }
+        }
         if (r.nextInt(100) < 10 * tier) {
             loot.add(new ItemStack(Items.GOLDEN_APPLE));
         }
@@ -1285,6 +1304,9 @@ public final class DungeonManager {
         }
         if (r.nextFloat() < 0.22f) {
             th = 3;
+        }
+        if (r.nextFloat() < 0.18f) {
+            th = 4;
         }
         return new Candidate(new BlockPos(x, 0, z), th, key);
     }

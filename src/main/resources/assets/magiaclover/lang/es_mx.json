@@ -218,5 +218,8 @@
   "event.magiaclover.casa.14": "¡777!",
   "event.magiaclover.casa.14.desc": "La Casa arrasa con todo",
   "event.magiaclover.casa.color.1": "ROJAS",
-  "event.magiaclover.casa.color.2": "BLANCAS"
+  "event.magiaclover.casa.color.2": "BLANCAS",
+  "block.magiaclover.cinta": "Cinta separadora",
+  "entity.magiaclover.croupier": "Crupier",
+  "entity.magiaclover.mammon": "Mammón, Serafín de la Casa"
 }

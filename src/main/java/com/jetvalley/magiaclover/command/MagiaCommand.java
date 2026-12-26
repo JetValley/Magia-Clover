@@ -85,12 +85,46 @@ public final class MagiaCommand {
                                 .then(Commands.literal("plantas").executes(ctx -> buildRuin(ctx.getSource(), 0)))
                                 .then(Commands.literal("cuervos").executes(ctx -> buildRuin(ctx.getSource(), 1)))
                                 .then(Commands.literal("godspeed").executes(ctx -> buildRuin(ctx.getSource(), 2)))
-                                .then(Commands.literal("shinjuku").executes(ctx -> buildRuin(ctx.getSource(), 3))))
+                                .then(Commands.literal("shinjuku").executes(ctx -> buildRuin(ctx.getSource(), 3)))
+                                .then(Commands.literal("casino").executes(ctx -> buildRuin(ctx.getSource(), 4))))
                         .then(Commands.literal("entrar")
                                 .then(Commands.literal("plantas").executes(ctx -> enterDungeon(ctx.getSource(), 0)))
                                 .then(Commands.literal("cuervos").executes(ctx -> enterDungeon(ctx.getSource(), 1)))
                                 .then(Commands.literal("godspeed").executes(ctx -> enterDungeon(ctx.getSource(), 2)))
-                                .then(Commands.literal("shinjuku").executes(ctx -> enterDungeon(ctx.getSource(), 3))))
+                                .then(Commands.literal("shinjuku").executes(ctx -> enterDungeon(ctx.getSource(), 3)))
+                                .then(Commands.literal("casino").executes(ctx -> enterDungeon(ctx.getSource(), 4))))
+                        .then(Commands.literal("casino")
+                                .then(Commands.literal("fichas")
+                                        .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100000)).executes(ctx -> {
+                                            var pl = ctx.getSource().getPlayerOrException();
+                                            var d = com.jetvalley.magiaclover.world.DungeonData.get(ctx.getSource().getServer());
+                                            var in = d.byId(Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));
+                                            if (in == null || in.theme != 4) {
+                                                ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal("No estás en el casino."));
+                                                return 0;
+                                            }
+                                            com.jetvalley.magiaclover.world.CasinoManager.debugChips(in, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n"));
+                                            d.setDirty();
+                                            return 1;
+                                        })))
+                                .then(Commands.literal("etapa")
+                                        .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 7)).executes(ctx -> {
+                                            var pl = ctx.getSource().getPlayerOrException();
+                                            var d = com.jetvalley.magiaclover.world.DungeonData.get(ctx.getSource().getServer());
+                                            var in = d.byId(Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));
+                                            if (in == null || in.theme != 4) {
+                                                ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal("No estás en el casino."));
+                                                return 0;
+                                            }
+                                            com.jetvalley.magiaclover.world.CasinoManager.debugStage(pl.serverLevel(), d, in, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n"));
+                                            return 1;
+                                        })))
+                                .then(Commands.literal("jefe")
+                                        .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100)).executes(ctx -> {
+                                            var pl = ctx.getSource().getPlayerOrException();
+                                            int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n");
+                                            return com.jetvalley.magiaclover.world.CasinoBoss.debug(pl.serverLevel(), Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT), n) ? 1 : 0;
+                                        }))))
                         .then(Commands.literal("salir").executes(ctx -> {
                             var pl = ctx.getSource().getPlayerOrException();
                             com.jetvalley.magiaclover.world.DungeonManager.leave(pl, Math.floorDiv(pl.getBlockX(), com.jetvalley.magiaclover.world.DungeonBuilder.SLOT));

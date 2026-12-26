@@ -233,8 +233,15 @@ public final class ClientForgeEvents {
         FirstPersonBook.render(event);
     }
 
+    /** Al reaparecer (p. ej. tras morir dentro de la carpa) el cliente nunca recibe el aviso de fin: se descarta lo que quedó de la ultimate. */
+    @SubscribeEvent
+    public static void onClientRespawn(ClientPlayerNetworkEvent.Clone event) {
+        com.jetvalley.magiaclover.client.render.CasaFx.onRespawn(event.getNewPlayer());
+    }
+
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        com.jetvalley.magiaclover.client.CasaMusic.stopNow();
         ClientBooks.clear();
         com.jetvalley.magiaclover.client.render.KingFx.clear();
         com.jetvalley.magiaclover.client.render.GambitFx.clear();

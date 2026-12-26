@@ -239,7 +239,7 @@
   "sounds": [
    {
     "name": "magiaclover:casa_music",
-    "stream": true
+    "stream": false
    }
   ]
  }

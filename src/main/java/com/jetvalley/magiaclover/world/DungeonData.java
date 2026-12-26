@@ -59,6 +59,8 @@ public class DungeonData extends SavedData {
         public final List<Trap> traps = new ArrayList<>();
         public final List<int[]> bossGate = new ArrayList<>();
         public boolean bossSealed;
+        /** Casino Carmesí: fichas compartidas del grupo, fichas con las que se empezó y la zona más lejana desbloqueada. */
+        public int chips, chipBase;
         // transitorio
         public final Set<java.util.UUID> waiting = new HashSet<>();
     }
@@ -125,6 +127,8 @@ public class DungeonData extends SavedData {
             i.finished = c.getLong("finished");
             i.bossSealed = c.getBoolean("bossSealed");
             i.stage = c.getInt("stage");
+            i.chips = c.getInt("chips");
+            i.chipBase = c.getInt("chipBase");
             for (Tag rt : c.getList("rooms", Tag.TAG_COMPOUND)) {
                 CompoundTag rc = (CompoundTag) rt;
                 Room r = new Room();
@@ -202,6 +206,8 @@ public class DungeonData extends SavedData {
             c.putLong("finished", i.finished);
             c.putBoolean("bossSealed", i.bossSealed);
             c.putInt("stage", i.stage);
+            c.putInt("chips", i.chips);
+            c.putInt("chipBase", i.chipBase);
             ListTag rooms = new ListTag();
             for (Room r : i.rooms) {
                 CompoundTag rc = new CompoundTag();

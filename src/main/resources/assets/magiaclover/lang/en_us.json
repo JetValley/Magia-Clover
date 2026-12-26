@@ -218,5 +218,8 @@
   "event.magiaclover.casa.14": "777!",
   "event.magiaclover.casa.14.desc": "The House sweeps everything",
   "event.magiaclover.casa.color.1": "RED",
-  "event.magiaclover.casa.color.2": "WHITE"
+  "event.magiaclover.casa.color.2": "WHITE",
+  "block.magiaclover.cinta": "Stanchion Rope",
+  "entity.magiaclover.croupier": "Croupier",
+  "entity.magiaclover.mammon": "Mammon, Seraph of the House"
 }

@@ -16,6 +16,20 @@ public final class DungeonEvents {
         return level instanceof ServerLevel sl && DungeonManager.isDungeonDim(sl.dimension());
     }
 
+    /** Clic derecho en el tapete de una mesa del casino: abre el juego aunque el crupier esté lejos. */
+    @SubscribeEvent
+    public static void onTableClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().isClientSide() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)
+                || !(event.getLevel() instanceof ServerLevel sl) || sl.dimension() != DungeonManager.DIM_CARMESI) {
+            return;
+        }
+        if (com.jetvalley.magiaclover.world.CasinoManager.interactBlock(sp, event.getPos())) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        }
+    }
+
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (inDungeon(event.getLevel()) && !event.getPlayer().isCreative()) {
@@ -59,10 +73,16 @@ public final class DungeonEvents {
         }
     }
 
-    /** En las mazmorras no se muere: el golpe mortal activa la expulsión "No eres digno". */
+    /**
+     * En las mazmorras no se muere: el golpe mortal activa la expulsión "No eres digno".
+     * La carpa de La Casa Siempre Gana (dimensión del casino) es la excepción: ahí sí se muere de verdad
+     * (los objetos aparecen donde estaba el jugador antes de ser llevado). Si la ultimate se usa dentro de una mazmorra
+     * no hay teletransporte, así que ahí sigue la expulsión normal.
+     */
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onLethal(net.minecraftforge.event.entity.living.LivingDamageEvent event) {
-        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp && inDungeon(sp.level()) && !sp.isCreative() && !sp.isSpectator()) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp && inDungeon(sp.level())
+                && sp.level().dimension() != DungeonManager.DIM_CASINO && !sp.isCreative() && !sp.isSpectator()) {
             if (DungeonManager.isExpelling(sp)) {
                 event.setCanceled(true);
             } else if (sp.getHealth() + sp.getAbsorptionAmount() - event.getAmount() <= 0) {

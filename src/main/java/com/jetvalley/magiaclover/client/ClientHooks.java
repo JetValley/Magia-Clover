@@ -31,6 +31,14 @@ public final class ClientHooks {
         com.jetvalley.magiaclover.client.render.GambitFx.spawn(packet);
     }
 
+    public static void casinoState(com.jetvalley.magiaclover.network.CasinoStatePacket p) {
+        com.jetvalley.magiaclover.client.CasinoScreen.onState(p);
+    }
+
+    public static void casinoHud(com.jetvalley.magiaclover.network.CasinoHudPacket p) {
+        com.jetvalley.magiaclover.client.CasinoClient.hud(p);
+    }
+
     public static void kingFx(com.jetvalley.magiaclover.network.KingFxPacket packet) {
         com.jetvalley.magiaclover.client.render.KingFx.spawn(packet);
     }

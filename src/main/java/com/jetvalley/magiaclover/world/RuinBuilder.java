@@ -17,6 +17,20 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class RuinBuilder {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
+    /** Cintas separadoras alrededor del portal del casino. */
+    private static final class CintaBlockHelper {
+        static void ribbonAround(ServerLevel lv, int x, int y, int z) {
+            var cinta = (com.jetvalley.magiaclover.block.CintaBlock) ModBlocks.CINTA.get();
+            for (int side : new int[]{-1, 1}) {
+                for (int k = 0; k <= 6; k++) {
+                    int zz = z + 3 + k;
+                    int xx = x + side * 4;
+                    lv.setBlock(new BlockPos(xx, y, zz), k % 2 == 0 ? cinta.post(k > 0, false, k < 6, false) : cinta.rope(false), 2 | 16 | 32);
+                }
+            }
+        }
+    }
+
     private RuinBuilder() {
     }
 
@@ -46,12 +60,13 @@ public final class RuinBuilder {
         boolean plants = theme == 0;
         boolean spd = theme == 2;
         boolean shin = theme == 3;
-        BlockState base = shin ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : spd ? Blocks.QUARTZ_BRICKS.defaultBlockState() : plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base2 = shin ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState() : spd ? Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState() : plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base3 = shin ? Blocks.DEEPSLATE.defaultBlockState() : spd ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
-        BlockState pillar = shin ? Blocks.CHISELED_DEEPSLATE.defaultBlockState() : spd ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
-        BlockState trim = shin ? Blocks.MAGENTA_GLAZED_TERRACOTTA.defaultBlockState() : spd ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
-        BlockState glow = shin ? Blocks.SEA_LANTERN.defaultBlockState() : spd ? Blocks.SEA_LANTERN.defaultBlockState() : plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
+        boolean casino = theme == 4;
+        BlockState base = casino ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : shin ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : spd ? Blocks.QUARTZ_BRICKS.defaultBlockState() : plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base2 = casino ? Blocks.RED_NETHER_BRICKS.defaultBlockState() : shin ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState() : spd ? Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState() : plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base3 = casino ? Blocks.BLACKSTONE.defaultBlockState() : shin ? Blocks.DEEPSLATE.defaultBlockState() : spd ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
+        BlockState pillar = casino ? Blocks.GILDED_BLACKSTONE.defaultBlockState() : shin ? Blocks.CHISELED_DEEPSLATE.defaultBlockState() : spd ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
+        BlockState trim = casino ? Blocks.GOLD_BLOCK.defaultBlockState() : shin ? Blocks.MAGENTA_GLAZED_TERRACOTTA.defaultBlockState() : spd ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
+        BlockState glow = casino ? Blocks.SHROOMLIGHT.defaultBlockState() : shin ? Blocks.SEA_LANTERN.defaultBlockState() : spd ? Blocks.SEA_LANTERN.defaultBlockState() : plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
         int R = 9;
         for (int dx = -R; dx <= R; dx++) {
             for (int dz = -R; dz <= R + 3; dz++) {
@@ -132,8 +147,12 @@ public final class RuinBuilder {
         BlockPos cp = new BlockPos(x + 5, y, z - 3);
         lv.setBlock(cp, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), 3);
         DungeonManager.fillLoot(lv, cp, theme, 1, r);
+        // el casino no tiene guardianes: solo cintas doradas y faroles
+        if (casino) {
+            CintaBlockHelper.ribbonAround(lv, x, y, z);
+        }
         // guardianes de la ruina
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 2 && !casino; i++) {
             var type = (spd ? (i == 0 ? ModEntities.CHISPA : ModEntities.CORREDOR) : plants ? (i == 0 ? ModEntities.BROTE : ModEntities.ESPORA) : (i == 0 ? ModEntities.CULTISTA : ModEntities.CUERVO)).get();
             var m = type.create(lv);
             if (m != null) {

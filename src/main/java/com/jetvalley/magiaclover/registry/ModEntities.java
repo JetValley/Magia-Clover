@@ -81,6 +81,9 @@ public final class ModEntities {
         }
     }
 
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.CroupierEntity>> CROUPIER = ENTITIES.register("croupier",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.CroupierEntity>of(com.jetvalley.magiaclover.entity.CroupierEntity::new, MobCategory.MISC)
+                    .sized(0.9f, 2.5f).clientTrackingRange(12).updateInterval(2).fireImmune().build("croupier"));
     // ---- Jefes de Shinjuku ----
     public static final java.util.Map<com.jetvalley.magiaclover.entity.ShinBossEntity.Kind, RegistryObject<EntityType<com.jetvalley.magiaclover.entity.ShinBossEntity>>> SHIN = new java.util.LinkedHashMap<>();
 
@@ -93,6 +96,11 @@ public final class ModEntities {
                     .sized(sz[0], sz[1]).clientTrackingRange(16).updateInterval(1).fireImmune().build(name)));
         }
     }
+
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.CasinoBossEntity>> MAMMON = ENTITIES.register("mammon",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.CasinoBossEntity>of(com.jetvalley.magiaclover.entity.CasinoBossEntity::new, MobCategory.MONSTER)
+                    .sized(com.jetvalley.magiaclover.entity.CasinoBossEntity.W, com.jetvalley.magiaclover.entity.CasinoBossEntity.H)
+                    .clientTrackingRange(16).updateInterval(1).fireImmune().build("mammon"));
 
     private ModEntities() {
     }

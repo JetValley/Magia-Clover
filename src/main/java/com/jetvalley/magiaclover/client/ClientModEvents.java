@@ -72,6 +72,9 @@ public final class ClientModEvents {
             event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.SHIN.get(k).get(),
                     ctx -> new com.jetvalley.magiaclover.client.render.ShinRenderer(ctx, k));
         }
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.MAMMON.get(), com.jetvalley.magiaclover.client.render.MammonRenderer::new);
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CROUPIER.get(),
+                com.jetvalley.magiaclover.client.render.CroupierRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOM.get(),
                 com.jetvalley.magiaclover.client.render.BroomRenderer::new);
     }
@@ -82,6 +85,12 @@ public final class ClientModEvents {
             String n = k.name().toLowerCase();
             event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.ShinModel.layer(n),
                     () -> com.jetvalley.magiaclover.client.render.ShinModel.createLayer(n));
+        }
+        event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.ShinModel.layer("mammon"),
+                () -> com.jetvalley.magiaclover.client.render.ShinModel.createLayer("mammon"));
+        for (var ck : com.jetvalley.magiaclover.entity.CroupierEntity.Kind.values()) {
+            event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.CroupierRenderer.layer(ck),
+                    () -> com.jetvalley.magiaclover.client.render.ShinModel.createLayer(ck.model));
         }
         for (var sp : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
             String n = sp.name().toLowerCase();
@@ -106,6 +115,8 @@ public final class ClientModEvents {
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("magia_mana", (gui, graphics, partialTick, width, height) ->
                 ManaOverlay.render(graphics, width, height));
+        event.registerAboveAll("magia_casino", (gui, graphics, partialTick, width, height) ->
+                CasinoClient.render(graphics, width, height));
         event.registerAboveAll("magia_boss", (gui, graphics, partialTick, width, height) ->
                 BossBarOverlay.render(graphics, width, height));
         event.registerAboveAll("magia_stamina", (gui, graphics, partialTick, width, height) -> {

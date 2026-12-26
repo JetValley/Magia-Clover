@@ -93,6 +93,35 @@ public final class CasaFx {
         active = false;
         round = 0;
         bType = -1;
+        endAt = -1;
+        ultLife = 0;
+    }
+
+    /** Mundo en el que se recibió el estado actual; si cambia (teletransporte a la carpa, regreso, morir y reaparecer) todo lo anterior es basura. */
+    private static ClientLevel trackLevel;
+    /** Vida máxima de una partida (ticks) según el servidor: pasado ese tiempo sin noticias se descarta. */
+    private static int ultLife;
+
+    private static boolean sync(ClientLevel lv) {
+        if (lv != trackLevel) {
+            trackLevel = lv;
+            clear();
+            return true;
+        }
+        return false;
+    }
+
+    /** El jugador local reapareció: si quedó lejos de la partida, se descarta el estado (nunca recibirá el aviso de que terminó). */
+    public static void onRespawn(net.minecraft.world.entity.player.Player np) {
+        if (!active || np == null || center == null) {
+            clear();
+            return;
+        }
+        double dx = np.getX() - center.x, dz = np.getZ() - center.z;
+        double r = Math.max(wallR, 40) + 24;
+        if (dx * dx + dz * dz > r * r) {
+            clear();
+        }
     }
 
     // ---- datos para la pantalla (CasaHud)
@@ -125,7 +154,7 @@ public final class CasaFx {
     }
 
     static boolean handles(int k) {
-        return k == GambitFxPacket.ULT || (k >= GambitFxPacket.GROW && k <= GambitFxPacket.SPOT);
+        return k == GambitFxPacket.ULT || (k >= GambitFxPacket.GROW && k <= GambitFxPacket.WHEEL);
     }
 
     // ------------------------------------------------------------------ alta
@@ -134,11 +163,13 @@ public final class CasaFx {
         if (lv == null) {
             return;
         }
+        sync(lv);
         Vec3 pos = new Vec3(p.x, p.y, p.z);
         Vec3 dir = new Vec3(p.dx, p.dy, p.dz);
         switch (p.kind) {
             case GambitFxPacket.ULT -> {
                 active = true;
+                ultLife = Math.max(600, p.life) + 200;
                 center = pos;
                 wallR = p.a;
                 floorY = p.b;
@@ -257,9 +288,14 @@ public final class CasaFx {
     static void tick() {
         ClientLevel lv = Minecraft.getInstance().level;
         if (lv == null) {
+            trackLevel = null;
             clear();
             com.jetvalley.magiaclover.client.CasaMusic.tick(false, false);
             return;
+        }
+        sync(lv);
+        if (active && ultLife > 0 && tc > ultLife) {
+            clear();
         }
         com.jetvalley.magiaclover.client.CasaMusic.tick(musicWanted(), active && endAt >= 0);
         if (!active && L.isEmpty() && CRATERS.isEmpty()) {
@@ -268,9 +304,8 @@ public final class CasaFx {
         if (active) {
             tc++;
             if (endAt >= 0 && tc - endAt > 40) {
-                active = false;
-                CRATERS.clear();
-                round = 0;
+                clear();
+                return;
             }
             if (arena && tc % 4 == 0 && endAt < 0) {
                 for (int k = 0, nk = GambitFx.pq(3); k < nk; k++) {
@@ -471,6 +506,7 @@ public final class CasaFx {
                 case GambitFxPacket.SHOCK -> shock(buffers, m, cam, f, t);
                 case GambitFxPacket.SLOT_BIG -> slotBig(buffers, m, cam, f, t);
                 case GambitFxPacket.SPOT -> spot(buffers, m, cam, f, t);
+                case GambitFxPacket.WHEEL -> wheelZone(buffers, m, cam, f, t);
                 case 200 -> reveal(buffers, m, cam, f, t);
                 case 201 -> impactRing(buffers, m, cam, f, t);
                 default -> {
@@ -742,7 +778,7 @@ public final class CasaFx {
             p = f.pos;
             q = new Quaternionf().rotationYXZ(t * 0.25f, t * 0.17f, t * 0.11f);
             cube2(buffers, m, cam, p, size * pop, q, f.face, fadeOut);
-            GambitFx.billboard(buffers.getBuffer(FxRenderTypes.additive(GambitFx.GLOW)), m, cam, p, size * 2.1f * pop, 255, 215, 90, (int) (90 * fadeOut));
+            GambitFx.billboard(buffers.getBuffer(FxRenderTypes.additive(GambitFx.GLOW)), m, cam, p, size * 2.1f * pop, 255, 215, 90, (int) (90 * fadeOut * GambitFx.nearFade(p, cam, size)));
             return;
         }
         Vec3 cur = new Vec3(d.x, d.y, d.z);
@@ -761,6 +797,7 @@ public final class CasaFx {
         disc(tr, m, cam, new Vec3(d.x, d.floorY + 0.07, d.z), sh, 0, 0, 0, (int) (120 * fadeOut * (h < 30 ? 1f : 0f)));
         cube2(buffers, m, cam, p, size, q, f.face, fadeOut);
         VertexConsumer g = buffers.getBuffer(FxRenderTypes.additive(GambitFx.GLOW));
+        fadeOut *= GambitFx.nearFade(p, cam, size);
         if (!d.settled) {
             GambitFx.billboard(g, m, cam, p, size * 2.2f, 255, 215, 90, (int) (70 * fadeOut));
         } else if (f.settleAge >= 0 && f.age >= f.settleAge + 8) {
@@ -1055,6 +1092,38 @@ public final class CasaFx {
                 if (t > 44 && strike > 0.2f) {
                     GambitFx.billboard(g, m, cam, new Vec3(x0 + 2.5, f.pos.y + 1.2 + (1f - strike) * 3, z0 + 2.5), 3.2f * strike, cr, cg, cb, (int) (90 * strike));
                 }
+            }
+        }
+    }
+
+
+    // ---- ruleta del suelo del Casino Carmesí: sectores peligrosos
+    private static void wheelZone(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Fx f, float t) {
+        int called = f.extra & 1;
+        float tele = f.b;
+        boolean strike = t > tele;
+        float tk = Mth.clamp(t / tele, 0f, 1f);
+        float fade = strike ? Mth.clamp(1f - (t - tele) / Math.max(1f, f.life - tele), 0f, 1f) : 1f;
+        VertexConsumer g = buffers.getBuffer(FxRenderTypes.additive(GambitFx.GLOW));
+        double cx = Math.floor(f.pos.x), cz = Math.floor(f.pos.z);
+        float blink = 0.5f + 0.5f * Mth.sin(t * (0.5f + tk * 0.9f));
+        int al = strike ? (int) (235 * fade) : (int) (30 + 120 * tk * blink);
+        double step = Math.PI * 2 / 37;
+        for (int k = 0; k < 37; k++) {
+            boolean red = k % 2 == 1;
+            boolean danger = k == 0 || (called == 1 ? !red : red);
+            if (!danger) {
+                continue;
+            }
+            int cr = strike ? 255 : k == 0 ? 80 : 255, cg = strike ? 255 : k == 0 ? 255 : 70, cb = strike ? 255 : k == 0 ? 120 : 70;
+            double a0 = -Math.PI + k * step, a1 = a0 + step;
+            for (int ri = 0; ri < 6; ri++) {
+                double r0 = 7.0 + ri * (26.5 / 6), r1 = r0 + 26.5 / 6;
+                Vec3 p0 = new Vec3(cx + Math.cos(a0) * r0, f.pos.y, cz + Math.sin(a0) * r0);
+                Vec3 p1 = new Vec3(cx + Math.cos(a0) * r1, f.pos.y, cz + Math.sin(a0) * r1);
+                Vec3 p2 = new Vec3(cx + Math.cos(a1) * r1, f.pos.y, cz + Math.sin(a1) * r1);
+                Vec3 p3 = new Vec3(cx + Math.cos(a1) * r0, f.pos.y, cz + Math.sin(a1) * r0);
+                GambitFx.quad(g, m, cam, p0, p1, p2, p3, 0.5f, 0.5f, 0.5f, 0.5f, cr, cg, cb, al);
             }
         }
     }

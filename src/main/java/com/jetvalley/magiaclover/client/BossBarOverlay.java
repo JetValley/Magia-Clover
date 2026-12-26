@@ -45,7 +45,10 @@ public final class BossBarOverlay {
             new Theme(new int[]{255, 226, 140}, new int[]{150, 100, 20}, new int[]{26, 16, 4}, new int[]{230, 160, 30}, new int[]{255, 236, 150},
                     new int[]{255, 246, 214}, new int[]{255, 240, 190}, new int[]{120, 70, 10}, new int[]{255, 220, 120}, "\u2600  ", "  \u2600"),
             new Theme(new int[]{230, 60, 70}, new int[]{100, 10, 20}, new int[]{12, 2, 4}, new int[]{120, 8, 20}, new int[]{255, 70, 60},
-                    new int[]{255, 190, 150}, new int[]{255, 210, 190}, new int[]{90, 6, 14}, new int[]{255, 120, 110}, "\u2620  ", "  \u2620")
+                    new int[]{255, 190, 150}, new int[]{255, 210, 190}, new int[]{90, 6, 14}, new int[]{255, 120, 110}, "\u2620  ", "  \u2620"),
+            // 8 Mammón (carmesí y oro del casino)
+            new Theme(new int[]{255, 214, 90}, new int[]{140, 90, 14}, new int[]{20, 2, 6}, new int[]{150, 10, 30}, new int[]{255, 60, 70},
+                    new int[]{255, 226, 140}, new int[]{255, 230, 150}, new int[]{110, 8, 20}, new int[]{255, 190, 90}, "\u2660  ", "  \u2665")
     };
 
     public static void render(GuiGraphics g, int width, int height) {

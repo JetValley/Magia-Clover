@@ -28,7 +28,7 @@ public class ShinModel extends EntityModel<ShinBossEntity> {
         return new ModelLayerLocation(new ResourceLocation(MagiaClover.MODID, "shin_" + name), "main");
     }
 
-    private static JsonObject load(String name) {
+    static JsonObject load(String name) {
         try (var in = ShinModel.class.getResourceAsStream("/assets/" + MagiaClover.MODID + "/shin/" + name + ".json")) {
             return JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject();
         } catch (Exception e) {

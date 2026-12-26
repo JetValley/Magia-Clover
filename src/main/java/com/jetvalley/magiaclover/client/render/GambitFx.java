@@ -86,12 +86,24 @@ public final class GambitFx {
         return Minecraft.getInstance().level;
     }
 
+    /** Mundo del que vienen los efectos guardados: al cambiar (otra dimensión, reaparecer) se descartan para que no queden dibujados en el lugar equivocado. */
+    private static ClientLevel trackLevel;
+
+    private static void sync(ClientLevel lv) {
+        if (lv != trackLevel) {
+            trackLevel = lv;
+            LIST.clear();
+            FORM.clear();
+        }
+    }
+
     // ------------------------------------------------------------------ alta
     public static void spawn(GambitFxPacket p) {
         ClientLevel lv = level();
         if (lv == null) {
             return;
         }
+        sync(lv);
         if (CasaFx.handles(p.kind)) {
             CasaFx.spawn(p);
             return;
@@ -228,11 +240,13 @@ public final class GambitFx {
     public static void tick() {
         ClientLevel lv = level();
         if (lv == null) {
+            trackLevel = null;
             LIST.clear();
             FORM.clear();
             CasaFx.clear();
             return;
         }
+        sync(lv);
         CasaFx.tick();
         for (var it = FORM.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
@@ -388,9 +402,22 @@ public final class GambitFx {
     private static final float[][] CUBE_N = {{0, 1, 0}, {0, -1, 0}, {0, 0, -1}, {0, 0, 1}, {1, 0, 0}, {-1, 0, 0}};
     private static final float[] SHADE = {1.0f, 0.62f, 0.82f, 0.9f, 0.76f, 0.7f};
 
+    /**
+     * Los dados grandes se vuelven transparentes (y luego desaparecen) cuando la cámara está pegada a ellos,
+     * para que una cara nunca tape toda la pantalla.
+     */
+    static float nearFade(Vec3 c, Vec3 cam, float size) {
+        if (size < 1.5f) {
+            return 1f;
+        }
+        double d = c.distanceTo(cam);
+        return Mth.clamp((float) ((d - size * 0.8) / (size * 0.5)), 0f, 1f);
+    }
+
     /** Dado con la cara indicada hacia arriba (las demás caras llevan el resto de números). */
     static void cube(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3 cam, Vec3 c, float size, Quaternionf q,
                              int topValue, int cr, int cg, int cb, int alpha) {
+        alpha = (int) (alpha * nearFade(c, cam, size));
         if (alpha <= 2) {
             return;
         }

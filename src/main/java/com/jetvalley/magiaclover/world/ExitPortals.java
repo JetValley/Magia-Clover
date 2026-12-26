@@ -61,6 +61,8 @@ public final class ExitPortals {
             planForest(a);
         } else if (theme == 2) {
             planSpeed(a);
+        } else if (theme == 4) {
+            planCasino(a);
         } else {
             planCrows(a);
         }
@@ -283,6 +285,55 @@ public final class ExitPortals {
         }
     }
 
+
+    // ------------------------------------------------------------------ Casino Carmesí
+    private static void planCasino(Anim a) {
+        RandomSource r = a.lv.random;
+        BlockState portal = ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, 4);
+        baseSlab(a, 10, 13, b(Blocks.POLISHED_BLACKSTONE), b(Blocks.BLACKSTONE));
+        // suelo: damero rojo y negro con anillo dorado
+        for (int dx = -9; dx <= 9; dx++) {
+            for (int dz = -6; dz <= 12; dz++) {
+                double d = Math.hypot(dx, dz - 3);
+                int t = (int) (d * 2);
+                if (d < 9 && d >= 8) {
+                    add(a, t, dx, -1, dz, b(Blocks.GOLD_BLOCK));
+                } else if (d < 8 && d >= 2.5) {
+                    add(a, t, dx, -1, dz, ((dx + dz) & 1) == 0 ? b(Blocks.RED_CONCRETE) : b(Blocks.BLACK_CONCRETE));
+                } else if (d < 2.5) {
+                    add(a, t, dx, -1, dz, b(Blocks.GOLD_BLOCK));
+                }
+            }
+        }
+        // arco: columnas doradas, dintel rojo y clave luminosa
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int y = 0; y <= 11; y++) {
+                boolean inPortal = Math.abs(dx) <= 3 && y <= 8;
+                if (inPortal) {
+                    continue;
+                }
+                boolean edge = Math.abs(dx) == 5 || y == 11 || (Math.abs(dx) == 4 && (y % 3 == 0)) || (y == 9 && Math.abs(dx) <= 4);
+                BlockState s = edge ? b(Blocks.GOLD_BLOCK) : (Math.abs(dx) == 4 ? b(Blocks.RED_NETHER_BRICKS) : r.nextInt(6) == 0 ? b(Blocks.NETHER_BRICKS) : b(Blocks.RED_CONCRETE));
+                if (Math.abs(dx) <= 4 && y == 10) {
+                    s = ((dx + 8) % 3 == 0) ? b(Blocks.SHROOMLIGHT) : b(Blocks.RED_NETHER_BRICKS);
+                }
+                add(a, 8 + y * 3 + Math.abs(dx), dx, y, 0, s);
+            }
+        }
+        for (int side : new int[]{-1, 1}) {
+            for (int y = 0; y <= 3; y++) {
+                add(a, 50 + y, side * 7, y, 2, b(Blocks.GOLD_BLOCK));
+            }
+            add(a, 54, side * 7, 4, 2, b(Blocks.LANTERN));
+        }
+        // portal que se enciende de abajo hacia arriba
+        for (int y = 0; y <= 8; y++) {
+            for (int dx = -3; dx <= 3; dx++) {
+                add(a, 70 + y * 4, dx, y, 0, portal);
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ tick
     public static void tick(MinecraftServer server) {
         Iterator<Anim> it = ANIMS.iterator();
@@ -295,7 +346,7 @@ public final class ExitPortals {
                 lv.setBlock(s.pos(), s.state(), 2 | 16);
                 a.placed.add(s.pos());
                 if (a.age % 3 == 0) {
-                    lv.sendParticles(a.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : a.theme == 2 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.SOUL, s.pos().getX() + 0.5, s.pos().getY() + 0.5, s.pos().getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.01);
+                    lv.sendParticles(a.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : a.theme == 2 ? ParticleTypes.ELECTRIC_SPARK : a.theme == 4 ? ParticleTypes.WAX_ON : ParticleTypes.SOUL, s.pos().getX() + 0.5, s.pos().getY() + 0.5, s.pos().getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.01);
                 }
                 if (s.state().is(ModBlocks.DUNGEON_PORTAL.get()) && s.pos().getX() == a.center.getX()) {
                     lv.playSound(null, s.pos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.4f, 0.6f + a.age % 20 * 0.03f);
@@ -310,6 +361,9 @@ public final class ExitPortals {
                 if (a.theme == 0) {
                     lv.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM, cx + (lv.random.nextDouble() - 0.5) * 8, cy + 9, cz, 2, 0.5, 0.3, 0.5, 0);
                     lv.sendParticles(ParticleTypes.END_ROD, cx + (lv.random.nextDouble() - 0.5) * 4, cy + 1, cz, 1, 0.3, 1.5, 0.2, 0.01);
+                } else if (a.theme == 4) {
+                    lv.sendParticles(ParticleTypes.WAX_ON, cx + (lv.random.nextDouble() - 0.5) * 9, cy + 1 + lv.random.nextDouble() * 10, cz + (lv.random.nextDouble() - 0.5) * 3, 2, 0.4, 0.4, 0.3, 0.05);
+                    lv.sendParticles(ParticleTypes.FIREWORK, cx + (lv.random.nextDouble() - 0.5) * 4, cy + 1, cz, 1, 0.3, 1.5, 0.2, 0.02);
                 } else if (a.theme == 2) {
                     lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, cx + (lv.random.nextDouble() - 0.5) * 9, cy + 1 + lv.random.nextDouble() * 8, cz + (lv.random.nextDouble() - 0.5) * 3, 3, 0.4, 0.4, 0.3, 0.2);
                     lv.sendParticles(ParticleTypes.END_ROD, cx + (lv.random.nextDouble() - 0.5) * 4, cy + 1, cz, 1, 0.3, 1.5, 0.2, 0.01);

@@ -49,6 +49,15 @@ public final class ModBlocks {
                     .sound(SoundType.AMETHYST)
                     .lightLevel(state -> 13)));
 
+    /** Poste dorado con cuerda roja del Casino Carmesí (separa las zonas; solo lo coloca el constructor). */
+    public static final RegistryObject<Block> CINTA = BLOCKS.register("cinta",
+            () -> new com.jetvalley.magiaclover.block.CintaBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .noOcclusion()
+                    .sound(SoundType.METAL)));
+
     private ModBlocks() {
     }
 }

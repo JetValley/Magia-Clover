@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "#  ",
+  "## ",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "magiaclover:tablones_arcanos"
+  }
+ },
+ "result": {
+  "item": "magiaclover:escalera_arcana",
+  "count": 4
+ }
+}

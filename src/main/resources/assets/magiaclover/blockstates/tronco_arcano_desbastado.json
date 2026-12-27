@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "magiaclover:block/tronco_arcano_desbastado"
+  },
+  "axis=z": {
+   "model": "magiaclover:block/tronco_arcano_desbastado_horizontal",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "magiaclover:block/tronco_arcano_desbastado_horizontal",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

@@ -5,7 +5,9 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class PlayerMagic {
@@ -42,6 +44,10 @@ public class PlayerMagic {
     public int broomUpg;
     public int broomPose;
     public final Set<String> unlocked = new LinkedHashSet<>();
+    /** Libros dormidos en el altar (id de libro -> estado completo), se despiertan con la Tinta del Olvido. */
+    public final Map<Integer, CompoundTag> dormant = new LinkedHashMap<>();
+    /** Tick de juego hasta el que no se puede volver a cambiar de libro. */
+    public long swapUntil;
 
     public boolean hasBook() {
         return book != 0;
@@ -95,6 +101,29 @@ public class PlayerMagic {
         unlocked.clear();
     }
 
+    /** Estado del libro actual (sin los libros dormidos), listo para guardarlo dormido. */
+    public CompoundTag sleepSnapshot() {
+        CompoundTag t = save();
+        t.remove("dormant");
+        t.remove("swapUntil");
+        return t;
+    }
+
+    /** Duerme el libro actual y despierta el estado indicado, conservando lo que no depende del libro. */
+    public void swapToDormant(int bookId) {
+        CompoundTag state = dormant.remove(bookId);
+        if (state == null) {
+            return;
+        }
+        if (hasBook()) {
+            dormant.put(book, sleepSnapshot());
+        }
+        int keepFingers = fingers;
+        load(state);
+        fingers = keepFingers;
+        mana = maxMana();
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("book", book);
@@ -124,6 +153,12 @@ public class PlayerMagic {
             list.add(StringTag.valueOf(id));
         }
         tag.put("unlocked", list);
+        tag.putLong("swapUntil", swapUntil);
+        CompoundTag dm = new CompoundTag();
+        for (Map.Entry<Integer, CompoundTag> e : dormant.entrySet()) {
+            dm.put(String.valueOf(e.getKey()), e.getValue().copy());
+        }
+        tag.put("dormant", dm);
         return tag;
     }
 
@@ -154,6 +189,19 @@ public class PlayerMagic {
         ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {
             unlocked.add(list.getString(i));
+        }
+        if (tag.contains("swapUntil")) {
+            swapUntil = tag.getLong("swapUntil");
+        }
+        if (tag.contains("dormant", Tag.TAG_COMPOUND)) {
+            dormant.clear();
+            CompoundTag dm = tag.getCompound("dormant");
+            for (String k : dm.getAllKeys()) {
+                try {
+                    dormant.put(Integer.parseInt(k), dm.getCompound(k).copy());
+                } catch (NumberFormatException ignored) {
+                }
+            }
         }
     }
 

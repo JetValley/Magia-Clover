@@ -75,12 +75,16 @@ public final class ClientModEvents {
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.MAMMON.get(), com.jetvalley.magiaclover.client.render.MammonRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CROUPIER.get(),
                 com.jetvalley.magiaclover.client.render.CroupierRenderer::new);
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.MAGE.get(),
+                com.jetvalley.magiaclover.client.render.MageRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOM.get(),
                 com.jetvalley.magiaclover.client.render.BroomRenderer::new);
     }
 
     @SubscribeEvent
     public static void registerCurseLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.MageRenderer.GEAR_LAYER,
+                com.jetvalley.magiaclover.client.render.MageRenderer::createGearLayer);
         for (var k : com.jetvalley.magiaclover.entity.ShinBossEntity.Kind.values()) {
             String n = k.name().toLowerCase();
             event.registerLayerDefinition(com.jetvalley.magiaclover.client.render.ShinModel.layer(n),

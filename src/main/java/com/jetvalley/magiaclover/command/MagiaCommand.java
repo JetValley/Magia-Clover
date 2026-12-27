@@ -69,7 +69,7 @@ public final class MagiaCommand {
                                         com.jetvalley.magiaclover.magic.MagicManager.checkQuestStart(pl);
                                     } else {
                                         m.questStage = st;
-                                        m.questA = st == 2 ? MagicManager.QUEST_A : 0;
+                                        m.questA = st == 2 ? MagicManager.goalA(m.bookType()) : 0;
                                         m.questB = st == 2 ? MagicManager.QUEST_B : 0;
                                     }
                                     MagicManager.sync(pl);
@@ -375,7 +375,10 @@ public final class MagiaCommand {
     }
 
     private static int reset(CommandSourceStack source, ServerPlayer target) {
-        MagicCapability.of(target).reset();
+        PlayerMagic wipe = MagicCapability.of(target);
+        wipe.reset();
+        wipe.dormant.clear();
+        wipe.swapUntil = 0;
         MagicManager.sync(target);
         source.sendSuccess(() -> Component.literal("Grimorio reiniciado para ").append(target.getDisplayName()), true);
         return 1;

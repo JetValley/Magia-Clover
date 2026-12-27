@@ -189,8 +189,21 @@ public final class CommonEvents {
             if (com.jetvalley.magiaclover.magic.king.KingForm.has(player.getUUID())) {
                 rate *= 0.5f;
             }
+            if (player.level().getBiome(player.blockPosition()).is(com.jetvalley.magiaclover.world.ArcaneForest.BIOME)) {
+                rate *= 1.5f;   // el Bosque Arcano rebosa de maná
+            }
             magic.mana = Math.min(max, magic.mana + max * rate);
             MagicManager.sync(player);
+        }
+    }
+
+    /** Con un hacha, el tronco arcano se desbasta. */
+    @SubscribeEvent
+    public static void onToolUse(net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent event) {
+        if (event.getToolAction() == net.minecraftforge.common.ToolActions.AXE_STRIP
+                && event.getState().is(com.jetvalley.magiaclover.registry.ModBlocks.ARCANE_LOG.get())) {
+            event.setFinalState(com.jetvalley.magiaclover.registry.ModBlocks.ARCANE_LOG_STRIPPED.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, event.getState().getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)));
         }
     }
 
@@ -220,6 +233,10 @@ public final class CommonEvents {
         if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player)) {
             MagicManager.addCharge(killer, MagicManager.CHARGE_PER_KILL);
             var km = MagicCapability.of(killer);
+            if (km.questStage == 1 && dead instanceof com.jetvalley.magiaclover.entity.CurseEntity
+                    && km.book == com.jetvalley.magiaclover.magic.BookType.REY_MALDITO.id) {
+                MagicManager.questProgress(killer, 0);
+            }
             if (km.questStage == 1 && km.drawn) {
                 MagicManager.questProgress(killer, 1);
                 if (km.book == com.jetvalley.magiaclover.magic.BookType.CUERVOS.id && killer.level().isNight()) {

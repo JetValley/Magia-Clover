@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "magiaclover:tronco_arcano",
+  "magiaclover:tronco_arcano_desbastado",
+  "magiaclover:tablones_arcanos",
+  "magiaclover:escalera_arcana",
+  "magiaclover:losa_arcana"
+ ]
+}

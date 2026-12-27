@@ -81,6 +81,9 @@ public final class ModEntities {
         }
     }
 
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.MageEntity>> MAGE = ENTITIES.register("mago",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.MageEntity>of(com.jetvalley.magiaclover.entity.MageEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).updateInterval(2).build("mago"));
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.CroupierEntity>> CROUPIER = ENTITIES.register("croupier",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.CroupierEntity>of(com.jetvalley.magiaclover.entity.CroupierEntity::new, MobCategory.MISC)
                     .sized(0.9f, 2.5f).clientTrackingRange(12).updateInterval(2).fireImmune().build("croupier"));

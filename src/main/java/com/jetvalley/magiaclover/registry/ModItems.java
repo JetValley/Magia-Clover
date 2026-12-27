@@ -56,6 +56,31 @@ public final class ModItems {
     public static final RegistryObject<Item> MAGIC_HOE = gear("magico_hoe",
             () -> new net.minecraft.world.item.HoeItem(com.jetvalley.magiaclover.item.MagicGear.TIER, -5, 0.0f, gearProps()));
 
+    // ---- v0.25: cambio de libro ----
+    public static final RegistryObject<Item> ARCANE_LOG_ITEM = ITEMS.register("tronco_arcano",
+            () -> new BlockItem(ModBlocks.ARCANE_LOG.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_LOG_STRIPPED_ITEM = ITEMS.register("tronco_arcano_desbastado",
+            () -> new BlockItem(ModBlocks.ARCANE_LOG_STRIPPED.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_PLANKS_ITEM = ITEMS.register("tablones_arcanos",
+            () -> new BlockItem(ModBlocks.ARCANE_PLANKS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_STAIRS_ITEM = ITEMS.register("escalera_arcana",
+            () -> new BlockItem(ModBlocks.ARCANE_STAIRS.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_SLAB_ITEM = ITEMS.register("losa_arcana",
+            () -> new BlockItem(ModBlocks.ARCANE_SLAB.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_LEAVES_ITEM = ITEMS.register("hojas_arcanas",
+            () -> new BlockItem(ModBlocks.ARCANE_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARCANE_SAPLING_ITEM = ITEMS.register("retono_arcano",
+            () -> new BlockItem(ModBlocks.ARCANE_SAPLING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MANA_FLOWER_ITEM = ITEMS.register("flor_de_mana",
+            () -> new BlockItem(ModBlocks.MANA_FLOWER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GLOW_MUSHROOM_ITEM = ITEMS.register("hongo_luminico",
+            () -> new BlockItem(ModBlocks.GLOW_MUSHROOM.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MANA_CRYSTAL_ITEM = ITEMS.register("cristal_de_mana",
+            () -> new BlockItem(ModBlocks.MANA_CRYSTAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MAGE_EGG = ITEMS.register("mago_huevo",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.jetvalley.magiaclover.registry.ModEntities.MAGE, 0x6B3FA0, 0xFFC857, new Item.Properties()));
+    public static final RegistryObject<Item> FORGET_INK = ITEMS.register("tinta_olvido", com.jetvalley.magiaclover.item.ForgetInkItem::new);
+
     // ---- v0.24: drops raros, catalizadores y armaduras de mazmorra ----
     private static RegistryObject<Item> simple(String id, net.minecraft.world.item.Rarity r, boolean foil) {
         return ITEMS.register(id, () -> new Item(new Item.Properties().rarity(r)) {

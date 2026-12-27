@@ -30,6 +30,18 @@ public final class ModTabs {
                         output.accept(ModItems.MAGIC_AXE.get());
                         output.accept(ModItems.MAGIC_SHOVEL.get());
                         output.accept(ModItems.MAGIC_HOE.get());
+                        output.accept(ModItems.FORGET_INK.get());
+                        output.accept(ModItems.MAGE_EGG.get());
+                        output.accept(ModItems.ARCANE_LOG_ITEM.get());
+                        output.accept(ModItems.ARCANE_LOG_STRIPPED_ITEM.get());
+                        output.accept(ModItems.ARCANE_PLANKS_ITEM.get());
+                        output.accept(ModItems.ARCANE_STAIRS_ITEM.get());
+                        output.accept(ModItems.ARCANE_SLAB_ITEM.get());
+                        output.accept(ModItems.ARCANE_LEAVES_ITEM.get());
+                        output.accept(ModItems.ARCANE_SAPLING_ITEM.get());
+                        output.accept(ModItems.MANA_FLOWER_ITEM.get());
+                        output.accept(ModItems.GLOW_MUSHROOM_ITEM.get());
+                        output.accept(ModItems.MANA_CRYSTAL_ITEM.get());
                         output.accept(ModItems.SAP_CORE.get());
                         output.accept(ModItems.CULT_EYE.get());
                         output.accept(ModItems.THUNDER_CRYSTAL.get());

@@ -29,5 +29,9 @@ public class MagiaClover {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(() -> {
+            // El Bosque Arcano sustituye a una parte de los bosques normales (peso 4 frente a 10 del mundo normal)
+            terrablender.api.Regions.register(new com.jetvalley.magiaclover.world.ArcaneRegion(4));
+        });
     }
 }

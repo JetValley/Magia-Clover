@@ -1,0 +1,17 @@
+{
+ "feature": "magiaclover:arbol_arcano_curvo",
+ "placement": [
+  {
+   "type": "minecraft:block_predicate_filter",
+   "predicate": {
+    "type": "minecraft:would_survive",
+    "state": {
+     "Name": "magiaclover:retono_arcano",
+     "Properties": {
+      "stage": "0"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "magiaclover:block/losa_arcana"
+  },
+  "type=top": {
+   "model": "magiaclover:block/losa_arcana_top"
+  },
+  "type=double": {
+   "model": "magiaclover:block/tablones_arcanos"
+  }
+ }
+}

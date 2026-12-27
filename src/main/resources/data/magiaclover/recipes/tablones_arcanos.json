@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "group": "planks",
+ "ingredients": [
+  {
+   "tag": "magiaclover:troncos_arcanos"
+  }
+ ],
+ "result": {
+  "item": "magiaclover:tablones_arcanos",
+  "count": 4
+ }
+}

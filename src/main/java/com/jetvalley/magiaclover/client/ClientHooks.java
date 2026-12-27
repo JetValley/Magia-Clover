@@ -7,6 +7,10 @@ public final class ClientHooks {
         com.jetvalley.magiaclover.client.render.AltarAnimations.start(packet);
     }
 
+    public static void openCompass(int current) {
+        Minecraft.getInstance().setScreen(new CompassScreen(current));
+    }
+
     public static void setPublicBook(com.jetvalley.magiaclover.network.PublicBookPacket packet) {
         ClientBooks.set(packet);
     }

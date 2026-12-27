@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "magiaclover:block/tablones_arcanos",
+  "top": "magiaclover:block/tablones_arcanos",
+  "side": "magiaclover:block/tablones_arcanos"
+ }
+}

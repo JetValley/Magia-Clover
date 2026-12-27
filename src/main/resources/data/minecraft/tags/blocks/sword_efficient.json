@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "magiaclover:hojas_arcanas",
+  "magiaclover:retono_arcano",
+  "magiaclover:flor_de_mana",
+  "magiaclover:hongo_luminico"
+ ]
+}

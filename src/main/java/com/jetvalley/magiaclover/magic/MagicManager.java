@@ -242,6 +242,11 @@ public final class MagicManager {
 
     // ---------------- Misión de ascenso 3 -> 4 hojas ----------------
     public static final int QUEST_A = 40;
+
+    /** Meta del objetivo A según el libro: los Jackpots son raros y las maldiciones solo salen en ciertos lugares. */
+    public static int goalA(BookType type) {
+        return type == BookType.BARAJA ? 8 : type == BookType.REY_MALDITO ? 25 : QUEST_A;
+    }
     public static final int QUEST_B = 30;
 
     public static String questNameA(BookType type) {
@@ -269,7 +274,7 @@ public final class MagicManager {
         BookType type = magic.bookType();
         player.sendSystemMessage(Component.literal("☘ Tu grimorio vibra: has dominado todo su árbol. Misión de ascenso:")
                 .withStyle(ChatFormatting.GOLD));
-        player.sendSystemMessage(Component.literal(" · " + questNameA(type) + ": 0/" + QUEST_A).withStyle(ChatFormatting.YELLOW));
+        player.sendSystemMessage(Component.literal(" · " + questNameA(type) + ": 0/" + goalA(type)).withStyle(ChatFormatting.YELLOW));
         player.sendSystemMessage(Component.literal(" · " + questNameB(type) + ": 0/" + QUEST_B).withStyle(ChatFormatting.YELLOW));
         player.sendSystemMessage(Component.literal(" Al terminar, vuelve al altar.").withStyle(ChatFormatting.GRAY));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
@@ -283,7 +288,7 @@ public final class MagicManager {
         if (magic.questStage != 1) {
             return;
         }
-        if (which == 0 && magic.questA < QUEST_A) {
+        if (which == 0 && magic.questA < goalA(magic.bookType())) {
             magic.questA++;
         } else if (which == 1 && magic.questB < QUEST_B) {
             magic.questB++;
@@ -292,10 +297,10 @@ public final class MagicManager {
         }
         BookType type = magic.bookType();
         int cur = which == 0 ? magic.questA : magic.questB;
-        int max = which == 0 ? QUEST_A : QUEST_B;
+        int max = which == 0 ? goalA(type) : QUEST_B;
         String name = which == 0 ? questNameA(type) : questNameB(type);
         player.displayClientMessage(Component.literal("☘ " + name + ": " + cur + "/" + max).withStyle(ChatFormatting.YELLOW), true);
-        if (magic.questA >= QUEST_A && magic.questB >= QUEST_B) {
+        if (magic.questA >= goalA(type) && magic.questB >= QUEST_B) {
             magic.questStage = 2;
             player.sendSystemMessage(Component.literal("☘ ¡Misión cumplida! Vuelve al altar para ascender tu grimorio.")
                     .withStyle(ChatFormatting.GOLD));
@@ -467,6 +472,11 @@ public final class MagicManager {
         PlayerMagic magic = MagicCapability.of(player);
         ServerLevel level = player.serverLevel();
 
+        if (player.getMainHandItem().is(ModItems.FORGET_INK.get())) {
+            inkUse(player, altar, magic);
+            return;
+        }
+
         if (EvolutionRitual.interact(player, altar, magic)) {
             return;
         }
@@ -474,7 +484,7 @@ public final class MagicManager {
             if (magic.questStage == 2) {
                 startAscension(player, altar);
             } else {
-                player.displayClientMessage(Component.literal("☘ Misión: " + questNameA(magic.bookType()) + " " + magic.questA + "/" + QUEST_A
+                player.displayClientMessage(Component.literal("☘ Misión: " + questNameA(magic.bookType()) + " " + magic.questA + "/" + goalA(magic.bookType())
                         + " · " + questNameB(magic.bookType()) + " " + magic.questB + "/" + QUEST_B), true);
             }
             return;
@@ -534,6 +544,176 @@ public final class MagicManager {
                 }
             }
         });
+    }
+
+
+    // ---- v0.25: Tinta del Olvido (cambiar de libro; el anterior queda dormido con su progreso) ----
+    private static final java.util.Map<UUID, Integer> INK_SEL = new HashMap<>();
+    /** Espera entre cambios de libro: 10 minutos de juego. */
+    public static final int INK_COOLDOWN_TICKS = 12000;
+
+    private static java.util.List<Integer> dormantIds(PlayerMagic magic) {
+        return new java.util.ArrayList<>(magic.dormant.keySet());
+    }
+
+    private static String dormantLabel(PlayerMagic magic, int bookId) {
+        net.minecraft.nbt.CompoundTag t = magic.dormant.get(bookId);
+        BookType bt = BookType.byId(bookId);
+        if (t == null || bt == null) {
+            return "?";
+        }
+        return bt.key + " · nivel " + Math.max(1, t.getInt("level")) + " · " + t.getInt("leaves") + " hojas"
+                + (t.getBoolean("evolved") ? " · evolucionado" : "");
+    }
+
+    private static void removeAll(ServerPlayer p, net.minecraft.world.item.Item item) {
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(p).resolve().ifPresent(h -> h.getCurios().values().forEach(sh -> {
+            var st = sh.getStacks();
+            for (int i = 0; i < st.getSlots(); i++) {
+                if (st.getStackInSlot(i).is(item)) {
+                    st.setStackInSlot(i, ItemStack.EMPTY);
+                }
+            }
+        }));
+        for (var list : java.util.List.of(p.getInventory().items, p.getInventory().offhand)) {
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).is(item)) {
+                    list.set(i, ItemStack.EMPTY);
+                }
+            }
+        }
+    }
+
+    /** Shift + clic con la tinta en el altar: recorre las opciones (0 = libro nuevo al azar, luego los dormidos). */
+    public static void inkCycle(ServerPlayer player) {
+        PlayerMagic magic = MagicCapability.of(player);
+        java.util.List<Integer> ids = dormantIds(magic);
+        if (ids.isEmpty()) {
+            player.displayClientMessage(Component.literal("✦ No tienes libros dormidos. Clic derecho: un libro nuevo al azar.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            return;
+        }
+        int sel = (INK_SEL.getOrDefault(player.getUUID(), 0) + 1) % (ids.size() + 1);
+        INK_SEL.put(player.getUUID(), sel);
+        if (sel == 0) {
+            player.displayClientMessage(Component.literal("✦ Libro nuevo al azar · clic derecho para usar la tinta").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        } else {
+            player.displayClientMessage(Component.literal("✦ Libro dormido " + sel + "/" + ids.size() + ": " + dormantLabel(magic, ids.get(sel - 1))
+                    + " · clic derecho para despertarlo").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        }
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.2f);
+    }
+
+    private static void inkUse(ServerPlayer player, BlockPos altar, PlayerMagic magic) {
+        ServerLevel level = player.serverLevel();
+        if (!magic.hasBook()) {
+            player.displayClientMessage(Component.literal("Todavía no tienes libro: el altar te elegirá a ti, sin tinta."), true);
+            return;
+        }
+        if (!hasGrimoire(player)) {
+            player.displayClientMessage(Component.literal("Lleva tu grimorio contigo para dormirlo."), true);
+            return;
+        }
+        long now = player.server.overworld().getGameTime();
+        if (now < magic.swapUntil && !player.getAbilities().instabuild) {
+            long secs = (magic.swapUntil - now + 19) / 20;
+            player.displayClientMessage(Component.literal("Tu libro aún está asentándose: espera " + (secs / 60) + " min " + (secs % 60) + " s.").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        int shelves = countShelfPoints(level, altar);
+        if (shelves < SHELF_POINTS_REQUIRED) {
+            player.displayClientMessage(Component.literal("Los libros no despiertan: faltan estanterías (" + shelves + "/" + SHELF_POINTS_REQUIRED + ")."), true);
+            return;
+        }
+        if (!ALTAR_BUSY.add(player.getUUID())) {
+            player.displayClientMessage(Component.literal("Los libros todavía te están eligiendo..."), true);
+            return;
+        }
+        java.util.List<Integer> ids = dormantIds(magic);
+        int sel = INK_SEL.getOrDefault(player.getUUID(), 0);
+        final int wakeId = sel >= 1 && sel <= ids.size() ? ids.get(sel - 1) : -1;
+        final BookType type;
+        final int leaves;
+        if (wakeId >= 0) {
+            type = BookType.byId(wakeId);
+            leaves = Math.max(3, magic.dormant.get(wakeId).getInt("leaves"));
+        } else {
+            BookType[] pool = java.util.Arrays.stream(BookType.values())
+                    .filter(BookType::atAltar)
+                    .filter(b -> b.id != magic.book && !magic.dormant.containsKey(b.id))
+                    .toArray(BookType[]::new);
+            if (pool.length == 0) {
+                ALTAR_BUSY.remove(player.getUUID());
+                player.displayClientMessage(Component.literal("Ya conoces todos los libros del altar. Shift + clic con la tinta para despertar uno dormido."), true);
+                return;
+            }
+            type = pool[level.random.nextInt(pool.length)];
+            leaves = 3;
+        }
+        final int fromBook = magic.book;
+        ModNetwork.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
+                        altar.getX() + 0.5, altar.getY() + 0.5, altar.getZ() + 0.5, 96.0, level.dimension())),
+                new AltarAnimPacket(altar, player.getUUID(), type.id, leaves, level.random.nextLong(), findShelves(level, altar)));
+        level.playSound(null, altar, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.5f, 0.5f);
+        player.sendSystemMessage(Component.literal("✦ La tinta se derrama sobre el grimorio... tu libro se duerme.").withStyle(ChatFormatting.LIGHT_PURPLE));
+
+        final Vec3 center = Vec3.atCenterOf(altar);
+        ZoneManager.add(level, () -> center, ALTAR_ANIM_TICKS + 5, (lv, pos, age) -> {
+            if (age == 138 && leaves == 4 && !player.isRemoved()) {
+                LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(lv);
+                if (bolt != null) {
+                    bolt.moveTo(player.getX(), player.getY(), player.getZ());
+                    bolt.setVisualOnly(true);
+                    lv.addFreshEntity(bolt);
+                }
+            }
+            if (age == ALTAR_ANIM_TICKS) {
+                ALTAR_BUSY.remove(player.getUUID());
+                finishInk(player, type, leaves, wakeId, fromBook);
+            }
+        });
+    }
+
+    private static void finishInk(ServerPlayer player, BookType type, int leaves, int wakeId, int fromBook) {
+        PlayerMagic magic = MagicCapability.of(player);
+        ItemStack ink = player.getMainHandItem();
+        if (player.isRemoved() || !magic.hasBook() || magic.book != fromBook || !ink.is(ModItems.FORGET_INK.get())) {
+            return;
+        }
+        if (!player.getAbilities().instabuild) {
+            ink.shrink(1);
+        }
+        ServerLevel level = player.serverLevel();
+        removeAll(player, ModItems.GRIMOIRE.get());
+        removeAll(player, ModItems.BROOM.get());
+        magic.drawn = false;
+        if (wakeId >= 0) {
+            magic.swapToDormant(wakeId);
+            ItemStack book = GrimoireItem.make(type, magic.leaves);
+            if (magic.evolved) {
+                book.getOrCreateTag().putBoolean("evolved", true);
+            }
+            giveItem(player, book);
+            if (magic.broomLearned) {
+                giveItem(player, new ItemStack(ModItems.BROOM.get()));
+            }
+        } else {
+            magic.dormant.put(fromBook, magic.sleepSnapshot());
+            giveBook(player, type, leaves);
+        }
+        magic.swapUntil = player.server.overworld().getGameTime() + INK_COOLDOWN_TICKS;
+        INK_SEL.remove(player.getUUID());
+        level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
+        level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.5, player.getZ(), 60, 0.6, 0.8, 0.6, 0.5);
+        level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.2, player.getZ(), 40, 0.5, 0.7, 0.5, 0.1);
+        player.server.getPlayerList().broadcastSystemMessage(Component.literal("✦ ")
+                .append(player.getDisplayName())
+                .append(Component.literal(wakeId >= 0 ? " despertó su grimorio dormido: " : " dejó dormir su grimorio y recibió: "))
+                .append(type.displayName())
+                .withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        player.sendSystemMessage(Component.literal(wakeId >= 0
+                ? "Tu libro despierta con todo su progreso. El anterior queda dormido en el altar."
+                : "Tu grimorio anterior queda dormido con todo su progreso. Puedes despertarlo con otra tinta.").withStyle(ChatFormatting.YELLOW));
+        sync(player);
     }
 
     private static void finishAltar(ServerPlayer player, BookType type, int leaves) {

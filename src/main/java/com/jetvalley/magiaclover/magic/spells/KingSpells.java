@@ -757,7 +757,11 @@ public final class KingSpells {
         final boolean cal = cal(p);
         final ServerLevel level = p.serverLevel();
         final double R = cal ? 55 : 45;
-        final float dps = cal ? 7f : 6f;
+        // daño total por enemigo comparable al de la ultimate de Godspeed (~477): Shrine ~430 (deja a un Warden con poca vida),
+        // Calamity ~525 (un poco más). 75 % en cortes constantes durante 20 s y 25 % en el tajo final del santuario.
+        final float totalDmg = cal ? 525f : 430f;
+        final float tickDmg = totalDmg * 0.75f / 40f;
+        final float finalDmg = totalDmg * 0.25f;
         final Vec3 c = p.position();
         Vec3 look = p.getLookAngle();
         Vec3 back = new Vec3(-look.x, 0, -look.z);
@@ -835,8 +839,16 @@ public final class KingSpells {
                 if (tt % 10 == 0) {
                     for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(R),
                             e -> e != p && MagicUtil.canHurt(e, p) && e.position().distanceTo(c) <= R)) {
-                        hurt(p, e, dps / 2f);
+                        hurt(p, e, tickDmg);
                         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2, false, false));
+                    }
+                }
+                if (tt == 400) {
+                    sound(level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 4f, 0.5f);
+                    fx(level, c, KingFxPacket.SLASH, c.add(0, 4, 0), Vec3.ZERO, 0f, 16f, 8, cal ? 1 : 0);
+                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(R),
+                            e -> e != p && MagicUtil.canHurt(e, p) && e.position().distanceTo(c) <= R)) {
+                        hurt(p, e, finalDmg);
                     }
                 }
                 if (destroy && tt <= 360 && idx[0] < total) {

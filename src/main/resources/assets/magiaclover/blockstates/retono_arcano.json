@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "stage=0": {
+   "model": "magiaclover:block/retono_arcano"
+  },
+  "stage=1": {
+   "model": "magiaclover:block/retono_arcano"
+  }
+ }
+}

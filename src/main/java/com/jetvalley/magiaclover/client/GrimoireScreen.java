@@ -222,7 +222,7 @@ public class GrimoireScreen extends Screen {
         graphics.drawString(this.font, (int) magic.mana + "/" + magic.maxMana(), bx + 126, by - 1, 0xFF9AD4FF, false);
         if (magic.questStage == 1 || magic.questStage == 2) {
             String q = magic.questStage == 2 ? "☘ Misión lista: ve al altar"
-                    : "☘ Misión " + magic.questA + "/" + com.jetvalley.magiaclover.magic.MagicManager.QUEST_A
+                    : "☘ Misión " + magic.questA + "/" + com.jetvalley.magiaclover.magic.MagicManager.goalA(magic.bookType())
                     + " · " + magic.questB + "/" + com.jetvalley.magiaclover.magic.MagicManager.QUEST_B;
             graphics.drawString(this.font, q, px + PANEL_W - 12 - this.font.width(q), by - 1,
                     magic.questStage == 2 ? 0xFFFFD34D : 0xFFB6E36B, true);

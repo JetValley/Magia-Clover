@@ -1,6 +1,6 @@
 {
-  "replace": false,
-  "values": [
-    "magiaclover:altar_grimorios"
-  ]
+ "replace": false,
+ "values": [
+  "magiaclover:cristal_de_mana"
+ ]
 }

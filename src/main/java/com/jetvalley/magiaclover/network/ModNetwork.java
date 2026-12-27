@@ -110,6 +110,11 @@ public final class ModNetwork {
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();
+        CHANNEL.messageBuilder(CompassPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(buf -> new CompassPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
         CHANNEL.messageBuilder(CasinoStatePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(buf -> new CasinoStatePacket(buf))
                 .encoder((msg, buf) -> msg.encode(buf))

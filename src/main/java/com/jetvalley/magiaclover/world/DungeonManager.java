@@ -1325,24 +1325,34 @@ public final class DungeonManager {
         return new Candidate(new BlockPos(x, 0, z), th, key);
     }
 
+    public static final String[] THEME_NAMES = {"§aJardín Corrupto", "§5Catedral de la Noche Larga", "§bCircuito Relámpago", "§dShinjuku", "§cCasino Carmesí"};
+
     public static Candidate nearestRuin(ServerLevel ow, BlockPos from) {
+        return nearestRuin(ow, from, -1);
+    }
+
+    /** Ruina más cercana; theme -1 = cualquiera. Con un tema concreto se busca más lejos (hasta ~3000 bloques). */
+    public static Candidate nearestRuin(ServerLevel ow, BlockPos from, int theme) {
         DungeonData d = DungeonData.get(ow.getServer());
         Candidate best = null;
         double bd = Double.MAX_VALUE;
         for (DungeonData.Ruin r : d.ruins) {
+            if (theme >= 0 && r.theme != theme) {
+                continue;
+            }
             double dd = r.pos.distSqr(from);
             if (dd < bd) {
                 bd = dd;
                 best = new Candidate(r.pos, r.theme, 0);
             }
         }
+        int span = theme >= 0 ? 8 : 3;
         int rx0 = Math.floorDiv(from.getX(), REGION), rz0 = Math.floorDiv(from.getZ(), REGION);
-        for (int rx = rx0 - 3; rx <= rx0 + 3; rx++) {
-            for (int rz = rz0 - 3; rz <= rz0 + 3; rz++) {
+        for (int rx = rx0 - span; rx <= rx0 + span; rx++) {
+            for (int rz = rz0 - span; rz <= rz0 + span; rz++) {
                 Candidate c = candidate(ow, rx, rz);
-                if (c != null && !d.processedRegions.contains(c.key())) {
+                if (c != null && !d.processedRegions.contains(c.key()) && (theme < 0 || c.theme() == theme)) {
                     double dd = c.pos().distSqr(new BlockPos(from.getX(), 0, from.getZ()));
-                    double base = bd == Double.MAX_VALUE ? bd : bd;
                     if (dd < bd) {
                         bd = dd;
                         best = c;

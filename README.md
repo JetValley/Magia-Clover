@@ -14,6 +14,45 @@ Todo grimorio nuevo debe incluir:
 5. Drops especiales de la mazmorra y crafteo de su catalizador con esos drops.
 6. Set de armadura del grimorio (modelo 3D, textura y sprites propios; se forja en el altar con el catalizador).
 
+Los magos errantes aparecen con cualquier grimorio nuevo automáticamente (túnica teñida con el color del libro y ataques genéricos); solo si se quiere mejorar, se añaden sus texturas y ataques a medida.
+
+## Novedades de la v0.28.0
+
+- **Bosque Arcano (bioma mágico):** un bosque de ensueño que sustituye a una parte de los bosques normales del mundo (vía TerraBlender). Árboles morados de tres formas (altos, curvos y bifurcados) con troncos de vetas luminosas, hojas que brillan y sueltan motas de luz, hierba y agua de otro color, niebla lila y esporas en el aire.
+- **Flora propia:** Flor de Maná (brilla y suelta chispas), Hongo Lumínico (hongo azul que ilumina el suelo) y Cristal de Maná (racimo translúcido; al picarlo da 2-4 fragmentos de amatista, o él mismo con toque de seda: una fuente nueva de amatista para la brújula y la Tinta del Olvido).
+- **Madera arcana:** tronco (se desbasta con hacha), tablones, escalera, losa, hojas y retoño (crece con el tiempo o con harina de hueso). Las hojas pueden soltar retoños, palos y, rara vez, amatista.
+- **El maná fluye mejor aquí:** dentro del bosque recuperas maná un 50 % más rápido. Los magos errantes aparecen con más frecuencia en este bioma. Hay maldiciones, minas y portales rotos como en cualquier bosque.
+- **Dependencia nueva:** hay que instalar **TerraBlender 1.20.1 (3.0.1.7 o superior)** en la carpeta mods junto al jar, tú y todos tus amigos. Los mundos que ya existen reciben el bioma solo en las zonas nuevas que generes.
+- Probar: `/locate biome magiaclover:bosque_arcano`. Los assets se generan con `tools/gen_arcane_forest.py`.
+
+## Novedades de la v0.27.0
+
+- **Magos errantes:** un mago como tú, con túnica, sombrero de pico y capa en 3D, camina por cualquier bioma del mundo exterior (de forma rara) con un grimorio al azar. Hay un solo mob y en cada aparición se sortea el libro entre todos los que existan y el nivel: **Aprendiz** (64 %), **Mago** (26 %), **Mago Avanzado** (8 %) y **Archimago** (2 %). Cuanto más fuerte, más raro, más vida, más daño, ataques más seguidos y más probabilidad de volar en escoba (5 / 20 / 40 / 50 %).
+- **Cómo te detectan:** sienten el maná. Te atacan si llevas el grimorio sacado, si te acercas a menos de 10 bloques o si los golpeas. No atacan a jugadores en creativo.
+- **Ataques por libro:** cada libro trae 3 ataques firma (Plantas: Cañón de Flor, Látigo de Vides, Zarzas; Cuervos: Plumas Afiladas, Bandada, Peste Negra; Godspeed: Estampida, Rayo Cinético, Estela; Rey Maldito: Corte, Flecha de Fuego, Telaraña; Baraja: Dado, Lluvia de Cartas, Ruleta). Los avanzados y archimagos usan más de uno.
+- **Archimago:** aviso en pantalla al detectarte, aura del color de su libro y, por debajo del 50 % de vida, **la ultimate de su libro** (más ligera que la tuya y sin destruir terreno). Suelta más páginas antiguas, experiencia y a veces Tinta del Olvido.
+- **Libros nuevos sin trabajo extra:** si un libro nuevo no tiene texturas ni ataques propios, el mago usa una túnica, sombrero y capa teñidos con el color del libro (`BookType.color`) y ataques genéricos (proyectil, rayo, explosión con aviso y una ultimate genérica). Las texturas y ataques a medida son una mejora opcional (`textures/entity/mage/skin_<libro>_<nivel>.png`, `gear_...`, `glow_...`; script en `tools` del proyecto). Prueba del modo automático: `-Dmagiaclover.genericMage=baraja,rey_maldito`.
+- **Huevo de generación** del Mago errante en la pestaña creativa. Para probar: `/summon magiaclover:mago ~ ~ ~ {Tier:3,Book:2,Broom:1b}` (Tier 0-3, Book 1-5).
+
+## Novedades de la v0.26.0
+
+- **Misión de ascenso arreglada:** el objetivo A de Rey Maldito (maldiciones exorcizadas, meta 25) y de Baraja del Bufón (Jackpots, meta 8) ahora cuenta de verdad. Antes no sumaba nada.
+- **Ruinas de entrada propias:** Shinjuku (templo con torii rojos, tejado de pizarra, aguja maldita y dos maldiciones de guardia) y Casino Carmesí (marquesina dorada con cartel de rombo y pica, suelo de tablero, dados gigantes y cintas).
+- **Brújula de Ruinas con menú:** clic derecho abre un menú para elegir qué ruina buscar (cualquiera o una de las 5 mazmorras, hasta ~3000 bloques). Shift + clic derecho busca la última elegida. La brújula se craftea sin forma con una brújula, un fragmento de amatista y una página antigua.
+- **Nuevos nombres:** el grimorio de Plantas ahora es "Corona del Bosque Eterno" y el de Cuervos "Réquiem de Medianoche".
+
+## Novedades de la v0.25.1
+
+- **Santuario Malevolente (ultimate del Rey Maldito)** rebalanceado a un daño total parecido al del Torbellino de Godspeed (~477 por enemigo): Shrine ~430 (un Warden de 500 de vida queda con poca) y Calamity ~525 (un poco más que Godspeed). 75 % en cortes constantes durante 20 s y 25 % en un tajo final.
+
+## Novedades de la v0.25.0
+
+- **Tinta del Olvido** (`tinta_olvido`): receta sin forma con 2 páginas antiguas, 1 tinta luminosa, 1 perla de ender y 1 fragmento de amatista.
+- Clic derecho con la tinta en el altar: tu libro actual **queda dormido** con todo su progreso (nivel, hojas, hechizos, evolución, escoba, misiones) y el altar sortea un libro **nuevo** que aún no tengas (siempre de 3 hojas).
+- **Shift + clic derecho** con la tinta: recorre las opciones (libro nuevo al azar o cada libro dormido); luego clic derecho para despertar el elegido, con su progreso intacto.
+- Espera de 10 minutos de juego entre cambios (en creativo no hay espera). Hacen falta las mismas estanterías que para el primer libro.
+- Los libros dormidos se guardan con el jugador y sobreviven a la muerte. `/magiaclover reiniciar` los borra.
+
 ## Novedades de la v0.24.0 — catalizadores y armaduras de mazmorra
 
 - **Drops raros por mazmorra:** Núcleo de Savia (Espora/Brote del bosque), Ojo del Cultista (Cultistas y Cuervos), Cristal de Trueno (Corredores y Chispas de Godspeed), Fragmento Maldito (maldiciones temidas y élite de Shinjuku) y Ficha Marcada (Mammón y el botín del Casino). Los mini-jefes de cada mazmorra los sueltan con mucha más probabilidad.

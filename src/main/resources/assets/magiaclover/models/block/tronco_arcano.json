@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "magiaclover:block/tronco_arcano_top",
+  "side": "magiaclover:block/tronco_arcano"
+ }
+}

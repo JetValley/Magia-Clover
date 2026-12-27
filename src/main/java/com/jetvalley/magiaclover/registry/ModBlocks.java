@@ -58,6 +58,122 @@ public final class ModBlocks {
                     .noOcclusion()
                     .sound(SoundType.METAL)));
 
+    // ------------------------------------------------------------------ Bosque Arcano
+    private static boolean never(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter g, net.minecraft.core.BlockPos p) {
+        return false;
+    }
+
+    private static BlockBehaviour.Properties wood(float strength) {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(strength, 3.0f).sound(SoundType.WOOD).ignitedByLava();
+    }
+
+    public static final RegistryObject<Block> ARCANE_LOG = BLOCKS.register("tronco_arcano",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(wood(2.0f)) {
+                @Override
+                public boolean isFlammable(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return true;
+                }
+
+                @Override
+                public int getFlammability(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 5;
+                }
+
+                @Override
+                public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 5;
+                }
+            });
+    public static final RegistryObject<Block> ARCANE_LOG_STRIPPED = BLOCKS.register("tronco_arcano_desbastado",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(wood(2.0f)) {
+                @Override
+                public boolean isFlammable(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return true;
+                }
+
+                @Override
+                public int getFlammability(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 5;
+                }
+
+                @Override
+                public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 5;
+                }
+            });
+    public static final RegistryObject<Block> ARCANE_PLANKS = BLOCKS.register("tablones_arcanos",
+            () -> new Block(wood(2.0f)) {
+                @Override
+                public boolean isFlammable(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return true;
+                }
+
+                @Override
+                public int getFlammability(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 5;
+                }
+
+                @Override
+                public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 20;
+                }
+            });
+    public static final RegistryObject<Block> ARCANE_STAIRS = BLOCKS.register("escalera_arcana",
+            () -> new net.minecraft.world.level.block.StairBlock(() -> ARCANE_PLANKS.get().defaultBlockState(), wood(2.0f)) {
+                @Override
+                public boolean isFlammable(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return true;
+                }
+
+                @Override
+                public int getFlammability(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 5;
+                }
+
+                @Override
+                public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 20;
+                }
+            });
+    public static final RegistryObject<Block> ARCANE_SLAB = BLOCKS.register("losa_arcana",
+            () -> new net.minecraft.world.level.block.SlabBlock(wood(2.0f)) {
+                @Override
+                public boolean isFlammable(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return true;
+                }
+
+                @Override
+                public int getFlammability(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 5;
+                }
+
+                @Override
+                public int getFireSpreadSpeed(net.minecraft.world.level.block.state.BlockState st, net.minecraft.world.level.BlockGetter lv, net.minecraft.core.BlockPos ps, net.minecraft.core.Direction d) {
+                    return 20;
+                }
+            });
+    public static final RegistryObject<Block> ARCANE_LEAVES = BLOCKS.register("hojas_arcanas",
+            () -> new com.jetvalley.magiaclover.block.ArcaneLeavesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
+                    .strength(0.2f).randomTicks().sound(SoundType.AZALEA_LEAVES).noOcclusion().ignitedByLava()
+                    .isValidSpawn((s, g, p, t) -> false).isSuffocating(ModBlocks::never).isViewBlocking(ModBlocks::never)
+                    .lightLevel(s -> 4).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Block> ARCANE_SAPLING = BLOCKS.register("retono_arcano",
+            () -> new net.minecraft.world.level.block.SaplingBlock(new com.jetvalley.magiaclover.world.ArcaneTreeGrower(),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().randomTicks().instabreak()
+                            .sound(SoundType.GRASS).lightLevel(s -> 3).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Block> MANA_FLOWER = BLOCKS.register("flor_de_mana",
+            () -> new com.jetvalley.magiaclover.block.ManaFlowerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .noCollission().instabreak().sound(SoundType.GRASS).lightLevel(s -> 9)
+                    .offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Block> GLOW_MUSHROOM = BLOCKS.register("hongo_luminico",
+            () -> new com.jetvalley.magiaclover.block.ArcaneMushroomBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .noCollission().instabreak().sound(SoundType.FUNGUS).lightLevel(s -> 8)
+                    .offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Block> MANA_CRYSTAL = BLOCKS.register("cristal_de_mana",
+            () -> new com.jetvalley.magiaclover.block.ManaCrystalBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
+                    .strength(1.0f).sound(SoundType.AMETHYST_CLUSTER).noOcclusion().lightLevel(s -> 11)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
     private ModBlocks() {
     }
 }

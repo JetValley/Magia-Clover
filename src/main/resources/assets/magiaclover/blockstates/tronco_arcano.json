@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "magiaclover:block/tronco_arcano"
+  },
+  "axis=z": {
+   "model": "magiaclover:block/tronco_arcano_horizontal",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "magiaclover:block/tronco_arcano_horizontal",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

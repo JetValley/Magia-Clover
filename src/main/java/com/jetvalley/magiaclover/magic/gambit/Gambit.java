@@ -158,6 +158,7 @@ public final class Gambit {
         if (v == 6) {
             m.chips += com ? 10 : 5;
             MagicManager.addSecretProgress(p, BookType.BARAJA, 1);
+            MagicManager.questProgress(p, 0);
         }
         String name = switch (r.tier()) {
             case PIFIA -> "\u00A77Pifia";

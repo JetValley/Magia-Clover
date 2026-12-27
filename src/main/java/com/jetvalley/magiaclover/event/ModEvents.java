@@ -16,6 +16,12 @@ public final class ModEvents {
 
     @SubscribeEvent
     public static void spawnPlacements(net.minecraftforge.event.entity.SpawnPlacementRegisterEvent event) {
+        // los magos errantes salen de día o de noche en la superficie del mundo exterior, y de forma rara
+        event.register(com.jetvalley.magiaclover.registry.ModEntities.MAGE.get(), net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (ty, lv, reason, pos, rnd) -> lv.getLevel().dimension() == net.minecraft.world.level.Level.OVERWORLD
+                        && lv.canSeeSky(pos) && rnd.nextInt(3) == 0,
+                net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation.REPLACE);
         for (var s : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
             for (var t : com.jetvalley.magiaclover.entity.CurseEntity.Tier.values()) {
                 var type = com.jetvalley.magiaclover.registry.ModEntities.CURSES.get(com.jetvalley.magiaclover.registry.ModEntities.curseName(s, t)).get();
@@ -40,6 +46,7 @@ public final class ModEvents {
             event.put(com.jetvalley.magiaclover.registry.ModEntities.SHIN.get(k).get(), com.jetvalley.magiaclover.entity.ShinBossEntity.attributes(k).build());
         }
         event.put(com.jetvalley.magiaclover.registry.ModEntities.MAMMON.get(), com.jetvalley.magiaclover.entity.CasinoBossEntity.attributes().build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.MAGE.get(), com.jetvalley.magiaclover.entity.MageEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.CROUPIER.get(), com.jetvalley.magiaclover.entity.CroupierEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.CARD_SOLDIER.get(),
                 com.jetvalley.magiaclover.entity.CardSoldierEntity.attributes().build());

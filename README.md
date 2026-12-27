@@ -16,6 +16,10 @@ Todo grimorio nuevo debe incluir:
 
 Los magos errantes aparecen con cualquier grimorio nuevo automáticamente (túnica teñida con el color del libro y ataques genéricos); solo si se quiere mejorar, se añaden sus texturas y ataques a medida.
 
+## Novedades de la v0.30.1
+
+- Arreglo: el guardarropa de escobas se ve completo en pantallas pequeñas o con escala de interfaz grande (margen mínimo y descripciones más cortas). Comprobado en juego: los cosméticos se conservan al morir.
+
 ## Novedades de la v0.30.0 — guardarropa de escobas
 
 Las escobas ahora se pueden personalizar con **escobas distintas y estelas**, y todo se consigue **solo en tienda** (nunca como drop de mobs, jefes ni cofres).

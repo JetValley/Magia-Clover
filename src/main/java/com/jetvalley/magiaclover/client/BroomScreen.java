@@ -32,7 +32,7 @@ public class BroomScreen extends Screen {
     }
 
     private int left() {
-        return this.width / 2 - 200;
+        return Math.max(20, this.width / 2 - 200);
     }
 
     private int top() {

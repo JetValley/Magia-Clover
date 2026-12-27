@@ -20,8 +20,8 @@ public final class BroomCosmetics {
     public static final Entry[] STYLES = {
             new Entry("clasica", "Del grimorio", "La escoba de siempre, con los detalles de tu libro.", 0, 0xC8A06A),
             new Entry("rosa", "Algodón de Azúcar", "Mango rosa con corazones, lazos y paja de nube.", 24, 0xFF8FC4),
-            new Entry("moto", "Corcel de Maná", "Escoba motera: chasis, manubrio, aros de maná y escapes.", 32, 0x38E8FF),
-            new Entry("osario", "Osario", "Mango de hueso con calaveras y una llama espectral verde.", 28, 0xB6F5C0),
+            new Entry("moto", "Corcel de Maná", "Moto: chasis, manubrio, aros de maná y escapes.", 32, 0x38E8FF),
+            new Entry("osario", "Osario", "Mango de hueso, calaveras y llama espectral.", 28, 0xB6F5C0),
             new Entry("cristal", "Escarcha de Cristal", "Cristales de hielo alrededor de un mango de zafiro.", 30, 0x9BE3FF),
             new Entry("realeza", "Realeza Dorada", "Oro, gemas y una corona de plumas en la punta.", 36, 0xFFD34D)};
 

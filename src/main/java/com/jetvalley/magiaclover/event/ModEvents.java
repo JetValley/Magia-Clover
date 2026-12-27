@@ -46,6 +46,8 @@ public final class ModEvents {
             event.put(com.jetvalley.magiaclover.registry.ModEntities.SHIN.get(k).get(), com.jetvalley.magiaclover.entity.ShinBossEntity.attributes(k).build());
         }
         event.put(com.jetvalley.magiaclover.registry.ModEntities.MAMMON.get(), com.jetvalley.magiaclover.entity.CasinoBossEntity.attributes().build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.MERCHANT.get(), com.jetvalley.magiaclover.entity.ArcaneMerchantEntity.attributes().build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.BROOMWRIGHT.get(), com.jetvalley.magiaclover.entity.ArcaneMerchantEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.MAGE.get(), com.jetvalley.magiaclover.entity.MageEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.CROUPIER.get(), com.jetvalley.magiaclover.entity.CroupierEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.CARD_SOLDIER.get(),

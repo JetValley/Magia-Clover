@@ -1,0 +1,9 @@
+{
+ "type": "magiaclover:aldea_arcana",
+ "biomes": [
+  "magiaclover:bosque_arcano"
+ ],
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

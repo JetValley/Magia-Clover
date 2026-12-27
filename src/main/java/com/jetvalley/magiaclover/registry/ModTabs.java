@@ -32,6 +32,10 @@ public final class ModTabs {
                         output.accept(ModItems.MAGIC_HOE.get());
                         output.accept(ModItems.FORGET_INK.get());
                         output.accept(ModItems.MAGE_EGG.get());
+                        output.accept(ModItems.MERCHANT_EGG.get());
+                        output.accept(ModItems.BROOMWRIGHT_EGG.get());
+                        ModItems.BROOM_COSMETICS.values().forEach(r -> output.accept(r.get()));
+                        output.accept(ModItems.MANA_POTION.get());
                         output.accept(ModItems.ARCANE_LOG_ITEM.get());
                         output.accept(ModItems.ARCANE_LOG_STRIPPED_ITEM.get());
                         output.accept(ModItems.ARCANE_PLANKS_ITEM.get());

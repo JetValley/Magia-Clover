@@ -17,6 +17,10 @@ BOOKS = {
  'godspeed':    dict(base='#e6f1fb', dark='#b4cfe8', light='#ffffff', trim='#4fd3ff', acc='#ffe14a', acc2='#2aa6d8', glow='#7be8ff', hat='#d8e8f6'),
  'rey_maldito': dict(base='#1a141f', dark='#0c090f', light='#34283d', trim='#d62828', acc='#e8dcc0', acc2='#8a1010', glow='#ff4a4a', hat='#140f19'),
  'baraja':      dict(base='#b71c2b', dark='#7d1220', light='#e0414f', trim='#ffc83c', acc='#1a1a1f', acc2='#ffffff', glow='#ffd85a', hat='#a31828'),
+ # Mercader Arcano (no es un grimorio): verde azulado profundo con oro
+ # Escobera (taller de escobas): rosa fuerte con crema y oro
+ 'escobera':    dict(base='#d6568f', dark='#8f2f60', light='#f08ab8', trim='#ffd86a', acc='#fff3d6', acc2='#ffffff', glow='#ff9ad6', hat='#b8427a'),
+ 'mercader':    dict(base='#1f6e78', dark='#124750', light='#3fa3ad', trim='#ffc83c', acc='#ffe9a0', acc2='#9be8ff', glow='#8ff0ff', hat='#17565f'),
 }
 GENERIC = {'base': (200,200,200,254), 'dark': (125,125,125,254), 'light': (240,240,240,254), 'trim': (215,215,215,253),
            'acc': (210,210,210,252), 'acc2': (235,235,235,252), 'glow': (255,255,255,251), 'hat': (185,185,185,254)}
@@ -145,6 +149,8 @@ def make_skin(book, tier, seed):
             elif book == 'baraja' and abs(dx) + abs(dy) <= 1.8:
                 c = trim
             elif book == 'generic' and abs(dx) + abs(dy) <= 1.8:
+                c = acc if abs(dx) + abs(dy) <= 1.0 else trim
+            elif book in ('mercader', 'escobera') and (abs(dx) + abs(dy) <= 2.0):
                 c = acc if abs(dx) + abs(dy) <= 1.0 else trim
         if tier == 3 and face in ('front', 'back') and fw == 8 and y in (3, 12 - 2) and x % 2 == 0 and (y != 3 or not long_beard):
             c = mix(c, glow, 0.7)
@@ -285,6 +291,8 @@ def make_gear(book, tier, seed):
                 c = trim
             elif book == 'generic' and abs(dx) + abs(dy) <= 3 and (abs(dx) + abs(dy)) % 2 == 1:
                 c = acc
+            elif book in ('mercader', 'escobera') and abs(dx) + abs(dy) <= 3 and (abs(dx) + abs(dy)) % 2 == 1:
+                c = trim if abs(dx) + abs(dy) == 3 else acc
         if tier >= 3 and (x, y) in star_pts and y > 1:
             c = mix(c, glow, .8)
         return c
@@ -312,11 +320,25 @@ def make_gear(book, tier, seed):
     return img, glowimg
 
 random.seed(7)
-for bi, book in enumerate(list(BOOKS) + ['generic']):
+MERCH = os.path.join(OUT, "..", "mercader")
+os.makedirs(MERCH, exist_ok=True)
+make_skin('mercader', 2, 77).save(f"{MERCH}/skin.png")
+mg, mgl = make_gear('mercader', 2, 77)
+mg.save(f"{MERCH}/gear.png")
+mgl.save(f"{MERCH}/glow.png")
+for bi, book in enumerate([b for b in BOOKS if b not in ('mercader', 'escobera')] + ['generic']):
     for tier in range(4):
         seed = bi * 10 + tier
         make_skin(book, tier, seed).save(f"{OUT}/skin_{book}_{tier}.png")
         g, gl = make_gear(book, tier, seed)
         g.save(f"{OUT}/gear_{book}_{tier}.png")
         gl.save(f"{OUT}/glow_{book}_{tier}.png")
+# la Escobera se genera al final para no alterar el azar de las demás texturas
+random.seed(91)
+BW = os.path.join(OUT, "..", "escobera")
+os.makedirs(BW, exist_ok=True)
+make_skin('escobera', 1, 91).save(f"{BW}/skin.png")
+bg, bgl = make_gear('escobera', 1, 91)
+bg.save(f"{BW}/gear.png")
+bgl.save(f"{BW}/glow.png")
 print("ok", len(os.listdir(OUT)))

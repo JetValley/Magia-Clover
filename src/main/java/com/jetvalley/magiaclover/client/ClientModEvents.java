@@ -77,6 +77,10 @@ public final class ClientModEvents {
                 com.jetvalley.magiaclover.client.render.CroupierRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.MAGE.get(),
                 com.jetvalley.magiaclover.client.render.MageRenderer::new);
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.MERCHANT.get(),
+                com.jetvalley.magiaclover.client.render.MerchantRenderer::new);
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOMWRIGHT.get(),
+                ctx -> new com.jetvalley.magiaclover.client.render.MerchantRenderer(ctx, "escobera"));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BROOM.get(),
                 com.jetvalley.magiaclover.client.render.BroomRenderer::new);
     }

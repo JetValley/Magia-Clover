@@ -43,6 +43,11 @@ public class PlayerMagic {
     public float flightDist;
     public int broomUpg;
     public int broomPose;
+    /** Cosméticos de la escoba (solo de tienda): bits de lo comprado y lo elegido. No dependen del libro ni se pierden. */
+    public int cosStyles;
+    public int cosTrails;
+    public int broomStyle;
+    public int broomTrail;
     public final Set<String> unlocked = new LinkedHashSet<>();
     /** Libros dormidos en el altar (id de libro -> estado completo), se despiertan con la Tinta del Olvido. */
     public final Map<Integer, CompoundTag> dormant = new LinkedHashMap<>();
@@ -119,8 +124,16 @@ public class PlayerMagic {
             dormant.put(book, sleepSnapshot());
         }
         int keepFingers = fingers;
+        int keepCosS = cosStyles;
+        int keepCosT = cosTrails;
+        int keepStyle = broomStyle;
+        int keepTrail = broomTrail;
         load(state);
         fingers = keepFingers;
+        cosStyles = keepCosS;
+        cosTrails = keepCosT;
+        broomStyle = keepStyle;
+        broomTrail = keepTrail;
         mana = maxMana();
     }
 
@@ -148,6 +161,10 @@ public class PlayerMagic {
         tag.putFloat("fdist", flightDist);
         tag.putInt("bupg", broomUpg);
         tag.putInt("bpose", broomPose);
+        tag.putInt("cosS", cosStyles);
+        tag.putInt("cosT", cosTrails);
+        tag.putInt("bstyle", broomStyle);
+        tag.putInt("btrail", broomTrail);
         ListTag list = new ListTag();
         for (String id : unlocked) {
             list.add(StringTag.valueOf(id));
@@ -185,6 +202,10 @@ public class PlayerMagic {
         flightDist = tag.getFloat("fdist");
         broomUpg = tag.getInt("bupg");
         broomPose = tag.getInt("bpose");
+        cosStyles = tag.getInt("cosS");
+        cosTrails = tag.getInt("cosT");
+        broomStyle = tag.getInt("bstyle");
+        broomTrail = tag.getInt("btrail");
         unlocked.clear();
         ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {

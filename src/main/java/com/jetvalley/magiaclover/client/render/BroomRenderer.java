@@ -79,6 +79,13 @@ public class BroomRenderer extends EntityRenderer<BroomEntity> {
             return;
         }
         float svis = e.speedVisO + (e.speedVis - e.speedVisO) * partial;
+        if (e.getStyle() > 0) {
+            // estilo de tienda: modelo completo propio en lugar de la escoba del grimorio
+            BroomStyles.draw(e.getStyle(), buffers, m, b, e.tickCount + partial, svis, e.getId());
+            ps.popPose();
+            super.render(e, yaw, partial, ps, buffers, light);
+            return;
+        }
         BroomModel.drawBase(buffers, m, b, b * tr, b * tg, b * tb, e.tickCount + partial, svis);
         BroomModel.ctxSpeed = svis;
         BroomModel.ctxLum = b;

@@ -71,6 +71,20 @@ public final class BroomModel {
             float r = 0.020f * Mth.cos(v * Mth.HALF_PI);
             out.set(r * Mth.cos(u), r * Mth.sin(u), 1.0f + 0.03f * Mth.sin(v * Mth.HALF_PI));
         }, 10, 4, 0, Mth.TWO_PI, 0, 1, 0, 1, 0, 1, cr, cg, cb, 1f, 0f);
+        drawStraw(buffers, m, cr, cg, cb, time, sv);
+        // atadura de cuerda
+        VertexConsumer rope = buffers.getBuffer(FxRenderTypes.solid(ROPE));
+        for (int i = 0; i < 3; i++) {
+            float z0 = -0.52f - i * 0.045f;
+            ParamMesh.surface(rope, m, (u, v, out) -> {
+                float r = 0.04f + 0.012f * Mth.sin(u * 3f);
+                out.set(r * Mth.cos(u), r * Mth.sin(u), z0 + 0.015f * v);
+            }, 14, 1, 0, Mth.TWO_PI, 0, 1, 0, 3, 0, 1, lum, lum, lum, 1f, 0f);
+        }
+    }
+
+    /** Solo la paja (abanico de mechones): los estilos de tienda la reutilizan con otro color. */
+    public static void drawStraw(MultiBufferSource buffers, Matrix4f m, float cr, float cg, float cb, float time, float sv) {
         // paja: abanico que se abre hacia atrás con mechones ondulados
         VertexConsumer straw = buffers.getBuffer(FxRenderTypes.solid(STRAW));
         float t = time * 0.2f;
@@ -88,15 +102,6 @@ public final class BroomModel {
             float rad = 0.145f * (1f - v);
             out.set(rad * Mth.cos(u), rad * Mth.sin(u) * 0.8f + 0.02f, -1.25f - 0.03f * v);
         }, 14, 3, 0, Mth.TWO_PI, 0, 1, 0, 1, 0, 1, cr, cg, cb, 1f, 0f);
-        // atadura de cuerda
-        VertexConsumer rope = buffers.getBuffer(FxRenderTypes.solid(ROPE));
-        for (int i = 0; i < 3; i++) {
-            float z0 = -0.52f - i * 0.045f;
-            ParamMesh.surface(rope, m, (u, v, out) -> {
-                float r = 0.04f + 0.012f * Mth.sin(u * 3f);
-                out.set(r * Mth.cos(u), r * Mth.sin(u), z0 + 0.015f * v);
-            }, 14, 1, 0, Mth.TWO_PI, 0, 1, 0, 3, 0, 1, lum, lum, lum, 1f, 0f);
-        }
     }
 
     /** Enredadera con hojas y florecitas que envuelve el mango de la escoba de Plantas. */
@@ -381,7 +386,7 @@ public final class BroomModel {
     // ------------------------------------------------------------------ utilidades de dibujo
 
     /** Resplandor omnidireccional: tres planos cruzados con la textura de brillo. */
-    private static void glowCross(VertexConsumer vc, Matrix4f m, float x, float y, float z, float size, float r, float g, float b, float a) {
+    static void glowCross(VertexConsumer vc, Matrix4f m, float x, float y, float z, float size, float r, float g, float b, float a) {
         float h = size * 0.5f;
         quadGlow(vc, m, x - h, y - h, z, x + h, y - h, z, x + h, y + h, z, x - h, y + h, z, r, g, b, a);
         quadGlow(vc, m, x, y - h, z - h, x, y - h, z + h, x, y + h, z + h, x, y + h, z - h, r, g, b, a);
@@ -397,7 +402,7 @@ public final class BroomModel {
     }
 
     /** Cuerda fina entre dos puntos (dos cintas cruzadas con la textura blanca). */
-    private static void cord(VertexConsumer vc, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float w, float r, float g, float b) {
+    static void cord(VertexConsumer vc, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float w, float r, float g, float b) {
         int cr = (int) Mth.clamp(r * 255f, 0f, 255f);
         int cg = (int) Mth.clamp(g * 255f, 0f, 255f);
         int cb = (int) Mth.clamp(b * 255f, 0f, 255f);

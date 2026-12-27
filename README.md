@@ -16,6 +16,25 @@ Todo grimorio nuevo debe incluir:
 
 Los magos errantes aparecen con cualquier grimorio nuevo automáticamente (túnica teñida con el color del libro y ataques genéricos); solo si se quiere mejorar, se añaden sus texturas y ataques a medida.
 
+## Novedades de la v0.30.0 — guardarropa de escobas
+
+Las escobas ahora se pueden personalizar con **escobas distintas y estelas**, y todo se consigue **solo en tienda** (nunca como drop de mobs, jefes ni cofres).
+
+- **5 escobas completas** (modelos distintos, no solo recolores): **Algodón de Azúcar** (rosa, corazón giratorio en la punta, moño y nubes de azúcar), **Corcel de Maná** (escoba moto original: chasis, depósito, dos ruedas de maná que giran, manubrio, faro, tubos de escape con llamas que crecen con la velocidad), **Osario** (decorada con calaveras: mango de hueso, costillar, tiras negras rasgadas, gran calavera en la punta y calaveritas colgantes), **Escarcha de Cristal** (mango de zafiro facetado, racimo de cristales, abanico de carámbanos y esquirlas orbitando) y **Realeza Dorada** (mango de oro con gemas, corona con rubí, penacho de plumas y borlas).
+- **6 estelas** que se suman a cualquier escoba: Corazones, Estrellas, Llama de almas, Arcoíris (cinta plana de siete franjas), Notas y Escarcha. Los Cuervos solo usan estelas (su escoba es una bandada).
+- **Escobera:** nueva NPC con sombrero y ropa rosa que vive en el **Taller de Escobas**, la casita este de la Aldea Arcana (soportes con escobas de paja, telar, caldero). Vende los pergaminos a cambio de **páginas antiguas**: escobas 24-36, estelas 14-20. Nunca vende catalizadores, reliquias ni grimorios.
+- **Pergaminos:** "Pergamino de Escoba" / "Pergamino de Estela". Se usan con clic derecho (se consumen) y desbloquean el cosmético de forma permanente, aunque cambies de libro o mueras.
+- **Guardarropa:** el menú de la escoba (tecla **N**) tiene ahora tres pestañas: Mejoras, Escobas y Estelas. Equipa lo que quieras; si vas montado se aplica al instante.
+- Huevo de generación de la Escobera en la pestaña creativa. Comando de pruebas (op): `/magiaclover cosmeticos todo | reiniciar | estilo <n> | estela <n>`.
+- Texturas con `tools/gen_mage_textures.py` y `tools/gen_broom_cosmetics.py`.
+
+## Novedades de la v0.29.0
+
+- **Aldea Arcana:** una aldea mágica que aparece (rara) dentro del Bosque Arcano. Plaza circular de ladrillo con un círculo de amatista y una fuente de maná con cristales al centro, la **Torre del Mercader** al norte (dos pisos, tejado piramidal de escaleras arcanas con aguja de amatista, estantes, mesa de encantamiento arriba), tres casitas con cama, jardines de cristales de maná, dos estanques y farolas. El terreno se allana solo y los árboles no crecen encima. La aldea gira al azar. Es una estructura real: `/locate structure magiaclover:aldea_arcana`. Para probarla en cualquier sitio: `/place structure magiaclover:aldea_arcana`.
+- **Mercader Arcano:** vive en la torre y no se aleja de su mostrador. Los monstruos no le hacen daño. Acepta **páginas antiguas** (las que sueltan los magos errantes) y vende solo ingredientes y decoración: Poción de Maná (3), retoños arcanos (2 por 4), madera, troncos y hojas arcanas (1 por 6-8), hongos lumínicos y flores de maná (2 por 4-6), cristales de maná (3 por 3) y **Tinta del Olvido** (16 páginas, 2 al día). Nunca vende catalizadores, reliquias ni grimorios. Repone existencias cada día.
+- **Poción de Maná:** se bebe con un grimorio y devuelve el 45 % del maná máximo; devuelve el frasco. Receta sin forma: 3 Flores de Maná + 1 frasco de cristal.
+- Huevo de generación del Mercader en la pestaña creativa. Texturas con `tools/gen_mage_textures.py`.
+
 ## Novedades de la v0.28.0
 
 - **Bosque Arcano (bioma mágico):** un bosque de ensueño que sustituye a una parte de los bosques normales del mundo (vía TerraBlender). Árboles morados de tres formas (altos, curvos y bifurcados) con troncos de vetas luminosas, hojas que brillan y sueltan motas de luz, hierba y agua de otro color, niebla lila y esporas en el aire.

@@ -13,6 +13,9 @@
    "heightmap": "MOTION_BLOCKING"
   },
   {
+   "type": "magiaclover:fuera_de_aldea"
+  },
+  {
    "type": "minecraft:biome"
   }
  ]

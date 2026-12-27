@@ -48,6 +48,8 @@ public class BroomEntity extends Entity {
     private static final EntityDataAccessor<Float> STAMINA = SynchedEntityData.defineId(BroomEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(BroomEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> UPG = SynchedEntityData.defineId(BroomEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STYLE = SynchedEntityData.defineId(BroomEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> TRAIL = SynchedEntityData.defineId(BroomEntity.class, EntityDataSerializers.INT);
 
     public static boolean DEBUG_FREEZE_YAW;
     private int lerpSteps;
@@ -72,6 +74,8 @@ public class BroomEntity extends Entity {
         broom.entityData.set(UPG, magic.broomUpg);
         broom.entityData.set(STAMINA, broom.maxStamina());
         broom.entityData.set(POSE, magic.broomPose);
+        broom.entityData.set(STYLE, magic.broomStyle);
+        broom.entityData.set(TRAIL, magic.broomTrail);
         player.level().addFreshEntity(broom);
         player.startRiding(broom, true);
         return broom;
@@ -93,6 +97,23 @@ public class BroomEntity extends Entity {
     public int mountAge(Entity passenger) {
         int idx = getPassengers().indexOf(passenger);
         return idx < 0 || idx > 1 ? 99 : seatAge[idx];
+    }
+
+    /** Cosméticos (solo de tienda): modelo completo de la escoba y estela de partículas. 0 = la del grimorio. */
+    public int getStyle() {
+        return entityData.get(STYLE);
+    }
+
+    public void setStyle(int v) {
+        entityData.set(STYLE, v);
+    }
+
+    public int getTrail() {
+        return entityData.get(TRAIL);
+    }
+
+    public void setTrail(int v) {
+        entityData.set(TRAIL, v);
     }
 
     public int getPoseMode() {
@@ -121,10 +142,25 @@ public class BroomEntity extends Entity {
         entityData.define(STAMINA, 100f);
         entityData.define(KIND, 0);
         entityData.define(UPG, 0);
+        entityData.define(STYLE, 0);
+        entityData.define(TRAIL, 0);
     }
+
+    /** Solo para pruebas: /summon magiaclover:escoba ~ ~ ~ {Display:1b,Style:2,Trail:4,Kind:1} deja una escoba de exhibición sin piloto. */
+    private boolean display;
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        display = tag.getBoolean("Display");
+        if (tag.contains("Style")) {
+            entityData.set(STYLE, tag.getInt("Style"));
+        }
+        if (tag.contains("Trail")) {
+            entityData.set(TRAIL, tag.getInt("Trail"));
+        }
+        if (tag.contains("Kind")) {
+            entityData.set(KIND, tag.getInt("Kind"));
+        }
     }
 
     @Override
@@ -318,6 +354,9 @@ public class BroomEntity extends Entity {
     }
 
     private void serverTick(Player pilot, double speed, double horiz, double dy) {
+        if (display) {
+            return;
+        }
         if (tickCount > 4 && pilot == null) {
             ejectPassengers();
             discard();
@@ -404,6 +443,14 @@ public class BroomEntity extends Entity {
         double bz = getZ() - Math.cos(yaw) * 1.05;
         double by = getY() + 0.2;
         var r = level().random;
+        if (getTrail() > 0) {
+            com.jetvalley.magiaclover.client.BroomTrails.spawn(this, getTrail(), bx, by, bz, yaw, speed);
+            return;
+        }
+        if (getStyle() > 0 && type != BookType.CUERVOS) {
+            com.jetvalley.magiaclover.client.BroomTrails.styleFx(this, getStyle(), bx, by, bz, yaw, speed);
+            return;
+        }
         if (type == BookType.PLANTAS) {
             if (r.nextInt(2) == 0) {
                 level().addParticle(ParticleTypes.CHERRY_LEAVES, bx + r.nextGaussian() * 0.08, by + r.nextGaussian() * 0.06, bz + r.nextGaussian() * 0.08,

@@ -258,6 +258,35 @@ public final class MagiaCommand {
                             MagicManager.sync(pl);
                             return 1;
                         }))
+                .then(Commands.literal("cosmeticos")
+                        .then(Commands.literal("todo").executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            var m = com.jetvalley.magiaclover.magic.MagicCapability.of(pl);
+                            m.cosStyles = (1 << com.jetvalley.magiaclover.magic.BroomCosmetics.STYLES.length) - 2;
+                            m.cosTrails = (1 << com.jetvalley.magiaclover.magic.BroomCosmetics.TRAILS.length) - 2;
+                            MagicManager.sync(pl);
+                            return 1;
+                        }))
+                        .then(Commands.literal("reiniciar").executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            var m = com.jetvalley.magiaclover.magic.MagicCapability.of(pl);
+                            m.cosStyles = 0;
+                            m.cosTrails = 0;
+                            m.broomStyle = 0;
+                            m.broomTrail = 0;
+                            MagicManager.sync(pl);
+                            return 1;
+                        }))
+                        .then(Commands.literal("estilo").then(Commands.argument("n", IntegerArgumentType.integer(0, 9)).executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            com.jetvalley.magiaclover.magic.BroomCosmetics.select(pl, com.jetvalley.magiaclover.magic.BroomCosmetics.STYLE, IntegerArgumentType.getInteger(ctx, "n"));
+                            return 1;
+                        })))
+                        .then(Commands.literal("estela").then(Commands.argument("n", IntegerArgumentType.integer(0, 9)).executes(ctx -> {
+                            var pl = ctx.getSource().getPlayerOrException();
+                            com.jetvalley.magiaclover.magic.BroomCosmetics.select(pl, com.jetvalley.magiaclover.magic.BroomCosmetics.TRAIL, IntegerArgumentType.getInteger(ctx, "n"));
+                            return 1;
+                        }))))
                 .then(Commands.literal("ultimate").requires(src -> src.hasPermission(2))
                         .executes(ctx -> forceUltimate(ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("jugador", net.minecraft.commands.arguments.EntityArgument.player())

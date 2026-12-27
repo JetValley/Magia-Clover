@@ -357,9 +357,10 @@ w(f"{WG}/placed_feature/arboles_arcanos.json", {"feature": f"{MOD}:arboles_arcan
     {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
     {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
     {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": {"Name": f"{MOD}:retono_arcano", "Properties": {"stage": "0"}}}},
+    {"type": f"{MOD}:fuera_de_aldea"},
     {"type": "minecraft:biome"}]})
 def placed(name, chance, extra_count=None):
-    pl = [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]
+    pl = [{"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": f"{MOD}:fuera_de_aldea"}, {"type": "minecraft:biome"}]
     w(f"{WG}/placed_feature/{name}.json", {"feature": f"{MOD}:{name}", "placement": pl})
 placed("parche_flor_mana", 2)
 placed("parche_hongo_luminico", 3)
@@ -386,6 +387,12 @@ sp["monster"] = [m for m in sp["monster"] if m["type"] != "minecraft:witch"]
 sp["monster"].append({"type": f"{MOD}:mago", "weight": 22, "minCount": 1, "maxCount": 1})
 sp["creature"].append({"type": "minecraft:rabbit", "weight": 6, "minCount": 2, "maxCount": 3})
 w(f"{WG}/biome/bosque_arcano.json", forest)
+
+# Aldea Arcana: estructura y su conjunto de colocación (rara y solo dentro del Bosque Arcano)
+w(f"{WG}/structure/aldea_arcana.json", {"type": f"{MOD}:aldea_arcana", "biomes": [f"{MOD}:bosque_arcano"], "step": "surface_structures",
+                                          "spawn_overrides": {}, "terrain_adaptation": "none"})
+w(f"{WG}/structure_set/aldeas_arcanas.json", {"structures": [{"structure": f"{MOD}:aldea_arcana", "weight": 1}],
+                                               "placement": {"type": "minecraft:random_spread", "spacing": 8, "separation": 3, "salt": 1894271}})
 
 for name in ("is_overworld", "is_forest", "has_structure/mineshaft", "has_structure/ruined_portal_standard", "has_structure/stronghold"):
     w(f"{ROOT}/data/minecraft/tags/worldgen/biome/{name}.json", {"replace": False, "values": [f"{MOD}:bosque_arcano"]})

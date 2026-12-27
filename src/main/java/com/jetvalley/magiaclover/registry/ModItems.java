@@ -77,9 +77,30 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.GLOW_MUSHROOM.get(), new Item.Properties()));
     public static final RegistryObject<Item> MANA_CRYSTAL_ITEM = ITEMS.register("cristal_de_mana",
             () -> new BlockItem(ModBlocks.MANA_CRYSTAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MANA_POTION = ITEMS.register("pocion_mana", com.jetvalley.magiaclover.item.ManaPotionItem::new);
+    public static final RegistryObject<Item> MERCHANT_EGG = ITEMS.register("mercader_huevo",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.jetvalley.magiaclover.registry.ModEntities.MERCHANT, 0x1F6E78, 0xFFC83C, new Item.Properties()));
     public static final RegistryObject<Item> MAGE_EGG = ITEMS.register("mago_huevo",
             () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.jetvalley.magiaclover.registry.ModEntities.MAGE, 0x6B3FA0, 0xFFC857, new Item.Properties()));
     public static final RegistryObject<Item> FORGET_INK = ITEMS.register("tinta_olvido", com.jetvalley.magiaclover.item.ForgetInkItem::new);
+
+    // ---- v0.30: cosméticos de escoba (pergaminos que solo vende la Escobera) ----
+    public static final java.util.Map<String, RegistryObject<Item>> BROOM_COSMETICS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (int kind = 0; kind <= 1; kind++) {
+            com.jetvalley.magiaclover.magic.BroomCosmetics.Entry[] list = com.jetvalley.magiaclover.magic.BroomCosmetics.list(kind);
+            for (int id = 1; id < list.length; id++) {
+                final int k = kind;
+                final int i = id;
+                String key = (kind == com.jetvalley.magiaclover.magic.BroomCosmetics.STYLE ? "escoba_estilo_" : "escoba_estela_") + list[id].key();
+                BROOM_COSMETICS.put(key, ITEMS.register(key, () -> new com.jetvalley.magiaclover.item.BroomCosmeticItem(k, i)));
+            }
+        }
+    }
+
+    public static final RegistryObject<Item> BROOMWRIGHT_EGG = ITEMS.register("escobera_huevo",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.jetvalley.magiaclover.registry.ModEntities.BROOMWRIGHT, 0xE86BA8, 0xFFE9A0, new Item.Properties()));
 
     // ---- v0.24: drops raros, catalizadores y armaduras de mazmorra ----
     private static RegistryObject<Item> simple(String id, net.minecraft.world.item.Rarity r, boolean foil) {

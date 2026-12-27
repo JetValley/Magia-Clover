@@ -10,7 +10,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-/** Cliente a servidor: 0 montar/bajar, 1 cambiar pose, 2+n comprar la mejora n. */
+/** Cliente a servidor: 0 montar/bajar, 1 cambiar pose, 2+n comprar la mejora n, 100+n elegir el estilo n, 200+n elegir la estela n. */
 public class BroomActionPacket {
     private final int action;
 
@@ -42,7 +42,11 @@ public class BroomActionPacket {
                 }
                 String[] names = {"sentado", "de lado", "de pie"};
                 sp.displayClientMessage(net.minecraft.network.chat.Component.literal("Pose de vuelo: " + names[magic.broomPose]), true);
-            } else if (action >= 2) {
+            } else if (action >= 100 && action < 200) {
+                com.jetvalley.magiaclover.magic.BroomCosmetics.select(sp, com.jetvalley.magiaclover.magic.BroomCosmetics.STYLE, action - 100);
+            } else if (action >= 200 && action < 300) {
+                com.jetvalley.magiaclover.magic.BroomCosmetics.select(sp, com.jetvalley.magiaclover.magic.BroomCosmetics.TRAIL, action - 200);
+            } else if (action >= 2 && action < 100) {
                 MagicManager.buyBroomUpgrade(sp, action - 2);
             }
         });

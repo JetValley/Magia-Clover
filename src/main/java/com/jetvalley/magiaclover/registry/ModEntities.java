@@ -81,6 +81,12 @@ public final class ModEntities {
         }
     }
 
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.ArcaneMerchantEntity>> MERCHANT = ENTITIES.register("mercader",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.ArcaneMerchantEntity>of(com.jetvalley.magiaclover.entity.ArcaneMerchantEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).build("mercader"));
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.BroomwrightEntity>> BROOMWRIGHT = ENTITIES.register("escobera",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.BroomwrightEntity>of(com.jetvalley.magiaclover.entity.BroomwrightEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).build("escobera"));
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.MageEntity>> MAGE = ENTITIES.register("mago",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.MageEntity>of(com.jetvalley.magiaclover.entity.MageEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(10).updateInterval(2).build("mago"));

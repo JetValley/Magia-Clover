@@ -246,7 +246,8 @@ public final class UltimateSpells {
                 }
                 if (age % 10 == 0) {
                     // cerca del impacto el resplandor ciega a todos
-                    for (Player victim : lv.getEntitiesOfClass(Player.class, new AABB(imp, imp).inflate(16.0, 20.0, 16.0))) {
+                    for (Player victim : lv.getEntitiesOfClass(Player.class, new AABB(imp, imp).inflate(16.0, 20.0, 16.0),
+                            v -> !com.jetvalley.magiaclover.magic.Party.friendly(v, player))) {
                         victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false));
                     }
                 }
@@ -533,8 +534,16 @@ public final class UltimateSpells {
                 int z = cz + (int) (Math.sin(a) * r);
                 net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(lv);
                 if (bolt != null) {
-                    bolt.moveTo(x + 0.5, lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z), z + 0.5);
+                    double by = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+                    bolt.moveTo(x + 0.5, by, z + 0.5);
+                    // solo visual: el daño lo aplicamos nosotros para no herir a los aliados del grupo
+                    bolt.setVisualOnly(true);
                     lv.addFreshEntity(bolt);
+                    for (LivingEntity hitE : lv.getEntitiesOfClass(LivingEntity.class, new AABB(x + 0.5, by, z + 0.5, x + 0.5, by, z + 0.5).inflate(3.0, 6.0, 3.0),
+                            q -> MagicUtil.canHurt(q, owner))) {
+                        hitE.hurt(lv.damageSources().indirectMagic(owner, owner), 8.0f);
+                        hitE.setSecondsOnFire(3);
+                    }
                 }
             }
             if (age >= 30 && age % 2 == 0) {

@@ -545,7 +545,7 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
         return ParticleTypes.CRIT;
     }
 
-    public enum Style {ROOT, THORN, FEATHER, DARK, FIRE, BOLT}
+    public enum Style {ROOT, THORN, FEATHER, DARK, FIRE, BOLT, WATER}
 
     public static final class Blast {
         double x, y, z, radius;
@@ -581,6 +581,7 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
                 case DARK -> ParticleTypes.SMOKE;
                 case FIRE -> ParticleTypes.FLAME;
                 case BOLT -> ParticleTypes.ELECTRIC_SPARK;
+                case WATER -> ParticleTypes.BUBBLE_POP;
             };
             if (b.delay > 0) {
                 if (b.delay % 2 == 0) {
@@ -641,6 +642,15 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
                 }
                 sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, b.x, b.y + 0.5, b.z, 50, b.radius * 0.5, 0.4, b.radius * 0.5, 0.4);
             }
+            case WATER -> {
+                sl.playSound(null, b.x, b.y, b.z, SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 2.6f, 0.6f);
+                sl.playSound(null, b.x, b.y, b.z, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.HOSTILE, 2.0f, 0.8f);
+                for (int y = 0; y < 16; y++) {
+                    sl.sendParticles(ParticleTypes.SPLASH, b.x + (random.nextDouble() - 0.5) * 0.8, b.y + y * 0.8, b.z + (random.nextDouble() - 0.5) * 0.8, 10, 0.4, 0.3, 0.4, 0.3);
+                    sl.sendParticles(ParticleTypes.BUBBLE, b.x, b.y + y * 0.8, b.z, 3, 0.3, 0.3, 0.3, 0.05);
+                }
+                sl.sendParticles(ParticleTypes.SPLASH, b.x, b.y + 0.3, b.z, 80, b.radius * 0.6, 0.3, b.radius * 0.6, 0.6);
+            }
             case FIRE -> {
                 sl.playSound(null, b.x, b.y, b.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2.0f, 0.9f);
                 sl.sendParticles(ParticleTypes.FLAME, b.x, b.y + 1, b.z, 60, b.radius * 0.5, 1.2, b.radius * 0.5, 0.15);
@@ -661,6 +671,10 @@ public abstract class ColossusEntity extends Monster implements GeoEntity, Magia
                 }
                 if (b.style == Style.BOLT) {
                     p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
+                }
+                if (b.style == Style.WATER) {
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
+                    p.setDeltaMovement(p.getDeltaMovement().add(0, 0.5, 0));
                 }
                 if (b.style == Style.FEATHER || b.style == Style.DARK) {
                     p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));

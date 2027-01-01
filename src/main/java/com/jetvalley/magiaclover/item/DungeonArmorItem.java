@@ -36,8 +36,8 @@ public class DungeonArmorItem extends ArmorItem {
         public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_NETHERITE; }
         public Ingredient getRepairIngredient() { return Ingredient.of(ModItems.ANCIENT_PAGE.get()); }
         public String getName() { return "magiaclover:dungeon"; }
-        public float getToughness() { return 5.0f; }
-        public float getKnockbackResistance() { return 0.2f; }
+        public float getToughness() { return 8.0f; }
+        public float getKnockbackResistance() { return 0.25f; }
     };
 
     public final DungeonSet set;
@@ -45,6 +45,29 @@ public class DungeonArmorItem extends ArmorItem {
     public DungeonArmorItem(DungeonSet set, Type type) {
         super(MATERIAL, type, new Item.Properties().fireResistant().rarity(Rarity.EPIC));
         this.set = set;
+    }
+
+    private static final java.util.UUID[] HP_IDS = {
+            java.util.UUID.fromString("8f3a1c10-5b7e-4d21-9a60-0b1e7c3d2a01"),
+            java.util.UUID.fromString("8f3a1c10-5b7e-4d21-9a60-0b1e7c3d2a02"),
+            java.util.UUID.fromString("8f3a1c10-5b7e-4d21-9a60-0b1e7c3d2a03"),
+            java.util.UUID.fromString("8f3a1c10-5b7e-4d21-9a60-0b1e7c3d2a04")};
+
+    /** Cada pieza suma 2.5 de vida máxima (+10 con el set, 5 corazones más). */
+    @Override
+    public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute,
+            net.minecraft.world.entity.ai.attributes.AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+        var base = super.getDefaultAttributeModifiers(slot);
+        if (slot != this.type.getSlot()) {
+            return base;
+        }
+        var b = com.google.common.collect.ImmutableMultimap.<net.minecraft.world.entity.ai.attributes.Attribute,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier>builder();
+        b.putAll(base);
+        b.put(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                new net.minecraft.world.entity.ai.attributes.AttributeModifier(HP_IDS[slot.getIndex()], "Dungeon armor health", 2.5,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+        return b.build();
     }
 
     @Override

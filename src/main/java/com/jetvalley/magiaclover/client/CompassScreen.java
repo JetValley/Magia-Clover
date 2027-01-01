@@ -11,8 +11,8 @@ import net.minecraft.network.chat.Component;
 /** Menú de la Brújula de Ruinas: elige qué ruina de mazmorra buscar. */
 public class CompassScreen extends Screen {
     private static final String[] NAMES = {"Cualquier ruina", "Jardín Corrupto (Plantas)", "Catedral de la Noche Larga (Cuervos)",
-            "Circuito Relámpago (Godspeed)", "Shinjuku (Rey Maldito)", "Casino Carmesí (Baraja del Bufón)"};
-    private static final int[] COLORS = {0xFFFFFFFF, 0xFF7BE36B, 0xFFB06BE3, 0xFF6BCBE3, 0xFFE36BC8, 0xFFE36B6B};
+            "Circuito Relámpago (Godspeed)", "Shinjuku (Rey Maldito)", "Casino Carmesí (Baraja del Bufón)", "Templo Sumergido (Agua)"};
+    private static final int[] COLORS = {0xFFFFFFFF, 0xFF7BE36B, 0xFFB06BE3, 0xFF6BCBE3, 0xFFE36BC8, 0xFFE36B6B, 0xFF5BA8FF};
     private final int current;
 
     public CompassScreen(int current) {

@@ -48,7 +48,10 @@ public final class BossBarOverlay {
                     new int[]{255, 190, 150}, new int[]{255, 210, 190}, new int[]{90, 6, 14}, new int[]{255, 120, 110}, "\u2620  ", "  \u2620"),
             // 8 Mammón (carmesí y oro del casino)
             new Theme(new int[]{255, 214, 90}, new int[]{140, 90, 14}, new int[]{20, 2, 6}, new int[]{150, 10, 30}, new int[]{255, 60, 70},
-                    new int[]{255, 226, 140}, new int[]{255, 230, 150}, new int[]{110, 8, 20}, new int[]{255, 190, 90}, "\u2660  ", "  \u2665")
+                    new int[]{255, 226, 140}, new int[]{255, 230, 150}, new int[]{110, 8, 20}, new int[]{255, 190, 90}, "\u2660  ", "  \u2665"),
+            // 9 Leviatán (azul abisal y espuma)
+            new Theme(new int[]{140, 225, 255}, new int[]{20, 80, 160}, new int[]{2, 10, 28}, new int[]{20, 100, 220}, new int[]{90, 230, 240},
+                    new int[]{220, 248, 255}, new int[]{200, 240, 255}, new int[]{10, 60, 140}, new int[]{130, 215, 255}, "\u2248  ", "  \u2248")
     };
 
     public static void render(GuiGraphics g, int width, int height) {

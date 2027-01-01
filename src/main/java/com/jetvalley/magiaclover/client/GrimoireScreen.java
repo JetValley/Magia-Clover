@@ -345,6 +345,8 @@ public class GrimoireScreen extends Screen {
                     ? "Pista: la magia de la naturaleza florece cuando cuidas a los demás."
                     : def.book == com.jetvalley.magiaclover.magic.BookType.GODSPEED
                     ? "Pista: la velocidad se demuestra con cientos de golpes que nadie vio venir."
+                    : def.book == com.jetvalley.magiaclover.magic.BookType.AGUA
+                    ? "Pista: empapa a decenas de enemigos; el abismo respeta a quien domina la marea."
                     : def.book == com.jetvalley.magiaclover.magic.BookType.BARAJA
                     ? "Pista: la suerte sonríe a quien tira los dados una y otra vez."
                     : def.book == com.jetvalley.magiaclover.magic.BookType.REY_MALDITO

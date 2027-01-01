@@ -51,6 +51,8 @@ public final class ModTabs {
                         output.accept(ModItems.THUNDER_CRYSTAL.get());
                         output.accept(ModItems.CURSE_SHARD.get());
                         output.accept(ModItems.MARKED_CHIP.get());
+                        output.accept(ModItems.SEA_SCALE.get());
+                        output.accept(ModItems.BLACK_PEARL.get());
                         ModItems.CATALYSTS.values().forEach(r -> output.accept(r.get()));
                         ModItems.DUNGEON_ARMOR.values().forEach(r -> output.accept(r.get()));
                         output.accept(ModItems.RULER_FINGER.get());
@@ -66,6 +68,9 @@ public final class ModTabs {
                         output.accept(ModItems.KAIROS_SPARK.get());
                         output.accept(ModItems.NOXAEL_EYE.get());
                         output.accept(ModItems.MAMMON_CHIP.get());
+                        output.accept(ModItems.TIDE_PEARL.get());
+                        output.accept(ModItems.TIDE_TEAR.get());
+                        output.accept(ModItems.TIDE_HORN.get());
                         output.accept(ModItems.DUNGEON_PORTAL_ITEM.get());
                         for (BookType type : BookType.values()) {
                             output.accept(GrimoireItem.make(type, 3));

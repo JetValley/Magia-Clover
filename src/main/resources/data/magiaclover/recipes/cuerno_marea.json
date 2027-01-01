@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "magiaclover:lagrima_marea"
+    },
+    {
+      "item": "magiaclover:lagrima_marea"
+    },
+    {
+      "item": "magiaclover:lagrima_marea"
+    },
+    {
+      "item": "magiaclover:perla_marea"
+    },
+    {
+      "item": "magiaclover:perla_negra"
+    }
+  ],
+  "result": {
+    "item": "magiaclover:cuerno_marea"
+  }
+}

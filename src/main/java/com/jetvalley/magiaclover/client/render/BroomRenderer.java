@@ -86,6 +86,12 @@ public class BroomRenderer extends EntityRenderer<BroomEntity> {
             super.render(e, yaw, partial, ps, buffers, light);
             return;
         }
+        if (kind == BookType.AGUA || kind == BookType.MAREA) {
+            WaterBroom.draw(buffers, m, b, e.tickCount + partial, svis, e.getId());
+            ps.popPose();
+            super.render(e, yaw, partial, ps, buffers, light);
+            return;
+        }
         BroomModel.drawBase(buffers, m, b, b * tr, b * tg, b * tb, e.tickCount + partial, svis);
         BroomModel.ctxSpeed = svis;
         BroomModel.ctxLum = b;

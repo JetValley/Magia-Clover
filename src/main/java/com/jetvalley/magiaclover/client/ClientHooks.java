@@ -7,6 +7,19 @@ public final class ClientHooks {
         com.jetvalley.magiaclover.client.render.AltarAnimations.start(packet);
     }
 
+    public static void camera(com.jetvalley.magiaclover.network.CameraPacket p) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            return;
+        }
+        net.minecraft.world.entity.Entity e = p.entityId < 0 ? mc.player : mc.level.getEntity(p.entityId);
+        mc.setCameraEntity(e != null ? e : mc.player);
+    }
+
+    public static void dialogue(com.jetvalley.magiaclover.network.DialoguePacket p) {
+        Minecraft.getInstance().setScreen(new DialogueScreen(p.topic, p.lines));
+    }
+
     public static void openCompass(int current) {
         Minecraft.getInstance().setScreen(new CompassScreen(current));
     }

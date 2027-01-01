@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "13";
+    private static final String PROTOCOL = "15";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MagiaClover.MODID, "main"),
@@ -127,6 +127,21 @@ public final class ModNetwork {
                 .add();
         CHANNEL.messageBuilder(CasinoActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .decoder(buf -> new CasinoActionPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(DialoguePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new DialoguePacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(CameraPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(buf -> new CameraPacket(buf))
+                .encoder((msg, buf) -> msg.encode(buf))
+                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
+                .add();
+        CHANNEL.messageBuilder(DialogueDonePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(buf -> new DialogueDonePacket(buf))
                 .encoder((msg, buf) -> msg.encode(buf))
                 .consumerMainThread((msg, ctx) -> msg.handle(ctx))
                 .add();

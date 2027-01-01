@@ -61,12 +61,13 @@ public final class RuinBuilder {
         boolean spd = theme == 2;
         boolean shin = theme == 3;
         boolean casino = theme == 4;
-        BlockState base = casino ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : shin ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : spd ? Blocks.QUARTZ_BRICKS.defaultBlockState() : plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base2 = casino ? Blocks.RED_NETHER_BRICKS.defaultBlockState() : shin ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState() : spd ? Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState() : plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState base3 = casino ? Blocks.BLACKSTONE.defaultBlockState() : shin ? Blocks.DEEPSLATE.defaultBlockState() : spd ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
-        BlockState pillar = casino ? Blocks.GILDED_BLACKSTONE.defaultBlockState() : shin ? Blocks.CHISELED_DEEPSLATE.defaultBlockState() : spd ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
-        BlockState trim = casino ? Blocks.GOLD_BLOCK.defaultBlockState() : shin ? Blocks.MAGENTA_GLAZED_TERRACOTTA.defaultBlockState() : spd ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
-        BlockState glow = casino ? Blocks.SHROOMLIGHT.defaultBlockState() : shin ? Blocks.SEA_LANTERN.defaultBlockState() : spd ? Blocks.SEA_LANTERN.defaultBlockState() : plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
+        boolean sea = theme == 5;
+        BlockState base = sea ? Blocks.PRISMARINE_BRICKS.defaultBlockState() : casino ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : shin ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : spd ? Blocks.QUARTZ_BRICKS.defaultBlockState() : plants ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base2 = sea ? Blocks.PRISMARINE.defaultBlockState() : casino ? Blocks.RED_NETHER_BRICKS.defaultBlockState() : shin ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState() : spd ? Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState() : plants ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState base3 = sea ? Blocks.DARK_PRISMARINE.defaultBlockState() : casino ? Blocks.BLACKSTONE.defaultBlockState() : shin ? Blocks.DEEPSLATE.defaultBlockState() : spd ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : plants ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
+        BlockState pillar = sea ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : casino ? Blocks.GILDED_BLACKSTONE.defaultBlockState() : shin ? Blocks.CHISELED_DEEPSLATE.defaultBlockState() : spd ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : plants ? Blocks.DARK_OAK_LOG.defaultBlockState() : Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
+        BlockState trim = sea ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : casino ? Blocks.GOLD_BLOCK.defaultBlockState() : shin ? Blocks.MAGENTA_GLAZED_TERRACOTTA.defaultBlockState() : spd ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : plants ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState();
+        BlockState glow = sea ? Blocks.SEA_LANTERN.defaultBlockState() : casino ? Blocks.SHROOMLIGHT.defaultBlockState() : shin ? Blocks.SEA_LANTERN.defaultBlockState() : spd ? Blocks.SEA_LANTERN.defaultBlockState() : plants ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
         int R = 9;
         for (int dx = -R; dx <= R; dx++) {
             for (int dz = -R; dz <= R + 3; dz++) {
@@ -95,7 +96,7 @@ public final class RuinBuilder {
                     }
                 }
                 if (d > 2 && d < R && r.nextInt(5) == 0 && !casino) {
-                    set(lv, x + dx, y, z + dz, spd ? (r.nextBoolean() ? Blocks.LIGHT_BLUE_CARPET.defaultBlockState() : Blocks.LIGHTNING_ROD.defaultBlockState()) : plants ? (r.nextBoolean() ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.AZALEA.defaultBlockState()) : (r.nextBoolean() ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.BLACK_CARPET.defaultBlockState()));
+                    set(lv, x + dx, y, z + dz, sea ? (r.nextBoolean() ? Blocks.CYAN_CARPET.defaultBlockState() : Blocks.PRISMARINE_SLAB.defaultBlockState()) : spd ? (r.nextBoolean() ? Blocks.LIGHT_BLUE_CARPET.defaultBlockState() : Blocks.LIGHTNING_ROD.defaultBlockState()) : plants ? (r.nextBoolean() ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.AZALEA.defaultBlockState()) : (r.nextBoolean() ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.BLACK_CARPET.defaultBlockState()));
                 }
             }
         }
@@ -113,7 +114,7 @@ public final class RuinBuilder {
                     set(lv, px, y + yy, pz, yy == 0 ? trim : pillar);
                 }
                 if (r.nextBoolean()) {
-                    set(lv, px, y + h, pz, spd ? Blocks.LIGHTNING_ROD.defaultBlockState() : plants ? Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
+                    set(lv, px, y + h, pz, sea ? Blocks.SEA_LANTERN.defaultBlockState() : spd ? Blocks.LIGHTNING_ROD.defaultBlockState() : plants ? Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.LIT, true));
                 }
             }
             // arco del portal (plano X, mira al sur)
@@ -161,6 +162,21 @@ public final class RuinBuilder {
                 }
             }
         }
+        if (sea) {
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = 3; dz <= 7; dz++) {
+                    boolean inner = Math.abs(dx) <= 2 && dz >= 4 && dz <= 6;
+                    set(lv, x + dx, y - 2, z + dz, Blocks.DARK_PRISMARINE.defaultBlockState());
+                    set(lv, x + dx, y - 1, z + dz, inner ? Blocks.WATER.defaultBlockState() : Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+                    if (inner) {
+                        set(lv, x + dx, y, z + dz, AIR);
+                    }
+                }
+            }
+            set(lv, x, y - 2, z + 5, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+            set(lv, x, y - 1, z + 5, Blocks.CRYING_OBSIDIAN.defaultBlockState());
+            set(lv, x, y, z + 5, Blocks.SEA_LANTERN.defaultBlockState());
+        }
         // cofre escondido detrás del arco
         BlockPos cp = new BlockPos(x + 5, y, z - 3);
         lv.setBlock(cp, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), 3);
@@ -182,7 +198,7 @@ public final class RuinBuilder {
             }
         }
         for (int i = 0; i < 2 && !casino && !shin; i++) {
-            var type = (spd ? (i == 0 ? ModEntities.CHISPA : ModEntities.CORREDOR) : plants ? (i == 0 ? ModEntities.BROTE : ModEntities.ESPORA) : (i == 0 ? ModEntities.CULTISTA : ModEntities.CUERVO)).get();
+            var type = (sea ? (i == 0 ? ModEntities.CANGREJO : ModEntities.MEDUSA) : spd ? (i == 0 ? ModEntities.CHISPA : ModEntities.CORREDOR) : plants ? (i == 0 ? ModEntities.BROTE : ModEntities.ESPORA) : (i == 0 ? ModEntities.CULTISTA : ModEntities.CUERVO)).get();
             var m = type.create(lv);
             if (m != null) {
                 m.moveTo(x + (i == 0 ? -5 : 5) + 0.5, y + (m.kind.flying ? 2 : 0), z + 6.5, r.nextFloat() * 360, 0);

@@ -76,6 +76,19 @@ public final class DungeonBuilder {
                 p.crumble = Blocks.CYAN_TERRACOTTA.defaultBlockState();
                 p.brazier = Blocks.SEA_LANTERN.defaultBlockState();
                 p.soft = Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState();
+            } else if (theme >= 5) {
+                p.floor = Blocks.PRISMARINE_BRICKS.defaultBlockState();
+                p.floor2 = Blocks.DARK_PRISMARINE.defaultBlockState();
+                p.wall = Blocks.PRISMARINE_BRICKS.defaultBlockState();
+                p.wall2 = Blocks.PRISMARINE.defaultBlockState();
+                p.wall3 = Blocks.DARK_PRISMARINE.defaultBlockState();
+                p.pillar = Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState();
+                p.ceil = Blocks.DARK_PRISMARINE.defaultBlockState();
+                p.light = Blocks.SEA_LANTERN.defaultBlockState();
+                p.trim = Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState();
+                p.crumble = Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState();
+                p.brazier = Blocks.SEA_LANTERN.defaultBlockState();
+                p.soft = Blocks.PRISMARINE.defaultBlockState();
             } else if (theme == 0) {
                 p.floor = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
                 p.floor2 = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
@@ -218,6 +231,9 @@ public final class DungeonBuilder {
         if (goth && hw >= 4) {
             gothicDetail(j, hw, z0, len, h);
         }
+        if (j.p.theme >= 5) {
+            AtlantisBuilder.aquariums(j, hw, z0, len, h);
+        }
         flush(j);
     }
 
@@ -336,6 +352,9 @@ public final class DungeonBuilder {
                 }
             } else if (j.p.theme == 2) {
                 set(j, x, y, z, Blocks.LIGHTNING_ROD.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
+            } else if (j.p.theme >= 5) {
+                set(j, x, y, z, Blocks.PRISMARINE_WALL.defaultBlockState());
+                set(j, x, y - 1, z, j.r.nextInt(3) == 0 ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.PRISMARINE_WALL.defaultBlockState());
             } else {
                 set(j, x, y, z, Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.DOWN));
             }
@@ -353,6 +372,11 @@ public final class DungeonBuilder {
                 }
             } else if (j.p.theme == 2) {
                 set(j, x, j.by - 1, z, j.r.nextBoolean() ? Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState() : Blocks.WAXED_EXPOSED_CUT_COPPER.defaultBlockState());
+            } else if (j.p.theme >= 5) {
+                set(j, x, j.by - 1, z, j.r.nextBoolean() ? Blocks.PRISMARINE.defaultBlockState() : Blocks.DARK_PRISMARINE.defaultBlockState());
+                if (j.r.nextInt(4) == 0) {
+                    set(j, x, j.by, z, Blocks.LIGHT_BLUE_CARPET.defaultBlockState());
+                }
             } else {
                 set(j, x, j.by - 1, z, j.r.nextBoolean() ? Blocks.BLACKSTONE.defaultBlockState() : Blocks.GILDED_BLACKSTONE.defaultBlockState());
                 if (j.r.nextInt(4) == 0) {
@@ -375,7 +399,11 @@ public final class DungeonBuilder {
 
     // ------------------------------------------------------------ plan completo
     private static void plan(Job j) {
-        if (j.in.theme == 4) {
+        if (j.in.theme == 6) {
+            DragonSanctumBuilder.plan(j);
+        } else if (j.in.theme >= 5) {
+            AtlantisBuilder.plan(j);
+        } else if (j.in.theme == 4) {
             CasinoBuilder.plan(j);
         } else if (j.in.theme == 3) {
             ShinjukuBuilder.plan(j);
@@ -465,7 +493,7 @@ public final class DungeonBuilder {
         }
         for (int x = -1; x <= 1; x++) {
             for (int y = 0; y <= 4; y++) {
-                set(j, cx + x, j.by + y, pz, ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, p.theme));
+                set(j, cx + x, j.by + y, pz, ModBlocks.DUNGEON_PORTAL.get().defaultBlockState().setValue(DungeonPortalBlock.THEME, Math.min(5, p.theme)));
             }
         }
         light(j, cx - 3, j.by + 7, pz + 1);
@@ -585,8 +613,8 @@ public final class DungeonBuilder {
                 boolean pit = z > ledgeA && z < ledgeB && x >= cx - hw && x <= cx + hw;
                 if (pit) {
                     set(j, x, pitBottom, z, Blocks.DEEPSLATE_BRICKS.defaultBlockState());
-                    for (int y = pitBottom + 1; y <= j.by - 5; y++) {
-                        set(j, x, y, z, ModFluids.ACID_BLOCK.get().defaultBlockState());
+                    for (int y = pitBottom + 1; y <= (p.theme >= 5 ? j.by - 2 : j.by - 5); y++) {
+                        set(j, x, y, z, p.theme >= 5 ? Blocks.WATER.defaultBlockState() : ModFluids.ACID_BLOCK.get().defaultBlockState());
                     }
                 } else {
                     set(j, x, j.by - 1, z, (x + z) % 5 == 0 ? p.floor2 : p.floor);
@@ -732,6 +760,8 @@ public final class DungeonBuilder {
             int x = cx + (int) Math.round(Math.cos(a) * d), z = zc + (int) Math.round(Math.sin(a) * d);
             if (p.theme == 0) {
                 set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : Blocks.MOSS_CARPET.defaultBlockState());
+            } else if (p.theme >= 5) {
+                set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.PRISMARINE_SLAB.defaultBlockState() : Blocks.CYAN_CARPET.defaultBlockState());
             } else if (p.theme == 2) {
                 set(j, x, j.by, z, j.r.nextInt(3) == 0 ? Blocks.LIGHTNING_ROD.defaultBlockState() : Blocks.LIGHT_BLUE_CARPET.defaultBlockState());
             } else {
@@ -759,7 +789,25 @@ public final class DungeonBuilder {
     static void spawnBoss(Job j, BlockPos pos, int zc) {
         ServerLevel lv = j.lv;
         lv.getChunk(pos);
-        if (j.p.theme == 2) {
+        if (j.p.theme == 6) {
+            com.jetvalley.magiaclover.entity.DragonEntity b = ModEntities.DRAGON_MAREA.get().create(lv);
+            if (b != null) {
+                b.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
+                b.setArena(new BlockPos(j.cx, j.by, zc), ARENA_R, j.by - 1, j.in.id);
+                b.setDormant(true);
+                b.setPersistenceRequired();
+                lv.addFreshEntity(b);
+            }
+        } else if (j.p.theme >= 5) {
+            com.jetvalley.magiaclover.entity.LeviatanEntity b = ModEntities.LEVIATAN.get().create(lv);
+            if (b != null) {
+                b.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
+                b.setArena(new BlockPos(j.cx, j.by, zc), ARENA_R, j.by - 1, j.in.id);
+                b.setDormant(true);
+                b.setPersistenceRequired();
+                lv.addFreshEntity(b);
+            }
+        } else if (j.p.theme == 2) {
             com.jetvalley.magiaclover.entity.KairosEntity b = ModEntities.KAIROS.get().create(lv);
             if (b != null) {
                 b.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);

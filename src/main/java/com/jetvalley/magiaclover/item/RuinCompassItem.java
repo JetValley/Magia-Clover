@@ -80,7 +80,7 @@ public class RuinCompassItem extends Item {
     @Override
     public void appendHoverText(ItemStack st, Level level, List<Component> tips, TooltipFlag flag) {
         int t = target(st);
-        tips.add(Component.literal("Busca: " + (t < 0 ? "§fcualquier ruina" : DungeonManager.THEME_NAMES[Math.min(t, 4)])).withStyle(ChatFormatting.GRAY));
+        tips.add(Component.literal("Busca: " + (t < 0 ? "§fcualquier ruina" : DungeonManager.THEME_NAMES[Math.min(t, 5)])).withStyle(ChatFormatting.GRAY));
         tips.add(Component.literal("Clic derecho: elegir ruina · Shift + clic: buscar").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

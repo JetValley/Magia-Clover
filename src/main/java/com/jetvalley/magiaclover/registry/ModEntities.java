@@ -51,6 +51,15 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CHISPA = mob("chispa_veloz", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CHISPA, 0.7f, 1.6f);
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CORREDOR = mob("corredor_electrico", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CORREDOR, 0.7f, 2.1f);
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CENTINELA = mob("centinela_trueno", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CENTINELA, 1.0f, 3.9f);
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> CANGREJO = mob("cangrejo_coralino", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.CANGREJO, 1.0f, 0.9f);
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> MEDUSA = mob("medusa_brillante", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.MEDUSA, 0.9f, 1.4f);
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DungeonMobEntity>> TRITON = mob("triton_centinela", com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.TRITON, 1.0f, 3.9f);
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.LeviatanEntity>> LEVIATAN = ENTITIES.register("leviatan",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.LeviatanEntity>of(com.jetvalley.magiaclover.entity.LeviatanEntity::new, MobCategory.MONSTER)
+                    .sized(5.2f, 11.5f).clientTrackingRange(32).updateInterval(1).fireImmune().build("leviatan"));
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DragonEntity>> DRAGON_MAREA = ENTITIES.register("dragon_marea",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.DragonEntity>of(com.jetvalley.magiaclover.entity.DragonEntity::new, MobCategory.MONSTER)
+                    .sized(8.5f, 11.0f).clientTrackingRange(32).updateInterval(1).fireImmune().build("dragon_marea"));
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.KairosEntity>> KAIROS = ENTITIES.register("kairos",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.KairosEntity>of(com.jetvalley.magiaclover.entity.KairosEntity::new, MobCategory.MONSTER)
                     .sized(3.0f, 7.0f).clientTrackingRange(32).updateInterval(1).fireImmune().build("kairos"));
@@ -81,6 +90,9 @@ public final class ModEntities {
         }
     }
 
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.IlharaEntity>> ILHARA = ENTITIES.register("ilhara",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.IlharaEntity>of(com.jetvalley.magiaclover.entity.IlharaEntity::new, MobCategory.MISC)
+                    .sized(2.4f, 3.9f).clientTrackingRange(16).fireImmune().build("ilhara"));
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.ArcaneMerchantEntity>> MERCHANT = ENTITIES.register("mercader",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.ArcaneMerchantEntity>of(com.jetvalley.magiaclover.entity.ArcaneMerchantEntity::new, MobCategory.MISC)
                     .sized(0.6f, 1.95f).clientTrackingRange(10).build("mercader"));

@@ -133,13 +133,14 @@ public final class SpellAnimsPA {
                         t("rightLeg", 0, 0, 0, 0, 0.25f, -60, 0, 0, 0.7f, -60, 0, 0, 1, 0, 0, 0),
                         t("leftLeg", 0, 0, 0, 0, 0.25f, 45, 0, 0, 0.7f, 45, 0, 0, 1, 0, 0, 0)};
             case "hold_estampida_relampago":
+                // salida de carrera: el cuerpo entero se inclina desde el render (GodspeedFx.pre); aquí van las extremidades
+                // relativas a ese cuerpo inclinado: manos hacia el suelo, una pierna adelante flexionada y la otra atrás
                 return new Track[]{
-                        t("body", 0, 0, 0, 0, 0.1f, 38, 0, 0, 0.5f, 42, 0, 0, 1, 42, 0, 0),
-                        t("head", 0, 0, 0, 0, 0.1f, -34, 0, 0, 1, -36, 0, 0),
-                        t("rightArm", 0, 0, 0, 0, 0.1f, 70, 0, -8, 0.5f, 78, 0, -10, 1, 78, 0, -10),
-                        t("leftArm", 0, 0, 0, 0, 0.1f, 70, 0, 8, 0.5f, 78, 0, 10, 1, 78, 0, 10),
-                        t("rightLeg", 0, 0, 0, 0, 0.1f, -52, 0, 0, 1, -52, 0, 0),
-                        t("leftLeg", 0, 0, 0, 0, 0.1f, 42, 0, 0, 1, 42, 0, 0)};
+                        t("head", 0, 0, 0, 0, 0.12f, -52, 0, 0, 1, -52, 0, 0),
+                        t("rightArm", 0, 0, 0, 0, 0.12f, 60, 0, -9, 0.5f, 62, 0, -10, 1, 60, 0, -9),
+                        t("leftArm", 0, 0, 0, 0, 0.12f, 60, 0, 9, 0.5f, 62, 0, 10, 1, 60, 0, 9),
+                        t("rightLeg", 0, 0, 0, 0, 0.12f, -108, 0, 2, 1, -108, 0, 2),
+                        t("leftLeg", 0, 0, 0, 0, 0.12f, -18, 0, -2, 1, -18, 0, -2)};
             case "rayo_cinetico":
                 return new Track[]{
                         t("rightArm", 0, -92, 0, 0, 0.2f, -100, 0, 0, 0.45f, -86, 0, 0, 1, 0, 0, 0),

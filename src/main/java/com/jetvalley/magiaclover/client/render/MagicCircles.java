@@ -46,14 +46,14 @@ public final class MagicCircles {
     }
 
     private static final List<Circle> CIRCLES = new ArrayList<>();
-    private static final ResourceLocation[][] TEX = new ResourceLocation[6][5];
+    private static final ResourceLocation[][] TEX = new ResourceLocation[8][5];
     private static final String[] NAMES = {"disc", "disc2", "star", "ring1", "ring2"};
 
     private static ResourceLocation tex(int book, int layer) {
-        int b = book == 5 ? 5 : book == 4 ? 4 : book == 3 ? 3 : book == 2 ? 2 : 1;
+        int b = book == 7 ? 7 : book == 6 ? 6 : book == 5 ? 5 : book == 4 ? 4 : book == 3 ? 3 : book == 2 ? 2 : 1;
         if (TEX[b][layer] == null) {
             TEX[b][layer] = new ResourceLocation(MagiaClover.MODID,
-                    "textures/fx/circle_" + (b == 1 ? "plantas" : b == 3 ? "godspeed" : b == 4 ? "rey_maldito" : b == 5 ? "baraja" : "cuervos") + "_" + NAMES[layer] + ".png");
+                    "textures/fx/circle_" + (b == 1 ? "plantas" : b == 3 ? "godspeed" : b == 4 ? "rey_maldito" : b == 5 ? "baraja" : b == 6 ? "agua" : b == 7 ? "marea" : "cuervos") + "_" + NAMES[layer] + ".png");
         }
         return TEX[b][layer];
     }
@@ -278,7 +278,7 @@ public final class MagicCircles {
             f.pos = feet.add(0, 0.06, 0);
             f.radius = (1.1f + 0.7f * holdFrac) * grow;
             drawCircle(f, ps, buffers, cam, t, 0.9f, 1);
-            for (int book = 1; book <= 5; book++) {
+            for (int book = 1; book <= 6; book++) {
                 for (int l = 0; l < 5; l++) {
                     buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                     buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
@@ -304,7 +304,7 @@ public final class MagicCircles {
             g.radius = 2.6f * grow;
             drawCircle(g, ps, buffers, cam, t, 0.85f, 1);
         }
-        for (int book = 1; book <= 5; book++) {
+        for (int book = 1; book <= 6; book++) {
             for (int l = 0; l < 5; l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
@@ -367,7 +367,7 @@ public final class MagicCircles {
             layer(buffers, m, b, c, 4, c.roll - t * 0.022f * dir, sc, al, true);
             ps.popPose();
         }
-        for (int book = 1; book <= 5; book++) {
+        for (int book = 1; book <= 6; book++) {
             for (int l = 0; l < 5; l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));

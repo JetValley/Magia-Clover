@@ -25,7 +25,7 @@ public final class MagiaCommand {
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .then(Commands.argument("libro", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                                new String[]{"plantas", "cuervos", "godspeed", "rey_maldito", "baraja"}, builder))
+                                                new String[]{"plantas", "cuervos", "godspeed", "rey_maldito", "baraja", "agua", "marea"}, builder))
                                         .then(Commands.argument("hojas", IntegerArgumentType.integer(3, 4))
                                                 .executes(ctx -> give(ctx.getSource(),
                                                         EntityArgument.getPlayer(ctx, "jugador"),
@@ -86,13 +86,15 @@ public final class MagiaCommand {
                                 .then(Commands.literal("cuervos").executes(ctx -> buildRuin(ctx.getSource(), 1)))
                                 .then(Commands.literal("godspeed").executes(ctx -> buildRuin(ctx.getSource(), 2)))
                                 .then(Commands.literal("shinjuku").executes(ctx -> buildRuin(ctx.getSource(), 3)))
-                                .then(Commands.literal("casino").executes(ctx -> buildRuin(ctx.getSource(), 4))))
+                                .then(Commands.literal("casino").executes(ctx -> buildRuin(ctx.getSource(), 4)))
+                                .then(Commands.literal("agua").executes(ctx -> buildRuin(ctx.getSource(), 5))))
                         .then(Commands.literal("entrar")
                                 .then(Commands.literal("plantas").executes(ctx -> enterDungeon(ctx.getSource(), 0)))
                                 .then(Commands.literal("cuervos").executes(ctx -> enterDungeon(ctx.getSource(), 1)))
                                 .then(Commands.literal("godspeed").executes(ctx -> enterDungeon(ctx.getSource(), 2)))
                                 .then(Commands.literal("shinjuku").executes(ctx -> enterDungeon(ctx.getSource(), 3)))
-                                .then(Commands.literal("casino").executes(ctx -> enterDungeon(ctx.getSource(), 4))))
+                                .then(Commands.literal("casino").executes(ctx -> enterDungeon(ctx.getSource(), 4)))
+                                .then(Commands.literal("agua").executes(ctx -> enterDungeon(ctx.getSource(), 5))))
                         .then(Commands.literal("casino")
                                 .then(Commands.literal("fichas")
                                         .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100000)).executes(ctx -> {
@@ -382,6 +384,58 @@ public final class MagiaCommand {
                 .then(Commands.literal("carga")
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> fillCharge(ctx.getSource(), EntityArgument.getPlayer(ctx, "jugador")))))
+                .then(Commands.literal("ilhara").requires(s -> s.hasPermission(2)).executes(ctx -> {
+                    ServerPlayer t = ctx.getSource().getPlayerOrException();
+                    var il = com.jetvalley.magiaclover.registry.ModEntities.ILHARA.get().create(t.serverLevel());
+                    var look = t.getLookAngle();
+                    il.moveTo(t.getX() + look.x * 5, t.getY() + 1, t.getZ() + look.z * 5, t.getYRot() + 180f, 0f);
+                    il.setPersistenceRequired();
+                    t.serverLevel().addFreshEntity(il);
+                    return 1;
+                }))
+                .then(Commands.literal("aura").executes(ctx -> {
+                    ServerPlayer t = ctx.getSource().getPlayerOrException();
+                    if (!com.jetvalley.magiaclover.magic.TideQuest.flag(t, "aura")) {
+                        t.displayClientMessage(Component.literal("§7Aún no posees el Aura de la Primera Marea."), true);
+                        return 0;
+                    }
+                    boolean on = !com.jetvalley.magiaclover.magic.TideQuest.flag(t, "aura_on");
+                    com.jetvalley.magiaclover.magic.TideQuest.setFlag(t, "aura_on", on);
+                    t.displayClientMessage(Component.literal(on ? "§bAura de la Primera Marea: activada" : "§7Aura de la Primera Marea: desactivada"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("mareaquest").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("etapa", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 4))
+                                .then(Commands.argument("lagrimas", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 7))
+                                        .executes(ctx -> {
+                                            ServerPlayer t = ctx.getSource().getPlayerOrException();
+                                            com.jetvalley.magiaclover.magic.TideQuest.setStage(t, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "etapa"));
+                                            int b = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "lagrimas");
+                                            var pm = com.jetvalley.magiaclover.magic.MagicCapability.of(t);
+                                            if (pm.book == BookType.AGUA.id) {
+                                                pm.evolved = true;
+                                                pm.leaves = 4;
+                                                MagicManager.sync(t);
+                                            }
+                                            for (int bit : new int[]{1, 2, 4}) {
+                                                if ((b & bit) != 0) {
+                                                    com.jetvalley.magiaclover.magic.TideQuest.addTear(t, bit);
+                                                }
+                                            }
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("fuentemarea").requires(s -> s.hasPermission(2)).executes(ctx -> {
+                    ServerPlayer t = ctx.getSource().getPlayerOrException();
+                    com.jetvalley.magiaclover.event.TideQuestEvents.buildFountain(t.serverLevel(), t.getBlockX() + 8, t.getBlockZ());
+                    return 1;
+                }))
+                .then(Commands.literal("marea").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("jugador", EntityArgument.player())
+                                .executes(ctx -> {
+                                    ServerPlayer t = EntityArgument.getPlayer(ctx, "jugador");
+                                    com.jetvalley.magiaclover.magic.TideAscension.transform(t);
+                                    return 1;
+                                })))
                 .then(Commands.literal("secreto")
                         .then(Commands.argument("jugador", EntityArgument.player())
                                 .executes(ctx -> unlockSecret(ctx.getSource(), EntityArgument.getPlayer(ctx, "jugador"))))));
@@ -478,6 +532,8 @@ public final class MagiaCommand {
             case GODSPEED -> "torbellino_godspeed";
             case REY_MALDITO -> "rey_ultimate";
             case BARAJA -> "casa_gana";
+            case AGUA -> "dragon_tormenta";
+            case MAREA -> "marea_dragon";
         };
         var def = id == null ? null : com.jetvalley.magiaclover.magic.Spells.get(id);
         if (def == null || def.caster == null) {

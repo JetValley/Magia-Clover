@@ -1,0 +1,13 @@
+{
+  "type": "magiaclover:abismo",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "magiaclover:abismo",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

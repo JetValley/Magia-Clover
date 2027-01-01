@@ -10,7 +10,8 @@ public enum DungeonSet {
     CUERVOS("cuervos", new Bonus[]{new Bonus(MobEffects.MOVEMENT_SPEED, 0), new Bonus(MobEffects.SLOW_FALLING, 0), new Bonus(MobEffects.NIGHT_VISION, 0)}),
     TRUENO("trueno", new Bonus[]{new Bonus(MobEffects.MOVEMENT_SPEED, 1), new Bonus(MobEffects.DIG_SPEED, 0)}),
     MALDITO("maldito", new Bonus[]{new Bonus(MobEffects.DAMAGE_BOOST, 0), new Bonus(MobEffects.FIRE_RESISTANCE, 0)}),
-    BARAJA("baraja", new Bonus[]{new Bonus(MobEffects.LUCK, 2), new Bonus(MobEffects.JUMP, 0)});
+    BARAJA("baraja", new Bonus[]{new Bonus(MobEffects.LUCK, 2), new Bonus(MobEffects.JUMP, 0)}),
+    AGUA("agua", new Bonus[]{new Bonus(MobEffects.WATER_BREATHING, 0), new Bonus(MobEffects.DOLPHINS_GRACE, 0)});
 
     public record Bonus(MobEffect effect, int amp) {
     }

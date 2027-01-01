@@ -48,6 +48,8 @@ public class GambitFxPacket {
     public static final int SPOT = 30;
     /** Casino Carmesí: sectores peligrosos de la ruleta del suelo. a = sin uso, b = ticks de aviso, extra = color cantado (1 rojo, 0 negro). */
     public static final int WHEEL = 31;
+    /** Dragón de Tormenta Marina (libro de Agua): pos = centro en el suelo, life = duración en ticks. */
+    public static final int DRAGON = 32;
 
     public final int kind;
     public final double x;

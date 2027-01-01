@@ -37,20 +37,21 @@ public final class UltimateTitle {
         boolean gs = id.equals("torbellino_godspeed");
         boolean rey = id.equals("rey_ultimate");
         boolean bar = id.equals("casa_gana");
-        String text = bar ? "LA CASA SIEMPRE GANA" : rey ? "SANTUARIO MALEVOLENTE" : gs ? "TORBELLINO GODSPEED" : sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
-        String sub = bar ? "\u2660  \u2665  Todo el que apuesta contra la Casa pierde  \u2666  \u2663" : rey ? "\u2620  Dominio del Rey de las Maldiciones  \u2620" : gs ? "\u26A1  M\u00E1s all\u00E1 de la luz  \u26A1" : sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
+        boolean wat = id.equals("dragon_tormenta");
+        String text = wat ? "DRAG\u00D3N DE TORMENTA MARINA" : bar ? "LA CASA SIEMPRE GANA" : rey ? "SANTUARIO MALEVOLENTE" : gs ? "TORBELLINO GODSPEED" : sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
+        String sub = wat ? "\u2248  La marea obedece a quien no teme al abismo  \u2248" : bar ? "\u2660  \u2665  Todo el que apuesta contra la Casa pierde  \u2666  \u2663" : rey ? "\u2620  Dominio del Rey de las Maldiciones  \u2620" : gs ? "\u26A1  M\u00E1s all\u00E1 de la luz  \u26A1" : sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
         float in = Mth.clamp(t / 8f, 0, 1);
         float out = Mth.clamp((LIFE - t) / 18f, 0, 1);
         float a = in * out;
         float pop = 1f + 0.35f * (1 - in) + 0.03f * (float) Math.sin(t * 0.3f);
         var font = Minecraft.getInstance().font;
         int cy = h / 3;
-        float scale = (rey ? 2.9f : 4.2f) * pop;
+        float scale = (wat ? 2.7f : rey ? 2.9f : 4.2f) * pop;
         // resplandor
-        int glow = bar ? argb((int) (80 * a), 230, 40, 70) : rey ? argb((int) (80 * a), 200, 20, 30) : gs ? argb((int) (70 * a), 0, 140, 255) : sun ? argb((int) (60 * a), 255, 200, 40) : argb((int) (70 * a), 150, 60, 255);
+        int glow = wat ? argb((int) (80 * a), 20, 110, 255) : bar ? argb((int) (80 * a), 230, 40, 70) : rey ? argb((int) (80 * a), 200, 20, 30) : gs ? argb((int) (70 * a), 0, 140, 255) : sun ? argb((int) (60 * a), 255, 200, 40) : argb((int) (70 * a), 150, 60, 255);
         int bw = (int) (font.width(text) * scale / 2) + 60;
         gfx.fill(w / 2 - bw, cy - 34, w / 2 + bw, cy + 34, glow);
-        gfx.fill(w / 2 - bw, cy - 2, w / 2 + bw, cy + 2, gs ? argb((int) (220 * a), 120, 225, 255) : bar ? argb((int) (220 * a), 255, 210, 90) : sun ? argb((int) (200 * a), 255, 230, 120) : argb((int) (200 * a), 190, 130, 255));
+        gfx.fill(w / 2 - bw, cy - 2, w / 2 + bw, cy + 2, (gs || wat) ? argb((int) (220 * a), 120, 225, 255) : bar ? argb((int) (220 * a), 255, 210, 90) : sun ? argb((int) (200 * a), 255, 230, 120) : argb((int) (200 * a), 190, 130, 255));
         // letras con onda de color
         gfx.pose().pushPose();
         gfx.pose().translate(w / 2f, cy, 0);
@@ -60,7 +61,9 @@ public final class UltimateTitle {
             String ch = String.valueOf(text.charAt(i));
             float wave = (float) Math.sin(t * 0.25f - i * 0.6f);
             int col;
-            if (gs) {
+            if (wat) {
+                col = argb((int) (255 * a), 60 + (int) (70 * wave), 170 + (int) (60 * wave), 255);
+            } else if (gs) {
                 col = argb((int) (255 * a), 80 + (int) (60 * wave), 200 + (int) (50 * wave), 255);
             } else if (bar) {
                 col = (i % 2 == 0) ? argb((int) (255 * a), 255, 205 + (int) (45 * wave), 70 + (int) (40 * wave))
@@ -81,7 +84,7 @@ public final class UltimateTitle {
         gfx.pose().pushPose();
         gfx.pose().translate(w / 2f, cy + 24, 0);
         gfx.pose().scale(1.6f, 1.6f, 1);
-        gfx.drawCenteredString(font, sub, 0, 0, gs ? argb((int) (255 * a), 170, 235, 255) : sun ? argb((int) (255 * a), 255, 240, 170) : argb((int) (255 * a), 220, 190, 255));
+        gfx.drawCenteredString(font, sub, 0, 0, (gs || wat) ? argb((int) (255 * a), 170, 235, 255) : sun ? argb((int) (255 * a), 255, 240, 170) : argb((int) (255 * a), 220, 190, 255));
         gfx.pose().popPose();
         // decoración: girasoles alrededor del texto / plumas, y pétalos o plumas que caen
         int n = 26;

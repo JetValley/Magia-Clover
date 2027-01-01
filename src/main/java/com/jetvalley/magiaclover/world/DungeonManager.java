@@ -54,11 +54,13 @@ public final class DungeonManager {
     public static final ResourceKey<Level> DIM_CASINO = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "casino"));
     /** Casino Carmesí (tema 4): el casino del Libro 5, con su propia dimensión. */
     public static final ResourceKey<Level> DIM_CARMESI = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "carmesi"));
+    /** Templo Sumergido (tema 5): el templo de la Marea Profunda del Libro 6. */
+    public static final ResourceKey<Level> DIM_ABISMO = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MagiaClover.MODID, "abismo"));
     public static final int REGION = 384;
 
     /** Tema de una dimensión de mazmorra: 0 bosque, 1 catedral, 2 circuito relámpago. */
     public static int dimTheme(ResourceKey<Level> k) {
-        return k == DIM_FOREST ? 0 : k == DIM_SPEED ? 2 : k == DIM_SHIN ? 3 : k == DIM_CARMESI ? 4 : 1;
+        return k == DIM_FOREST ? 0 : k == DIM_SPEED ? 2 : k == DIM_SHIN ? 3 : k == DIM_CARMESI ? 4 : k == DIM_ABISMO ? 5 : 1;
     }
 
     /** Las escobas solo se permiten en mazmorras especiales (temas 2 en adelante); las de Plantas y Cuervos no. */
@@ -71,11 +73,11 @@ public final class DungeonManager {
     }
 
     public static boolean isDungeonDim(ResourceKey<Level> k) {
-        return k == DIM || k == DIM_FOREST || k == DIM_SPEED || k == DIM_SHIN || k == DIM_CASINO || k == DIM_CARMESI;
+        return k == DIM || k == DIM_FOREST || k == DIM_SPEED || k == DIM_SHIN || k == DIM_CASINO || k == DIM_CARMESI || k == DIM_ABISMO;
     }
 
     public static ServerLevel dimFor(MinecraftServer server, int theme) {
-        return server.getLevel(theme == 0 ? DIM_FOREST : theme == 2 ? DIM_SPEED : theme == 3 ? DIM_SHIN : theme == 4 ? DIM_CARMESI : DIM);
+        return server.getLevel(theme == 0 ? DIM_FOREST : theme == 2 ? DIM_SPEED : theme == 3 ? DIM_SHIN : theme == 4 ? DIM_CARMESI : theme >= 5 ? DIM_ABISMO : DIM);
     }
     private static final Map<Integer, DungeonBuilder.Job> JOBS = new HashMap<>();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -132,7 +134,7 @@ public final class DungeonManager {
         BlockPos s = in.spawn;
         sp.teleportTo(dl, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, 0, 0);
         sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 4));
-        sp.displayClientMessage(Component.literal(in.theme == 0 ? "§a✦ Jardín Corrupto §7— el bosque recuerda..." : in.theme == 2 ? "§b⚡ Circuito Relámpago §7— no parpadees..." : in.theme == 3 ? "§d✦ Shinjuku §7— la ciudad contiene el aliento..." : in.theme == 4 ? "§c✦ Casino Carmesí §7— la casa nunca cierra..." : "§5✦ Catedral de la Noche Larga §7— mil ojos te observan..."), true);
+        sp.displayClientMessage(Component.literal(in.theme == 0 ? "§a✦ Jardín Corrupto §7— el bosque recuerda..." : in.theme == 2 ? "§b⚡ Circuito Relámpago §7— no parpadees..." : in.theme == 3 ? "§d✦ Shinjuku §7— la ciudad contiene el aliento..." : in.theme == 4 ? "§c✦ Casino Carmesí §7— la casa nunca cierra..." : in.theme == 6 ? "§b≈ Santuario del Dragón §7— la Marea Primera te observa..." : in.theme == 5 ? "§9≈ Templo Sumergido §7— la marea recuerda..." : "§5✦ Catedral de la Noche Larga §7— mil ojos te observan..."), true);
     }
 
     public static void leave(ServerPlayer sp, int id) {
@@ -343,6 +345,7 @@ public final class DungeonManager {
         tickDim(server, dimFor(server, 2), 2, d, t);
         tickDim(server, dimFor(server, 3), 3, d, t);
         tickDim(server, dimFor(server, 4), 4, d, t);
+        tickDim(server, dimFor(server, 5), 5, d, t);
         ShinjukuManager.globalTick(server, t);
         CasinoManager.globalTick(server, t);
         if (t % 100 == 50) {
@@ -350,12 +353,17 @@ public final class DungeonManager {
         }
     }
 
+    /** El Santuario del Dragón (tema 6) vive en la misma dimensión que el Templo Sumergido (tema 5). */
+    static int tier(int theme) {
+        return theme == 6 ? 5 : theme;
+    }
+
     private static void tickDim(MinecraftServer server, ServerLevel dl, int theme, DungeonData d, long t) {
         if (dl != null) {
             // reanuda construcciones interrumpidas
             if (t % 100 == 5) {
                 for (DungeonData.Instance in : d.instances) {
-                    if (in.theme == theme && !in.built && !JOBS.containsKey(in.id)) {
+                    if (tier(in.theme) == theme && !in.built && !JOBS.containsKey(in.id)) {
                         startJob(server, in);
                     }
                 }
@@ -364,7 +372,7 @@ public final class DungeonManager {
             while (it.hasNext()) {
                 var e = it.next();
                 DungeonData.Instance own = d.byId(e.getKey());
-                if (own == null || own.theme != theme) {
+                if (own == null || tier(own.theme) != theme) {
                     continue;
                 }
                 if (DungeonBuilder.step(e.getValue(), 14_000_000L)) {
@@ -402,7 +410,7 @@ public final class DungeonManager {
                 }
                 for (var e : by.entrySet()) {
                     DungeonData.Instance in = d.byId(e.getKey());
-                    if (in != null && in.built && in.theme == theme) {
+                    if (in != null && in.built && tier(in.theme) == theme) {
                         tickInstance(dl, d, in, e.getValue(), t);
                     }
                 }
@@ -446,6 +454,8 @@ public final class DungeonManager {
                         dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.FALLING_SPORE_BLOSSOM : ParticleTypes.END_ROD, x, y, z, 1, 0.2, 0.2, 0.2, 0.01);
                     } else if (in.theme == 2) {
                         dl.sendParticles(rn.nextInt(4) == 0 ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK, x, y, z, 1, 0.3, 0.3, 0.3, 0.05);
+                    } else if (in.theme >= 5) {
+                        dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.GLOW : ParticleTypes.BUBBLE, x, y, z, 1, 0.3, 0.3, 0.3, 0.02);
                     } else {
                         dl.sendParticles(rn.nextInt(3) == 0 ? ParticleTypes.SOUL : ParticleTypes.WHITE_ASH, x, y, z, 2, 0.5, 0.4, 0.5, 0.01);
                     }
@@ -464,7 +474,7 @@ public final class DungeonManager {
                         dl.sendParticles(ParticleTypes.HEART, p.getX(), p.getY() + 1.8, p.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
                     }
                 }
-                dl.sendParticles(in.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : in.theme == 2 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.SOUL_FIRE_FLAME, rp.getX() + 0.5, rp.getY() + 0.3, rp.getZ() + 0.5, 12, 3, 0.1, 3, 0.01);
+                dl.sendParticles(in.theme == 0 ? ParticleTypes.HAPPY_VILLAGER : in.theme == 2 ? ParticleTypes.ELECTRIC_SPARK : in.theme == 5 ? ParticleTypes.BUBBLE_POP : ParticleTypes.SOUL_FIRE_FLAME, rp.getX() + 0.5, rp.getY() + 0.3, rp.getZ() + 0.5, 12, 3, 0.1, 3, 0.01);
             }
         }
     }
@@ -1059,9 +1069,10 @@ public final class DungeonManager {
         String tag = tagOf(in, idx);
         boolean plants = in.theme == 0;
         boolean spd = in.theme == 2;
-        EntityType<DungeonMobEntity> melee = (spd ? ModEntities.CHISPA : plants ? ModEntities.BROTE : ModEntities.CUERVO).get();
-        EntityType<DungeonMobEntity> ranged = (spd ? ModEntities.CORREDOR : plants ? ModEntities.ESPORA : ModEntities.CULTISTA).get();
-        EntityType<DungeonMobEntity> mini = (spd ? ModEntities.CENTINELA : plants ? ModEntities.ENT_MENOR : ModEntities.CABALLERO).get();
+        boolean sea = in.theme >= 5;
+        EntityType<DungeonMobEntity> melee = (sea ? ModEntities.CANGREJO : spd ? ModEntities.CHISPA : plants ? ModEntities.BROTE : ModEntities.CUERVO).get();
+        EntityType<DungeonMobEntity> ranged = (sea ? ModEntities.MEDUSA : spd ? ModEntities.CORREDOR : plants ? ModEntities.ESPORA : ModEntities.CULTISTA).get();
+        EntityType<DungeonMobEntity> mini = (sea ? ModEntities.TRITON : spd ? ModEntities.CENTINELA : plants ? ModEntities.ENT_MENOR : ModEntities.CABALLERO).get();
         switch (r.type) {
             case DungeonData.T_COMBAT -> {
                 int w = r.wave;
@@ -1072,7 +1083,7 @@ public final class DungeonManager {
                     spawnMob(dl, ranged, r, tag, n, false);
                 }
                 if (w == 3) {
-                    spawnMob(dl, spd ? ModEntities.CORREDOR.get() : plants ? ModEntities.CULTISTA.get() : ModEntities.BROTE.get(), r, tag, n, false);
+                    spawnMob(dl, sea ? ModEntities.MEDUSA.get() : spd ? ModEntities.CORREDOR.get() : plants ? ModEntities.CULTISTA.get() : ModEntities.BROTE.get(), r, tag, n, false);
                 }
             }
             case DungeonData.T_MINI -> {
@@ -1083,10 +1094,10 @@ public final class DungeonManager {
             }
             case DungeonData.T_PIT -> {
                 for (int i = 0; i < 3 + n; i++) {
-                    spawnMob(dl, spd ? ModEntities.CHISPA.get() : plants ? ModEntities.ESPORA.get() : ModEntities.CUERVO.get(), r, tag, n, false);
+                    spawnMob(dl, sea ? ModEntities.CANGREJO.get() : spd ? ModEntities.CHISPA.get() : plants ? ModEntities.ESPORA.get() : ModEntities.CUERVO.get(), r, tag, n, false);
                 }
                 for (int i = 0; i < 2; i++) {
-                    spawnMob(dl, spd ? ModEntities.CORREDOR.get() : plants ? ModEntities.BROTE.get() : ModEntities.CULTISTA.get(), r, tag, n, false);
+                    spawnMob(dl, sea ? ModEntities.MEDUSA.get() : spd ? ModEntities.CORREDOR.get() : plants ? ModEntities.BROTE.get() : ModEntities.CULTISTA.get(), r, tag, n, false);
                 }
             }
             case DungeonData.T_GAUNT -> {
@@ -1262,7 +1273,10 @@ public final class DungeonManager {
             loot.add(new ItemStack(ModItems.ANCIENT_PAGE.get(), 1 + r.nextInt(2 * tier)));
         }
         if (r.nextInt(100) < 15 + tier * 20) {
-            loot.add(new ItemStack(theme == 0 ? ModItems.ROOT_ESSENCE.get() : theme == 2 ? ModItems.LIGHTNING_ESSENCE.get() : ModItems.MIDNIGHT_FEATHER.get(), 1 + r.nextInt(tier)));
+            loot.add(new ItemStack(theme >= 5 ? ModItems.SEA_SCALE.get() : theme == 0 ? ModItems.ROOT_ESSENCE.get() : theme == 2 ? ModItems.LIGHTNING_ESSENCE.get() : ModItems.MIDNIGHT_FEATHER.get(), 1 + r.nextInt(tier)));
+        }
+        if (theme >= 5 && r.nextInt(100) < 20 + tier * 15) {
+            loot.add(new ItemStack(ModItems.BLACK_PEARL.get()));
         }
         if (theme == 3 && r.nextInt(100) < 25 + tier * 20) {
             loot.add(new ItemStack(ModItems.RULER_FINGER.get(), 1 + r.nextInt(tier + 1)));
@@ -1322,10 +1336,13 @@ public final class DungeonManager {
         if (r.nextFloat() < 0.18f) {
             th = 4;
         }
+        if (r.nextFloat() < 0.2f) {
+            th = 5;
+        }
         return new Candidate(new BlockPos(x, 0, z), th, key);
     }
 
-    public static final String[] THEME_NAMES = {"§aJardín Corrupto", "§5Catedral de la Noche Larga", "§bCircuito Relámpago", "§dShinjuku", "§cCasino Carmesí"};
+    public static final String[] THEME_NAMES = {"§aJardín Corrupto", "§5Catedral de la Noche Larga", "§bCircuito Relámpago", "§dShinjuku", "§cCasino Carmesí", "§9Templo Sumergido"};
 
     public static Candidate nearestRuin(ServerLevel ow, BlockPos from) {
         return nearestRuin(ow, from, -1);

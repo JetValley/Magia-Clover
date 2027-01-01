@@ -16,6 +16,28 @@ Todo grimorio nuevo debe incluir:
 
 Los magos errantes aparecen con cualquier grimorio nuevo automáticamente (túnica teñida con el color del libro y ataques genéricos); solo si se quiere mejorar, se añaden sus texturas y ataques a medida.
 
+## Novedades de la v0.35.0 — Libro 7: Marea
+
+**Marea** es un grimorio permanente y aparte que solo se obtiene **evolucionando el grimorio de Agua** (4 hojas). Se consigue con una misión larga en 4 actos:
+
+1. **Sala secreta de Ilhara:** en el santuario del Templo Sumergido hay un puzle de fuentes de marea que abre una cámara secreta con **Ilhara, la Primera Marea** (no combate; solo te atiende de verdad si llevas el libro de Agua evolucionado). Tiene diálogo largo con pantalla propia.
+2. **Tres Lágrimas de la Marea:** una en la cámara del Templo Sumergido, otra en una **fuente del Bosque Arcano** (solo de noche y con lluvia) y otra en una ruina marina. Se recogen en pedestales (cuarzo cincelado, obsidiana llorosa, linterna marina).
+3. **Cuerno de la Marea Primera:** se forja con 3 Lágrimas + Perla de Marea + Perla Negra; al tocarlo invoca el **Santuario del Dragón** (instancia propia en el abismo) con el **Dragón de la Marea Primera**, jefe gigante de 3 fases (mordisco, cola, aliento, lluvia de agua, aplastamiento y diluvio), vida escalable por jugador, modelo propio con GeckoLib.
+4. **El rito:** tras vencerlo, entrega el libro de Agua a Ilhara: cinemática con cámara orbital, libro flotante y partículas; el libro se convierte en **Marea**. Recompensa extra: **Aura de la Primera Marea** (cosmética, activable con `/magiaclover aura`).
+
+Comandos de pruebas (op): `/magiaclover mareaquest <etapa 0-4> <lágrimas 0-7>`, `fuentemarea`, `aura`, `ilhara`. Protocolo de red: 15.
+
+## Novedades de la v0.34.0 — Libro 6: Agua
+
+Grimorio de Agua con estado Empapado, 6 hechizos y secreto, escoba surf, ultimate, mazmorra **Templo Sumergido** (jefe Leviatán), drops y catalizador, set de armadura Coraza Abisal y ruina marina.
+
+## Novedades de la v0.31.0 — Godspeed y grupos
+
+- **Estampida Relámpago (cargar con R):** ahora te pones en la pose de salida de una carrera (agachado, inclinado hacia delante con las manos hacia el suelo y una pierna adelante). Dejas imágenes residuales hacia atrás en esa misma pose y detrás de ellas sale despedida tierra (del bloque que pisas), como si corrieras en el lugar para cargarte. Los demás jugadores también lo ven.
+- **Cámara Lenta:** mientras dura eres **intangible** (los ataques y los proyectiles te atraviesan: flechas, hechizos, golpes) y **regeneras vida** (1.5 de vida cada 8 ticks, unos 18 en total). Solo te afecta el vacío o `/kill`.
+- **Grupos:** arreglado el daño entre aliados. La pertenencia al grupo se perdía al morir (se guarda en los datos del jugador y no se copiaba al reaparecer), así que los aliados volvían a hacerse daño; ahora se conserva y se vuelve a sincronizar. Además, los rayos reales de la ultimate con acido ya no hieren a los aliados (ahora son visuales y el daño solo va a enemigos) y la ceguera de esa ultimate ya no afecta al grupo.
+- Confirmado: ningún mob de mazmorra suelta catalizadores. Sueltan ingredientes (esencias, núcleos, cristales, fragmentos, fichas) y el catalizador solo se craftea con ellos.
+
 ## Novedades de la v0.30.1
 
 - Arreglo: el guardarropa de escobas se ve completo en pantallas pequeñas o con escala de interfaz grande (margen mínimo y descripciones más cortas). Comprobado en juego: los cosméticos se conservan al morir.
@@ -492,3 +514,26 @@ El mundo corre en la PC del anfitrión.
 2. Vuelo en escoba con transformación en cuervo.
 3. Jefes y dungeons (aquí entra GeckoLib).
 4. Modelos y animaciones para plantas, alas y jefes.
+
+## Novedades de la v0.34.0 — Libro 6: Agua (etapa 2, regla de 6 completa)
+- **Templo Sumergido**: nueva mazmorra (ruina con estanque en el mundo; búscala con la brújula). Salas de prismarina con acuarios reales tras el cristal, cámara inundada, Tritón Centinela (minijefe) y el jefe **Leviatán del Abismo** (serpiente marina colosal con modelo propio; géiseres, remolino que te arrastra, gran marea).
+- Enemigos nuevos: Cangrejo Coralino, Medusa Brillante y Tritón Centinela. Sueltan Escama Marina y Perla Negra (solo ingredientes).
+- El Leviatán suelta la **Perla de Marea** (reliquia para despertar el Dragón de Tormenta Marina).
+- **Catalizador de la Marea** (4 Páginas Antiguas + 4 Escamas Marinas + 1 Perla Negra) y armadura **Coraza Abisal** (respiras bajo el agua, gracia del delfín y regeneras con lluvia o Empapado).
+- **Escoba de Agua**: una tabla de surf de agua con espuma y estela; planea con inercia suave.
+
+## Novedades de la v0.33.1
+- El Dragón de Tormenta Marina ahora es un dragón oriental de agua gigante (imagen generada con Tripo 3D) que vuela en espiral frente a ti, con estela de ecos, lluvia y olas. El servidor y el cliente siguen la misma trayectoria (`WaterFx`).
+- Corrección: partículas que se veían como cuadros sólidos azules.
+
+## Novedades de la v0.33.0 — Libro 6: Agua (etapa 1)
+- Nuevo grimorio **Agua** (Grimorio de la Marea Profunda) con mecánica **Empapado**: tus hechizos mojan; los empapados reciben +60 % de daño de rayo, se apagan y se curan poco a poco si son aliados.
+- 6 hechizos: Lanza de Agua, Esfera Acuática, Ola Rompiente, Escudo de Rocío, Remolino, Espejismo Líquido. Secreto: Respiración del Abismo (empapar 60 enemigos). Ultimate: Dragón de Tormenta Marina.
+- Círculo mágico, iconos, portada y libro 3D propios; reliquia Perla de Marea (aún sin jefe). Misión de ascenso: empapar 40 enemigos.
+- Pendiente: mazmorra, jefe Leviatán, drops y catalizador, armadura, ruina, escoba-tabla de surf, modelo 3D del dragón. Luego: Marea.
+
+## Novedades de la v0.32.0 — Armaduras mejoradas
+- Armadura mágica (netherita + páginas): daño de caída −90 % y daño de hechizos −40 % con las 4 piezas (escala por pieza).
+- Sets de mazmorra: caída −95 %, hechizos −75 %, +10 de vida máxima, dureza 8 y más resistencia al empuje.
+- Set completo: **último aliento** — un golpe mortal te deja a medio corazón (recarga 60 s, breve intangibilidad).
+- Bonus propio por set: Bosque (inmune a veneno/descomposición/hambre/debilidad/ceguera), Cuervos (invisible agachado, 40 % de proyectiles pasan), Trueno (inmune a rayos, −80 % explosiones), Maldito (roba vida al herir), Baraja (15 % de anular golpes).

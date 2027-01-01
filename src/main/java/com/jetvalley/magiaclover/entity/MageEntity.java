@@ -189,7 +189,7 @@ public class MageEntity extends Monster {
     public void randomize() {
         int roll = random.nextInt(100);
         Tier tier = roll < 64 ? Tier.APRENDIZ : roll < 90 ? Tier.MAGO : roll < 98 ? Tier.AVANZADO : Tier.ARCHIMAGO;
-        BookType[] books = BookType.values();
+        BookType[] books = java.util.Arrays.stream(BookType.values()).filter(BookType::atAltar).toArray(BookType[]::new);
         BookType book = books[random.nextInt(books.length)];
         float broomChance = switch (tier) {
             case APRENDIZ -> 0.05f;

@@ -104,6 +104,10 @@ public final class GambitFx {
             return;
         }
         sync(lv);
+        if (p.kind == GambitFxPacket.DRAGON) {
+            WaterFx.spawn(p);
+            return;
+        }
         if (CasaFx.handles(p.kind)) {
             CasaFx.spawn(p);
             return;
@@ -244,10 +248,12 @@ public final class GambitFx {
             LIST.clear();
             FORM.clear();
             CasaFx.clear();
+            WaterFx.clear();
             return;
         }
         sync(lv);
         CasaFx.tick();
+        WaterFx.tick();
         for (var it = FORM.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
             e.setValue(e.getValue() - 1);

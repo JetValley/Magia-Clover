@@ -27,6 +27,7 @@ public class MagiaClover {
         com.jetvalley.magiaclover.registry.ModStructures.PIECES.register(bus);
         com.jetvalley.magiaclover.registry.ModStructures.MODIFIERS.register(bus);
         ModSounds.SOUNDS.register(bus);
+        com.jetvalley.magiaclover.registry.ModEffects.EFFECTS.register(bus);
         bus.addListener(this::commonSetup);
     }
 

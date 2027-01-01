@@ -446,6 +446,34 @@
     "magiaclover:leaves": 4
    },
    "model": "magiaclover:item/grimorio_baraja4"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 6,
+    "magiaclover:leaves": 3
+   },
+   "model": "magiaclover:item/grimorio_agua3"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 6,
+    "magiaclover:leaves": 4
+   },
+   "model": "magiaclover:item/grimorio_agua4"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 7,
+    "magiaclover:leaves": 3
+   },
+   "model": "magiaclover:item/grimorio_marea3"
+  },
+  {
+   "predicate": {
+    "magiaclover:book": 7,
+    "magiaclover:leaves": 4
+   },
+   "model": "magiaclover:item/grimorio_marea4"
   }
  ]
 }

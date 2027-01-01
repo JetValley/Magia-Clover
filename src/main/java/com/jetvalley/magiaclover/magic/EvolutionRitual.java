@@ -43,6 +43,7 @@ public final class EvolutionRitual {
             case GODSPEED -> ModItems.KAIROS_SPARK.get();
             case REY_MALDITO -> ModItems.NOXAEL_EYE.get();
             case BARAJA -> ModItems.MAMMON_CHIP.get();
+            case AGUA, MAREA -> ModItems.TIDE_PEARL.get();
         };
     }
 
@@ -289,6 +290,8 @@ public final class EvolutionRitual {
             case GODSPEED -> "Kairós";
             case REY_MALDITO -> "Noxael";
             case BARAJA -> "Mammón";
+            case AGUA -> "el Leviatán";
+            case MAREA -> "Ilhara";
         };
     }
 

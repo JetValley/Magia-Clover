@@ -92,7 +92,7 @@ public final class GodspeedSpells {
     }
 
     public static void protect(ServerPlayer p, int ticks) {
-        PROTECT.put(p.getUUID(), p.level().getGameTime() + ticks);
+        PROTECT.merge(p.getUUID(), p.level().getGameTime() + ticks, Math::max);
     }
 
     public static boolean isProtected(ServerPlayer p) {
@@ -102,8 +102,18 @@ public final class GodspeedSpells {
 
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp && isProtected(sp)) {
+        if (event.getEntity() instanceof ServerPlayer sp && isProtected(sp)
+                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             event.setCanceled(true);
+        }
+    }
+
+    /** Intangible (Cámara Lenta y secuencias): los proyectiles atraviesan al jugador y siguen de largo. */
+    @SubscribeEvent
+    public static void onProjectileImpact(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof ServerPlayer sp && isProtected(sp)) {
+            event.setImpactResult(net.minecraftforge.event.entity.ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
         }
     }
 
@@ -398,7 +408,19 @@ public final class GodspeedSpells {
         fx(level, "gs_slowmo", player.position(), player.position(), duration, player.getId());
         sound(level, player.position(), ModSounds.GS_ZAP.get(), 1.2f, 0.5f);
         final Set<Integer> slowed = new HashSet<>();
+        protect(player, 6);
         ZoneManager.add(level, () -> player.isAlive() ? player.position() : null, duration, (lv, pos, age) -> {
+            // intangible mientras dura el tiempo lento: ataques y proyectiles lo atraviesan, y se regenera
+            if (age < duration - 1 && player.isAlive()) {
+                protect(player, 5);
+                if (age % 8 == 4) {
+                    player.heal(1.5f);
+                    lv.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 4, 0.4, 0.6, 0.4, 0.0);
+                }
+                if (age % 3 == 0) {
+                    lv.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.3, 0.7, 0.3, 0.01);
+                }
+            }
             if (age % 4 == 0) {
                 for (LivingEntity e : lv.getEntitiesOfClass(LivingEntity.class, new AABB(pos, pos).inflate(R), x -> MagicUtil.canTarget(x, player))) {
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 3, false, false));

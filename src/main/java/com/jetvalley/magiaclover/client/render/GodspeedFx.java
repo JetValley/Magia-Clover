@@ -383,9 +383,32 @@ public final class GodspeedFx {
                 Vec3 right = new Vec3(-Math.cos(yawRad), 0, -Math.sin(yawRad));
                 double side = (clock % 2 == 0 ? 1 : -1) * 0.7;
                 ghost(e.getKey(), ent.position().add(right.scale(side)), ent.getYRot(), side > 0 ? 5 : 6, 6, (clock % 5) / 5f, 0);
-            } else if (clock % 3 == 0 && e.getValue().id.equals("estampida_relampago")) {
-                Vec3 back = ent.getLookAngle().multiply(1, 0, 1).normalize().scale(-0.9 - (clock % 6) * 0.15);
-                ghost(e.getKey(), ent.position().add(back), ent.getYRot(), 0, 7, ((clock / 3) % 4) / 4f, 0);
+            } else if (e.getValue().id.equals("estampida_relampago")) {
+                // imágenes residuales en la misma pose de salida, alineadas hacia atrás, y tierra que sale despedida
+                Vec3 fwd = Vec3.directionFromRotation(0, ent.getYRot());
+                BlockPos below = BlockPos.containing(ent.getX(), ent.getY() - 0.2, ent.getZ());
+                net.minecraft.world.level.block.state.BlockState ground = lv.getBlockState(below);
+                if (ground.isAir()) {
+                    ground = Blocks.DIRT.defaultBlockState();
+                }
+                for (int k = 1; k <= 3; k++) {
+                    double dist = 0.95 * k + 0.1 * Math.sin(clock * 0.7 + k);
+                    Vec3 gp = ent.position().subtract(fwd.scale(dist));
+                    if (clock % 4 == k % 4) {
+                        ghost(e.getKey(), gp, ent.getYRot(), 7, 8, ((clock / 3) % 4) / 4f, 0);
+                    }
+                    for (int n = 0; n < 3; n++) {
+                        double sx = (R.nextDouble() - 0.5) * 0.7;
+                        Vec3 side = new Vec3(-fwd.z, 0, fwd.x).scale(sx);
+                        Vec3 back = fwd.scale(-(0.12 + R.nextDouble() * 0.22));
+                        lv.addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground),
+                                gp.x + side.x, ent.getY() + 0.1, gp.z + side.z,
+                                back.x + (R.nextDouble() - 0.5) * 0.06, 0.2 + R.nextDouble() * 0.28, back.z + (R.nextDouble() - 0.5) * 0.06);
+                    }
+                    if (clock % 3 == 0) {
+                        lv.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, gp.x, ent.getY() + 0.15, gp.z, -fwd.x * 0.03, 0.02, -fwd.z * 0.03);
+                    }
+                }
             }
             if (clock % 2 == 0) {
                 lv.addParticle(ParticleTypes.ELECTRIC_SPARK, ent.getX() + (R.nextDouble() - 0.5), ent.getY() + R.nextDouble() * 1.8,
@@ -528,6 +551,9 @@ public final class GodspeedFx {
             ps.translate(0, 0.9, 0);
             ps.mulPose(Axis.ZP.rotationDegrees(-tri * 14f));
             ps.translate(0, -0.9, 0);
+        } else if (h.id.equals("estampida_relampago")) {
+            crouch(ps, (float) Math.toDegrees(yaw));
+            ps.translate(Math.sin(clock * 2.3) * 0.012, 0, Math.cos(clock * 2.9) * 0.012);
         } else {
             ps.translate(0, 0.9, 0);
             ps.mulPose(Axis.YP.rotationDegrees(-(float) Math.toDegrees(yaw)));
@@ -539,6 +565,16 @@ public final class GodspeedFx {
         if (event.getRenderer().getModel() instanceof PlayerModel<?> model) {
             model.rightArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.SPYGLASS;
         }
+    }
+
+    /** Pose de salida de carrera: baja el cuerpo y lo inclina hacia delante sobre la cadera (yaw en grados del cuerpo). */
+    private static void crouch(PoseStack ps, float yawDeg) {
+        ps.translate(0, -0.2, 0);
+        ps.translate(0, 0.75, 0);
+        ps.mulPose(Axis.YP.rotationDegrees(-yawDeg));
+        ps.mulPose(Axis.XP.rotationDegrees(65));
+        ps.mulPose(Axis.YP.rotationDegrees(yawDeg));
+        ps.translate(0, -0.75, 0);
     }
 
     public static void post(RenderLivingEvent.Post<?, ?> event) {
@@ -1013,6 +1049,16 @@ public final class GodspeedFx {
             case 3 -> {
                 mo.rightArm.xRot = mo.leftArm.xRot = -170 * rad;
             }
+            case 7 -> {
+                // salida de carrera (relativa al cuerpo inclinado en ghosts())
+                mo.head.xRot = -52 * rad;
+                mo.rightArm.xRot = 60 * rad;
+                mo.leftArm.xRot = 60 * rad;
+                mo.rightArm.zRot = -0.16f;
+                mo.leftArm.zRot = 0.16f;
+                mo.rightLeg.xRot = -108 * rad;
+                mo.leftLeg.xRot = -18 * rad;
+            }
             case 4 -> {
                 mo.body.xRot = 22 * rad;
                 mo.body.yRot = (r.nextFloat() - 0.5f) * 1.2f;
@@ -1068,6 +1114,9 @@ public final class GodspeedFx {
             for (int pass = 0; pass < 2; pass++) {
                 ps.pushPose();
                 ps.translate(g.pos.x - cam.x, g.pos.y - cam.y, g.pos.z - cam.z);
+                if (g.pose == 7) {
+                    crouch(ps, g.yaw);
+                }
                 ps.mulPose(Axis.YP.rotationDegrees(180f - g.yaw));
                 float sc = (pass == 0 ? 1f : 1.012f) * 0.9375f;
                 ps.scale(-sc, -sc, sc);

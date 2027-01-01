@@ -118,6 +118,9 @@ public final class ModItems {
     public static final RegistryObject<Item> CURSE_SHARD = simple("fragmento_maldito", net.minecraft.world.item.Rarity.RARE, false);
     public static final RegistryObject<Item> MARKED_CHIP = simple("ficha_marcada", net.minecraft.world.item.Rarity.RARE, false);
 
+    public static final RegistryObject<Item> SEA_SCALE = simple("escama_marina", net.minecraft.world.item.Rarity.UNCOMMON, false);
+    public static final RegistryObject<Item> BLACK_PEARL = simple("perla_negra", net.minecraft.world.item.Rarity.RARE, true);
+
     public static final java.util.Map<String, RegistryObject<Item>> CATALYSTS = new java.util.LinkedHashMap<>();
     public static final java.util.Map<String, RegistryObject<Item>> DUNGEON_ARMOR = new java.util.LinkedHashMap<>();
 
@@ -176,6 +179,21 @@ public final class ModItems {
                     return true;
                 }
             });
+
+    /** Reliquia del Leviatán del Abismo (jefe del Templo Sumergido): respiras bajo el agua mientras la llevas. Se ofrece en el altar para evolucionar el Grimorio de Agua. */
+    public static final RegistryObject<Item> TIDE_PEARL = ITEMS.register("perla_marea",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)) {
+                @Override
+                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                    return true;
+                }
+            });
+
+    /** Lágrima de la Marea: una de las tres que pide Ilhara (Templo Sumergido, Bosque Arcano, santuario marino). */
+    public static final RegistryObject<Item> TIDE_TEAR = simple("lagrima_marea", net.minecraft.world.item.Rarity.EPIC, true);
+    /** Cuerno de la Marea Primera: despierta al Dragón en su santuario. Se forja con tres Lágrimas, la Perla de Marea y una Perla Negra. */
+    public static final RegistryObject<Item> TIDE_HORN = ITEMS.register("cuerno_marea",
+            () -> new com.jetvalley.magiaclover.item.TideHornItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     public static final RegistryObject<Item> ROOT_ESSENCE = ITEMS.register("esencia_raiz",
             () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));

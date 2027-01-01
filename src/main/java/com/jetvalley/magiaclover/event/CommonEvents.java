@@ -62,6 +62,16 @@ public final class CommonEvents {
         PlayerMagic old = MagicCapability.of(event.getOriginal());
         PlayerMagic fresh = MagicCapability.of(event.getEntity());
         fresh.copyFrom(old);
+        // el grupo se guarda en los datos persistentes del jugador: sin esto se perdía al morir y los aliados volvían a hacerse daño
+        for (String k : new String[]{"magiaclover_party", "magiaclover_party_leader"}) {
+            net.minecraft.nbt.CompoundTag from = event.getOriginal().getPersistentData();
+            if (from.contains(k)) {
+                net.minecraft.nbt.Tag t = from.get(k);
+                if (t != null) {
+                    event.getEntity().getPersistentData().put(k, t.copy());
+                }
+            }
+        }
         if (event.isWasDeath()) {
             fresh.mana = fresh.maxMana();
         }
@@ -117,6 +127,7 @@ public final class CommonEvents {
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             MagicManager.sync(player);
+            com.jetvalley.magiaclover.magic.Party.sync(player);
         }
     }
 

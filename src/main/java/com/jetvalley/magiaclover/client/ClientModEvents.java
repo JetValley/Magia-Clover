@@ -47,6 +47,8 @@ public final class ClientModEvents {
                 com.jetvalley.magiaclover.client.render.CardSoldierRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.BOOK_PORTAL.get(),
                 com.jetvalley.magiaclover.client.render.BookPortalRenderer::new);
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.ILHARA.get(),
+                com.jetvalley.magiaclover.client.render.IlharaRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.GUARDIAN.get(),
                 com.jetvalley.magiaclover.client.render.GuardianRenderer::new);
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.YGGRA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "yggra", 1.25f, 4.0f));
@@ -59,6 +61,11 @@ public final class ClientModEvents {
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.KAIROS.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "kairos", 1.15f, 2.0f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CHISPA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "chispa", 1.0f, 0.4f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CORREDOR.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "corredor", 1.0f, 0.5f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CANGREJO.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "cangrejo", 1.0f, 0.6f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.MEDUSA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "medusa", 1.0f, 0.4f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.TRITON.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "triton", 1.0f, 0.8f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.LEVIATAN.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "leviatan", 1.2f, 4.0f));
+        event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.DRAGON_MAREA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "dragon_marea", 2.0f, 8.0f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CENTINELA.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "centinela", 1.0f, 0.8f));
         event.registerEntityRenderer(com.jetvalley.magiaclover.registry.ModEntities.CABALLERO.get(), ctx -> new com.jetvalley.magiaclover.client.render.GeoMobRenderer<>(ctx, "caballero", 1.0f, 0.8f));
         for (var sp : com.jetvalley.magiaclover.entity.CurseEntity.Species.values()) {
@@ -187,6 +194,7 @@ public final class ClientModEvents {
                 renderer.addLayer(new GrimoireLayer(renderer));
                 renderer.addLayer(new com.jetvalley.magiaclover.client.render.KingFormLayer(renderer));
                 renderer.addLayer(new com.jetvalley.magiaclover.client.render.SpellPropsLayer(renderer));
+                renderer.addLayer(new com.jetvalley.magiaclover.client.render.MareaLayer(renderer));
             }
         }
     }

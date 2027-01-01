@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["PSP", "SCS", "PSP"], "key": {"P": {"item": "magiaclover:pagina_antigua"}, "S": {"item": "magiaclover:escama_marina"}, "C": {"item": "magiaclover:perla_negra"}}, "result": {"item": "magiaclover:catalizador_agua"}}

@@ -512,6 +512,23 @@ public class BroomEntity extends Entity {
                     level().addParticle(ParticleTypes.CRIMSON_SPORE, bx + r.nextGaussian() * 0.5, by + r.nextGaussian() * 0.35, bz + r.nextGaussian() * 0.5, 0, 0.02, 0);
                 }
             }
+        } else if (type == BookType.AGUA || type == BookType.MAREA) {
+            // espuma y salpicaduras; con impulso, una estela de olas
+            if (r.nextInt(2) == 0) {
+                level().addParticle(ParticleTypes.SPLASH, bx + r.nextGaussian() * 0.25, by - 0.05, bz + r.nextGaussian() * 0.25, 0, 0.05, 0);
+            }
+            if (r.nextInt(3) == 0) {
+                level().addParticle(ParticleTypes.BUBBLE, bx + r.nextGaussian() * 0.3, by, bz + r.nextGaussian() * 0.3, 0, 0.03, 0);
+            }
+            if (r.nextInt(4) == 0) {
+                level().addParticle(ParticleTypes.FALLING_WATER, bx + r.nextGaussian() * 0.2, by + 0.1, bz + r.nextGaussian() * 0.2, 0, 0, 0);
+            }
+            if (speed > 0.7) {
+                for (int i = 0; i < 3; i++) {
+                    level().addParticle(ParticleTypes.SPLASH, bx + r.nextGaussian() * 0.4, by - 0.1, bz + r.nextGaussian() * 0.4,
+                            -Math.sin(yaw) * -0.05, 0.08, Math.cos(yaw) * -0.05);
+                }
+            }
         } else if (type == BookType.BARAJA) {
             // confeti, notas de cascabel y chispas doradas; con impulso la estela se llena de fuegos artificiales
             if (r.nextInt(2) == 0) {
@@ -546,7 +563,8 @@ public class BroomEntity extends Entity {
         boolean gs = bk == BookType.GODSPEED;
         boolean king = bk == BookType.REY_MALDITO;
         boolean joker = bk == BookType.BARAJA;
-        double max = 0.50 * (hasUpgrade(UPG_SPEED) ? 1.25 : 1.0) * (gs ? 1.15 : king ? 1.08 : 1.0);
+        boolean surf = bk == BookType.AGUA || bk == BookType.MAREA;
+        double max = 0.50 * (hasUpgrade(UPG_SPEED) ? 1.25 : 1.0) * (gs ? 1.15 : king ? 1.08 : surf ? 1.1 : 1.0);
         boolean lunge = false;
         if (boost && stam > 8f) {
             if (!boostLatch) {
@@ -564,7 +582,7 @@ public class BroomEntity extends Entity {
                     rollImpulse(pilot);
                 }
             }
-            max *= gs ? 2.6 : king ? 2.0 : joker ? rollMult : 1.7;
+            max *= gs ? 2.6 : king ? 2.0 : joker ? rollMult : surf ? 1.9 : 1.7;
         } else {
             boostLatch = false;
         }
@@ -595,11 +613,16 @@ public class BroomEntity extends Entity {
         }
         Vec3 v = getDeltaMovement();
         // aceleración y frenado: Rey Maldito = mucha inercia (se arrastra al soltar), Bufón = ligera y juguetona
-        double kIn = gs ? 0.24 : king ? 0.10 : joker ? 0.17 : 0.14;
-        double kIdle = gs ? 0.12 : king ? 0.045 : joker ? 0.065 : 0.08;
+        double kIn = gs ? 0.24 : king ? 0.10 : joker ? 0.17 : surf ? 0.11 : 0.14;
+        double kIdle = gs ? 0.12 : king ? 0.045 : joker ? 0.065 : surf ? 0.035 : 0.08;
         double k = want.equals(Vec3.ZERO) ? kIdle : kIn;
-        double bob = joker ? Math.sin(tickCount * 0.26) * 0.011 : Math.sin(tickCount * 0.2) * 0.004;
+        double bob = surf ? Math.sin(tickCount * 0.14) * 0.009 : joker ? Math.sin(tickCount * 0.26) * 0.011 : Math.sin(tickCount * 0.2) * 0.004;
         v = v.add(want.subtract(v).scale(k)).add(0, bob, 0);
+        if (surf && v.horizontalDistanceSqr() > 0.01) {
+            // oleaje: cabeceo lateral suave de quien surfea
+            double sw = Math.sin(tickCount * 0.11) * 0.008;
+            v = v.add(left.x * sw, 0, left.z * sw);
+        }
         if (joker && v.horizontalDistanceSqr() > 0.01) {
             // vaivén lateral de bufón
             double sw = Math.sin(tickCount * 0.17) * 0.012;

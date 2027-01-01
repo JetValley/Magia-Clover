@@ -59,6 +59,9 @@ public class DungeonData extends SavedData {
         public final List<Trap> traps = new ArrayList<>();
         public final List<int[]> bossGate = new ArrayList<>();
         public boolean bossSealed;
+        /** Acertijo de las mareas (tema 5): {0,x,y,z,color} fuente, {1,x1,y1,z1,x2,y2,z2} sello, {2,c0,c1,c2,abierto}, {3,x,y,z} Ilhara. */
+        public final List<int[]> tide = new ArrayList<>();
+        public transient int tideProgress;
         /** Casino Carmesí: fichas compartidas del grupo, fichas con las que se empezó y la zona más lejana desbloqueada. */
         public int chips, chipBase;
         // transitorio
@@ -166,6 +169,9 @@ public class DungeonData extends SavedData {
                 tr.phase = a[8];
                 i.traps.add(tr);
             }
+            for (Tag tt : c.getList("tide", Tag.TAG_INT_ARRAY)) {
+                i.tide.add(((net.minecraft.nbt.IntArrayTag) tt).getAsIntArray());
+            }
             for (Tag gt : c.getList("bossGate", Tag.TAG_INT_ARRAY)) {
                 i.bossGate.add(((net.minecraft.nbt.IntArrayTag) gt).getAsIntArray());
             }
@@ -238,6 +244,11 @@ public class DungeonData extends SavedData {
                 bg.add(new net.minecraft.nbt.IntArrayTag(g));
             }
             c.put("bossGate", bg);
+            ListTag td = new ListTag();
+            for (int[] g : i.tide) {
+                td.add(new net.minecraft.nbt.IntArrayTag(g));
+            }
+            c.put("tide", td);
             il.add(c);
         }
         tag.put("instances", il);

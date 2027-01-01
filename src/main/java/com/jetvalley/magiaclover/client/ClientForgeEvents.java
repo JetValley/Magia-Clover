@@ -202,6 +202,9 @@ public final class ClientForgeEvents {
             com.jetvalley.magiaclover.client.render.ShinFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());
+            com.jetvalley.magiaclover.client.render.WaterFx.render(event.getPoseStack(),
+                    com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
+                    event.getCamera().getPosition(), event.getPartialTick());
             com.jetvalley.magiaclover.client.render.SunflowerFx.render(event.getPoseStack(),
                     com.jetvalley.magiaclover.client.render.FxRenderTypes.SOURCE,
                     event.getCamera().getPosition(), event.getPartialTick());

@@ -61,6 +61,8 @@ public final class Spells {
                 .leaves(4).caster(com.jetvalley.magiaclover.magic.spells.GodspeedUltimate::torbellino));
         registerRey();
         com.jetvalley.magiaclover.magic.spells.GambitSpells.register(Spells::reg);
+        com.jetvalley.magiaclover.magic.spells.WaterSpells.register(Spells::reg);
+        com.jetvalley.magiaclover.magic.spells.TideSpells.register(Spells::reg);
     }
 
     private static void registerRey() {

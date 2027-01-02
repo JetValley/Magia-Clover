@@ -104,7 +104,7 @@ public final class GambitFx {
             return;
         }
         sync(lv);
-        if (p.kind == GambitFxPacket.DRAGON) {
+        if (p.kind == GambitFxPacket.DRAGON || (p.kind >= GambitFxPacket.WATER_LANCE && p.kind <= GambitFxPacket.HYDRA_BLAST)) {
             WaterFx.spawn(p);
             return;
         }

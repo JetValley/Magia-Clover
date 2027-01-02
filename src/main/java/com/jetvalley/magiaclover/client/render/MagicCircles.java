@@ -46,8 +46,8 @@ public final class MagicCircles {
     }
 
     private static final List<Circle> CIRCLES = new ArrayList<>();
-    private static final ResourceLocation[][] TEX = new ResourceLocation[8][5];
-    private static final String[] NAMES = {"disc", "disc2", "star", "ring1", "ring2"};
+    private static final ResourceLocation[][] TEX = new ResourceLocation[8][6];
+    private static final String[] NAMES = {"disc", "disc2", "star", "ring1", "ring2", "emblem"};
 
     private static ResourceLocation tex(int book, int layer) {
         int b = book == 7 ? 7 : book == 6 ? 6 : book == 5 ? 5 : book == 4 ? 4 : book == 3 ? 3 : book == 2 ? 2 : 1;
@@ -192,7 +192,8 @@ public final class MagicCircles {
         basis(c.normal, b);
         float r = c.radius * appear(c, 0) * 0.93f;
         boolean plant = c.book != 2;
-        Vector3f color = plant ? new Vector3f(0.55f, 1.0f, 0.35f) : new Vector3f(0.7f, 0.45f, 1.0f);
+        boolean water = c.book == 6 || c.book == 7;
+        Vector3f color = water ? new Vector3f(0.35f, 0.85f, 1.0f) : plant ? new Vector3f(0.55f, 1.0f, 0.35f) : new Vector3f(0.7f, 0.45f, 1.0f);
         int n = c.ground ? 2 : 1;
         for (int i = 0; i < n; i++) {
             double a = Math.random() * Math.PI * 2;
@@ -304,8 +305,8 @@ public final class MagicCircles {
             g.radius = 2.6f * grow;
             drawCircle(g, ps, buffers, cam, t, 0.85f, 1);
         }
-        for (int book = 1; book <= 6; book++) {
-            for (int l = 0; l < 5; l++) {
+        for (int book = 1; book <= 7; book++) {
+            for (int l = 0; l < (book == 7 ? 6 : 5); l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
             }
@@ -327,6 +328,7 @@ public final class MagicCircles {
         layer(buffers, m, b, c, 3, c.roll + t * 0.050f * dir, sc, al, true);
         layer(buffers, m, b, c, 3, c.roll - t * 0.030f * dir, sc * 1.10f, al * 0.30f, true);
         layer(buffers, m, b, c, 4, c.roll - t * 0.022f * dir, sc, al, true);
+        emblem(buffers, m, b, c, t, sc, al);
         ps.popPose();
     }
 
@@ -365,14 +367,24 @@ public final class MagicCircles {
             layer(buffers, m, b, c, 3, c.roll + t * 0.050f * dir, sc, al, true);
             layer(buffers, m, b, c, 3, c.roll - t * 0.030f * dir, sc * 1.10f, al * 0.30f, true);  // halo en remolino
             layer(buffers, m, b, c, 4, c.roll - t * 0.022f * dir, sc, al, true);
+            emblem(buffers, m, b, c, t, sc, al);
             ps.popPose();
         }
-        for (int book = 1; book <= 6; book++) {
-            for (int l = 0; l < 5; l++) {
+        for (int book = 1; book <= 7; book++) {
+            for (int l = 0; l < (book == 7 ? 6 : 5); l++) {
                 buffers.endBatch(FxRenderTypes.additive(tex(book, l)));
                 buffers.endBatch(FxRenderTypes.translucent(tex(book, l)));
             }
         }
+    }
+
+    /** Emblema central del círculo de Marea (la gran ola): no gira con las capas, solo se mece despacio. */
+    private static void emblem(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3[] b, Circle c, float t, float sc, float al) {
+        if (c.book != 7) {
+            return;
+        }
+        float pulse = 1f + 0.025f * Mth.sin(t * 0.18f);
+        layer(buffers, m, b, c, 5, 0.05f * Mth.sin(t * 0.05f), sc * pulse, al, false);
     }
 
     private static void layer(MultiBufferSource.BufferSource buffers, Matrix4f m, Vec3[] b, Circle c, int layer,

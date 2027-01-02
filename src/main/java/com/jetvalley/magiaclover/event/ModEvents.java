@@ -57,6 +57,7 @@ public final class ModEvents {
                 com.jetvalley.magiaclover.entity.GuardianEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.YGGRA.get(), com.jetvalley.magiaclover.entity.YggraEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.LEVIATAN.get(), com.jetvalley.magiaclover.entity.LeviatanEntity.attributes().build());
+        event.put(com.jetvalley.magiaclover.registry.ModEntities.WATER_CLONE.get(), com.jetvalley.magiaclover.entity.WaterCloneEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.DRAGON_MAREA.get(), com.jetvalley.magiaclover.entity.DragonEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.MORVATH.get(), com.jetvalley.magiaclover.entity.MorvathEntity.attributes().build());
         event.put(com.jetvalley.magiaclover.registry.ModEntities.BROTE.get(), com.jetvalley.magiaclover.entity.DungeonMobEntity.attributes(com.jetvalley.magiaclover.entity.DungeonMobEntity.Kind.BROTE).build());

@@ -57,6 +57,9 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.LeviatanEntity>> LEVIATAN = ENTITIES.register("leviatan",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.LeviatanEntity>of(com.jetvalley.magiaclover.entity.LeviatanEntity::new, MobCategory.MONSTER)
                     .sized(5.2f, 11.5f).clientTrackingRange(32).updateInterval(1).fireImmune().build("leviatan"));
+    public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.WaterCloneEntity>> WATER_CLONE = ENTITIES.register("clon_agua",
+            () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.WaterCloneEntity>of(com.jetvalley.magiaclover.entity.WaterCloneEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(10).updateInterval(2).fireImmune().build("clon_agua"));
     public static final RegistryObject<EntityType<com.jetvalley.magiaclover.entity.DragonEntity>> DRAGON_MAREA = ENTITIES.register("dragon_marea",
             () -> EntityType.Builder.<com.jetvalley.magiaclover.entity.DragonEntity>of(com.jetvalley.magiaclover.entity.DragonEntity::new, MobCategory.MONSTER)
                     .sized(8.5f, 11.0f).clientTrackingRange(32).updateInterval(1).fireImmune().build("dragon_marea"));

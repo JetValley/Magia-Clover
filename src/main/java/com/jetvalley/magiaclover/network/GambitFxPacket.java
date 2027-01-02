@@ -50,6 +50,42 @@ public class GambitFxPacket {
     public static final int WHEEL = 31;
     /** Dragón de Tormenta Marina (libro de Agua): pos = centro en el suelo, life = duración en ticks. */
     public static final int DRAGON = 32;
+    /** Libro de Agua (efectos 3D con corriente). Lanza: pos = origen, dir = vector hasta el destino, life = vuelo. */
+    public static final int WATER_LANCE = 33;
+    /** Esfera acuática: extra = id de entidad, a = radio. */
+    public static final int WATER_SPHERE = 34;
+    /** Ola rompiente: pos = inicio en el suelo, dir = avance, a = semiancho, b = velocidad por tick. */
+    public static final int WATER_WAVE = 35;
+    /** Escudo de rocío: pos = centro en el suelo, a = radio. */
+    public static final int WATER_DOME = 36;
+    /** Remolino: pos = centro en el suelo, a = radio base, b = altura. */
+    public static final int WATER_WHIRL = 37;
+    /** Salpicadura: extra 0 = corona, 1 = reaparición en columna de agua. a = radio. */
+    public static final int WATER_SPLASH = 38;
+    /** Cabeza del dragón de la ultimate, una por tick: extra = id, dir = hacia dónde mira, a = fase, b = escala, life = -1 al terminar. */
+    public static final int WATER_HEAD = 39;
+    /** Explosión de la ultimate: pos = centro en el suelo, a = radio de la cúpula, life = duración de la lluvia. */
+    public static final int WATER_BLAST = 40;
+    /** Aura de corrientes alrededor de una entidad: extra = id de entidad. */
+    public static final int WATER_AURA = 41;
+    /** Marea, Aliento del Dragón: extra = id de entidad (sigue su mirada), life = ticks. Con extra 0 es un rayo fijo: pos = origen, dir = vector hasta el final. */
+    public static final int TIDE_BREATH = 42;
+    /** Marea, esfera que se mueve: una por tick. extra = id, a = radio, life = -1 al terminar. */
+    public static final int TIDE_ORB = 43;
+    /** Marea, corona de gotas orbitando: extra = id de entidad, life = ticks. */
+    public static final int TIDE_CROWN = 44;
+    /** Marea, escamas de cristal alrededor de una entidad: extra = id de entidad, life = ticks. */
+    public static final int TIDE_SCALES = 45;
+    /** Hidra: cuerpo y lago. pos = centro en el suelo, a = fase, life = -1 al terminar. extra = id. */
+    public static final int HYDRA_BODY = 46;
+    /** Hidra: una cabeza por tick. extra = (id de hidra << 5) | índice, dir = hacia dónde mira, a = banderas, b = escala, life = -1 la retira. */
+    public static final int HYDRA_HEAD = 47;
+    /** Hidra: rayo de una cabeza de aliento. extra = id de rayo, pos = origen, dir = vector hasta el final, life = ticks que sigue vivo. */
+    public static final int HYDRA_BEAM = 48;
+    /** Hidra: muro de agua que se expande en círculo. pos = centro, a = velocidad por tick, b = altura, life = ticks, extra = radio inicial x10. */
+    public static final int HYDRA_SHOCK = 49;
+    /** Hidra: estallido final. pos = centro, a = radio de la cúpula, b = radio del tsunami, life = duración de la lluvia. */
+    public static final int HYDRA_BLAST = 50;
 
     public final int kind;
     public final double x;

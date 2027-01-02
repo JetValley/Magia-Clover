@@ -77,6 +77,11 @@ public final class BlockDestroyer {
         queueRaw(level, airPos, Mode.ALL, 2);
     }
 
+    /** Pone una fuente de agua en un hueco (aire o bloque reemplazable). Se usa al llenar cráteres de la ultimate de Agua. */
+    public static void queueWater(ServerLevel level, BlockPos pos) {
+        queueRaw(level, pos, Mode.ALL, 3);
+    }
+
     private static void queueRaw(ServerLevel level, BlockPos pos, Mode mode, int what) {
         if (!allowed(level)) {
             return;
@@ -109,6 +114,12 @@ public final class BlockDestroyer {
             if (e[2] == 1) {
                 if (!s.isAir() && !s.is(Blocks.BEDROCK) && !s.is(Blocks.WATER) && !s.is(Blocks.LAVA)) {
                     lv.setBlock(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), 2 | 16);
+                }
+                continue;
+            }
+            if (e[2] == 3) {
+                if (s.isAir() || (s.canBeReplaced() && s.getFluidState().isEmpty())) {
+                    lv.setBlock(pos, Blocks.WATER.defaultBlockState(), 2 | 16);
                 }
                 continue;
             }

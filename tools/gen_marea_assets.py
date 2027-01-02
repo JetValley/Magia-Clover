@@ -1,4 +1,4 @@
-"""Genera los assets del Libro 7 (Marea): portadas, iconos, círculo mágico de dragón y objetos."""
+"""Genera los assets del Libro 7 (Marea): portadas e iconos (el círculo mágico está en gen_marea_circle.py)."""
 import math, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -101,96 +101,5 @@ for n, f in [('marea_aliento', aliento), ('marea_esfera', esfera), ('marea_coron
              ('marea_escamas', escamas), ('marea_alas', alas), ('marea_dragon', dragon)]:
     icon(n, f)
 
-# ---------------- círculo mágico de dragón (escamas, alas, corona)
-R = 1024; c = R / 2
-LIGHT = (205, 252, 255, 255); MID = (60, 225, 255, 255); DARK = (4, 32, 96, 215); GOLD = (255, 226, 140, 255); BLUE = (30, 140, 240, 215)
-
-def new():
-    im = Image.new('RGBA', (R, R), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
-
-def save(im, n):
-    im.resize((512, 512), Image.LANCZOS).save(T + 'fx/circle_marea_%s.png' % n)
-
-def pol(r, a): return (c + r * math.cos(a), c + r * math.sin(a))
-
-# disc: fondo con escamas de dragón en anillos
-im, d = new()
-d.ellipse((c - 500, c - 500, c + 500, c + 500), fill=DARK)
-for ring, (r, n) in enumerate([(455, 44), (380, 36), (305, 28), (230, 20)]):
-    for i in range(n):
-        a = (i + 0.5 * (ring % 2)) * 2 * math.pi / n
-        x, y = pol(r, a)
-        rr = 2 * math.pi * r / n * 0.62
-        d.arc((x - rr, y - rr, x + rr, y + rr), math.degrees(a) - 90 - 90, math.degrees(a) - 90 + 90 + 0, fill=(80, 190, 255, 190), width=5)
-d.ellipse((c - 500, c - 500, c + 500, c + 500), outline=GOLD, width=6)
-save(im, 'disc')
-
-# disc2: loto de 16 pétalos con núcleo dorado
-im, d = new()
-d.ellipse((c - 330, c - 330, c + 330, c + 330), fill=(12, 70, 170, 215))
-for layer, (n, L, W, col) in enumerate([(16, 320, 70, MID), (16, 250, 55, LIGHT)]):
-    for i in range(n):
-        a = (i + 0.5 * layer) * 2 * math.pi / n
-        pts = []
-        for t in range(0, 41):
-            u = t / 40
-            w = W * math.sin(u * math.pi) ** 0.9
-            pts.append((u * L, w))
-        poly = [(c + x * math.cos(a) - y * math.sin(a), c + x * math.sin(a) + y * math.cos(a)) for x, y in pts]
-        poly += [(c + x * math.cos(a) + y * math.sin(a), c + x * math.sin(a) - y * math.cos(a)) for x, y in reversed(pts)]
-        d.polygon(poly, outline=col, fill=(40, 150, 240, 120) if layer == 0 else (180, 240, 255, 110))
-d.ellipse((c - 70, c - 70, c + 70, c + 70), fill=GOLD)
-d.ellipse((c - 45, c - 45, c + 45, c + 45), fill=(20, 120, 220, 255))
-save(im, 'disc2')
-
-# star: dos alas de plumas a los lados y corona de cinco puntas arriba
-im, d = new()
-def feather(a, L, W, col, edge):
-    pts = []
-    for t in range(0, 31):
-        u = t / 30
-        pts.append((u * L, W * math.sin(u * math.pi) ** 0.8 * (1 - 0.3 * u)))
-    poly = [(c + x * math.cos(a) - y * math.sin(a), c + x * math.sin(a) + y * math.cos(a)) for x, y in pts]
-    poly += [(c + x * math.cos(a) + y * math.sin(a), c + x * math.sin(a) - y * math.cos(a)) for x, y in reversed(pts)]
-    d.polygon(poly, fill=col, outline=edge)
-for side in (-1, 1):
-    for i in range(7):
-        base = (0 if side == 1 else math.pi) - side * (i - 3) * 0.3
-        feather(base, 470 - abs(i - 2.2) * 50, 62, (60, 190, 255, 195), LIGHT)
-for i in range(8):
-    feather(i * math.pi / 4 + math.pi / 8, 250, 34, (170, 235, 255, 215), LIGHT)
-d.ellipse((c - 170, c - 170, c + 170, c + 170), fill=(10, 60, 150, 240), outline=GOLD, width=8)
-crown = [(c - 110, c + 40), (c - 110, c - 60), (c - 55, c - 5), (c, c - 100), (c + 55, c - 5), (c + 110, c - 60), (c + 110, c + 40)]
-d.polygon(crown, fill=GOLD, outline=(255, 250, 220, 255))
-for x in (c - 110, c, c + 110):
-    d.ellipse((x - 16, (c - 100 if x == c else c - 60) - 16, x + 16, (c - 100 if x == c else c - 60) + 16), fill=LIGHT)
-d.rectangle((c - 110, c + 40, c + 110, c + 70), fill=(255, 190, 90, 255))
-for x in (c - 70, c, c + 70):
-    d.ellipse((x - 12, c + 44, x + 12, c + 66), fill=MID)
-save(im, 'star')
-
-# ring1: festón de escamas doradas y blancas
-im, d = new()
-d.ellipse((c - 505, c - 505, c + 505, c + 505), outline=LIGHT, width=10)
-d.ellipse((c - 466, c - 466, c + 466, c + 466), outline=GOLD, width=5)
-n = 48
-for i in range(n):
-    a0 = i * 2 * math.pi / n; a1 = (i + 1) * 2 * math.pi / n
-    pts = [pol(466 - 40 * math.sin((a - a0) / (a1 - a0) * math.pi), a) for a in [a0 + (a1 - a0) * t / 20 for t in range(21)]]
-    d.line(pts, fill=MID if i % 2 else LIGHT, width=6)
-save(im, 'ring1')
-
-# ring2: gotas orbitando y pequeñas coronas
-im, d = new()
-d.ellipse((c - 425, c - 425, c + 425, c + 425), outline=MID, width=6)
-for i in range(24):
-    a = i * 2 * math.pi / 24
-    x, y = pol(425, a)
-    if i % 3 == 0:
-        d.polygon([(x - 22, y + 12), (x - 22, y - 16), (x - 8, y - 2), (x, y - 24), (x + 8, y - 2), (x + 22, y - 16), (x + 22, y + 12)], fill=GOLD)
-    else:
-        rr = 20 if i % 2 == 0 else 12
-        d.ellipse((x - rr, y - rr, x + rr, y + rr), outline=LIGHT, width=6)
-        d.ellipse((x - rr * 0.6, y - rr * 0.6, x - rr * 0.1, y - rr * 0.1), fill=(235, 250, 255, 255))
-save(im, 'ring2')
+# El círculo mágico de Marea (ola/tsunami central) se genera ahora con tools/gen_marea_circle.py
 print('marea assets ok')

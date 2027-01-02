@@ -373,7 +373,7 @@ public final class MagiaCommand {
                                     return 1;
                                 })))
                 .then(Commands.literal("tune")
-                        .then(Commands.argument("i", IntegerArgumentType.integer(0, 12))
+                        .then(Commands.argument("i", IntegerArgumentType.integer(0, 14))
                                 .then(Commands.argument("v", com.mojang.brigadier.arguments.FloatArgumentType.floatArg())
                                         .executes(ctx -> {
                                             com.jetvalley.magiaclover.magic.DebugTune.V[IntegerArgumentType.getInteger(ctx, "i")] =

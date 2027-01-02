@@ -16,6 +16,44 @@ Todo grimorio nuevo debe incluir:
 
 Los magos errantes aparecen con cualquier grimorio nuevo automáticamente (túnica teñida con el color del libro y ataques genéricos); solo si se quiere mejorar, se añaden sus texturas y ataques a medida.
 
+## Novedades de la v0.37.0 — Marea en 3D e Hidra del Diluvio Primordial
+
+**Todos los hechizos de Marea** pasan a ser efectos 3D de agua con corriente visible, igual que Agua pero más luminosos y con detalles dorados:
+
+- **Aliento de la Marea:** chorro de agua continuo con cabeza de dragón acuático en la boca (en primera persona sale bajo la mano para no tapar la vista).
+- **Esfera de Marea:** esfera ondulante con anillos que sigue al objetivo, se encoge y estalla.
+- **Corona de la Marea:** aro con ocho gotas-lanza que giran sobre tu cabeza y salen disparadas como lanzas de agua 3D.
+- **Maremoto:** gran ola con cresta de espuma y cabeza de dragón en la cima.
+- **Escamas de Marea:** caparazón de agua con corrientes sobre la armadura y placas flotantes.
+- **Alas, corona y gotas de la transformación:** alas de plumas-cinta de agua con corriente, punta que gotea y estelas; corona de agua y gotas orbitando.
+- **Círculo mágico propio:** distinto al de Agua. Marco de olas trenzadas y glifos marinos, espiral de remolino, pétalos en forma de hoja de agua, escamas de dragón y, **en el centro, una gran ola (tsunami)** con espuma que se mece sobre las capas giratorias. Se dibuja en todos los hechizos de Marea y, enorme, bajo la ultimate.
+
+**Ultimate: Hidra del Diluvio Primordial** (sustituye al dragón con arcoíris). Es el único grimorio con "fase 2", así que es la ultimate más fuerte del mod:
+
+1. **Brote (2 s):** en el punto que apuntas (32-46 bloques) brota un lago y una hidra de agua de **siete cabezas**, cada una con un rol: **3 Mordedoras** (muerden, arrastran al enemigo, lo ahogan y lo estrellan contra el suelo), **2 de Aliento** (rayos de agua continuos que barren el campo), **1 de Torrente** (se alza, ruge y lanza una onda expansiva en anillo) y **1 Guardiana** (cura, da resistencia y absorción a tu grupo).
+2. **División (tras 8 s):** cada cabeza se **parte en dos**: 14 cabezas más pequeñas que repiten su rol.
+3. **Remolino (tras 13 s):** todo el campo se convierte en un remolino que **arrastra a los enemigos hacia el centro**.
+4. **Fusión (tras 15 s):** las cabezas se funden en la **Cabeza Primordial**, gigantesca, que sube, ruge y se lanza en picado.
+5. **Impacto:** explosión catastrófica (radio 50), **cráter con lago** (el terreno blando se destruye y queda agua en el fondo), **tsunami** que barre hasta 76 bloques destruyendo lo blando, y lluvia posterior. Los aliados se curan y reciben regeneración y absorción.
+
+Daño medido en pruebas con 5 enemigos parados de 1024 de vida repartidos de 5 a 42 bloques del centro: **≈ 900-950 a cada uno** (tope por enemigo para que no se acumule sin control), frente a **≈ 725 del Girasol** (la siguiente más fuerte: Calamidad ≈ 525, Dragón de Tormenta ≈ 525, Godspeed ≈ 477, Santuario ≈ 430, Noche de Mil Alas ≈ 250-350). Quien quede fuera de la zona (unos 46-56 bloques del centro) no recibe el castigo completo.
+
+- Comando de pruebas (op): `/magiaclover tune 15 <multiplicador>` (multiplica el daño de la Hidra; por defecto 1).
+- Título de pantalla propio de la ultimate y textos actualizados (es/en).
+
+## Novedades de la v0.36.0 — Agua en 3D
+
+Todos los hechizos del grimorio de **Agua** pasan de ser solo partículas a efectos **3D animados** hechos de agua con corriente visible (texturas de flujo y celdas de espuma que se desplazan, cintas de espuma que giran, brillo propio):
+
+- **Lanza de Agua:** proyectil con forma de lanza de agua (punta afilada, cintas de espuma helicoidales y estela) y corona de salpicadura al impactar. Arreglada la puntería: ahora el rayo comprueba la caja de colisión real de cada entidad, así que acierta a media y larga distancia (hasta 40 bloques) incluso contra Wardens.
+- **Esfera de Agua:** esfera ondulante con anillos y burbujas que envuelve al objetivo y se ajusta a su tamaño.
+- **Ola Rompiente:** gran ola con cresta de espuma y vetas de corriente.
+- **Escudo de Agua:** cúpula de celdas de espuma con disco de agua en el suelo y borde brillante.
+- **Remolino:** el agua brota del círculo de invocación y el embudo gira mostrando la corriente en espiral.
+- **Espejismo Líquido:** deja un **clon hecho de agua** (entidad propia, translúcida, dura 25 s). Si te golpean mientras existe, **te disuelves en una animación de agua** y apareces donde lo dejaste; el clon se deshace y ese golpe se cancela.
+- **Dragón de Tormenta Marina (ultimate):** dragón 3D de agua (cabeza con cuernos, colmillos, bigotes y ojo rojo; cuerpo con placas de espuma y aletas). Al usarla: **sale del círculo, sube y durante unos segundos va hacia donde apuntas**. Los enemigos que toca quedan **atrapados en su corriente** (túnel de agua con daño de ahogo); después sube, **ruge y cae en picado** sobre el centro: **explosión de agua catastrófica** en forma de cúpula (radio 38) que destruye el terreno, abre un cráter, **deja agua en el fondo** y una **lluvia breve**. Los arrastrados reciben daño extra. Aliados curados. Daño equiparado al resto de ultimates (≈525 a un atrapado, ≈350 a uno en el centro de la explosión que no fue atrapado).
+- Comandos de pruebas (op): `/magiaclover tune 13 <ticks>` (congela la animación del agua; -1 la reanuda) y `tune 14 <modo>` (demo del dragón).
+
 ## Novedades de la v0.35.0 — Libro 7: Marea
 
 **Marea** es un grimorio permanente y aparte que solo se obtiene **evolucionando el grimorio de Agua** (4 hojas). Se consigue con una misión larga en 4 actos:

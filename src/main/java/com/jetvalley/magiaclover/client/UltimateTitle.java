@@ -37,16 +37,17 @@ public final class UltimateTitle {
         boolean gs = id.equals("torbellino_godspeed");
         boolean rey = id.equals("rey_ultimate");
         boolean bar = id.equals("casa_gana");
-        boolean wat = id.equals("dragon_tormenta");
-        String text = wat ? "DRAG\u00D3N DE TORMENTA MARINA" : bar ? "LA CASA SIEMPRE GANA" : rey ? "SANTUARIO MALEVOLENTE" : gs ? "TORBELLINO GODSPEED" : sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
-        String sub = wat ? "\u2248  La marea obedece a quien no teme al abismo  \u2248" : bar ? "\u2660  \u2665  Todo el que apuesta contra la Casa pierde  \u2666  \u2663" : rey ? "\u2620  Dominio del Rey de las Maldiciones  \u2620" : gs ? "\u26A1  M\u00E1s all\u00E1 de la luz  \u26A1" : sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
+        boolean tide = id.equals("marea_dragon");
+        boolean wat = id.equals("dragon_tormenta") || tide;
+        String text = tide ? "HIDRA DEL DILUVIO PRIMORDIAL" : wat ? "DRAG\u00D3N DE TORMENTA MARINA" : bar ? "LA CASA SIEMPRE GANA" : rey ? "SANTUARIO MALEVOLENTE" : gs ? "TORBELLINO GODSPEED" : sun ? "GIRASOL" : "NOCHE DE MIL ALAS";
+        String sub = tide ? "\u2248  Siete cabezas, un solo oc\u00E9ano  \u2248" : wat ? "\u2248  La marea obedece a quien no teme al abismo  \u2248" : bar ? "\u2660  \u2665  Todo el que apuesta contra la Casa pierde  \u2666  \u2663" : rey ? "\u2620  Dominio del Rey de las Maldiciones  \u2620" : gs ? "\u26A1  M\u00E1s all\u00E1 de la luz  \u26A1" : sun ? "\u273F  Floración Solar  \u273F" : "\u2726  Constelación del Cuervo Alfa  \u2726";
         float in = Mth.clamp(t / 8f, 0, 1);
         float out = Mth.clamp((LIFE - t) / 18f, 0, 1);
         float a = in * out;
         float pop = 1f + 0.35f * (1 - in) + 0.03f * (float) Math.sin(t * 0.3f);
         var font = Minecraft.getInstance().font;
         int cy = h / 3;
-        float scale = (wat ? 2.7f : rey ? 2.9f : 4.2f) * pop;
+        float scale = (tide ? 2.3f : wat ? 2.7f : rey ? 2.9f : 4.2f) * pop;
         // resplandor
         int glow = wat ? argb((int) (80 * a), 20, 110, 255) : bar ? argb((int) (80 * a), 230, 40, 70) : rey ? argb((int) (80 * a), 200, 20, 30) : gs ? argb((int) (70 * a), 0, 140, 255) : sun ? argb((int) (60 * a), 255, 200, 40) : argb((int) (70 * a), 150, 60, 255);
         int bw = (int) (font.width(text) * scale / 2) + 60;

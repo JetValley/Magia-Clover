@@ -95,6 +95,7 @@ public final class TideSpells {
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 34, 4, true, false, false));
         final int total = 34;
         final Map<UUID, Integer> last = new HashMap<>();
+        GambitSpells.fx(lv, p.position(), GambitFxPacket.TIDE_BREATH, p.getEyePosition(), Vec3.ZERO, 1f, 0, total, p.getId());
         for (int k = 0; k < total; k++) {
             final int t = k;
             GambitSpells.later(k, () -> {
@@ -108,25 +109,7 @@ public final class TideSpells {
                 double range = 44 * grow;
                 Vec3 to = MagicUtil.trace(p, dir, range).end();
                 double len = to.subtract(from).length();
-                Vec3 side = dir.cross(new Vec3(0, 1, 0));
-                side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
-                Vec3 up = side.cross(dir).normalize();
                 double rad = (0.5 + 1.0 * Math.min(1.0, len / 20.0)) * fade;
-                for (double d = 0; d < len; d += 0.8) {
-                    Vec3 q = from.add(dir.scale(d));
-                    double w = rad * (0.6 + 0.4 * Math.min(1.0, d / 6.0));
-                    double a = d * 0.9 - t * 0.9;
-                    lv.sendParticles(CYAN, q.x, q.y, q.z, 3, w * 0.35, w * 0.35, w * 0.35, 0);
-                    Vec3 s1 = q.add(side.scale(Math.cos(a) * w)).add(up.scale(Math.sin(a) * w));
-                    lv.sendParticles(FOAM, s1.x, s1.y, s1.z, 1, 0.03, 0.03, 0.03, 0);
-                    Vec3 s2 = q.add(side.scale(-Math.cos(a) * w)).add(up.scale(-Math.sin(a) * w));
-                    lv.sendParticles(DEEP, s2.x, s2.y, s2.z, 1, 0.03, 0.03, 0.03, 0);
-                    if (((int) (d / 0.8)) % 6 == 0) {
-                        lv.sendParticles(ParticleTypes.BUBBLE, q.x, q.y, q.z, 1, w * 0.5, w * 0.5, w * 0.5, 0.02);
-                    }
-                }
-                lv.sendParticles(ParticleTypes.SPLASH, to.x, to.y, to.z, 24, 0.7, 0.7, 0.7, 0.3);
-                lv.sendParticles(FOAM, from.x, from.y, from.z, 6, 0.3, 0.3, 0.3, 0);
                 if (t % 4 == 0) {
                     sound(lv, to, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.0f, 0.7f);
                     for (LivingEntity e : GambitSpells.enemies(lv, p, from.add(dir.scale(len / 2)), len / 2 + 3)) {
@@ -154,6 +137,7 @@ public final class TideSpells {
         Vec3 dir = new Vec3(look.x, look.y * 0.3, look.z).normalize();
         final Vec3[] c = {p.getEyePosition().add(dir.scale(6))};
         final double radius = 3.6;
+        final int orbId = (int) (System.nanoTime() & 0x3fffffff);
         sound(lv, p.position(), SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.6f, 0.5f);
         final int total = 70;
         for (int k = 0; k < total; k++) {
@@ -167,15 +151,7 @@ public final class TideSpells {
                 }
                 c[0] = next;
                 double rr = radius * Math.min(1.0, (t + 2) / 8.0);
-                for (int j = 0; j < 34; j++) {
-                    double th = Math.acos(1 - 2 * Math.random());
-                    double ph = Math.random() * Math.PI * 2;
-                    double x = c[0].x + rr * Math.sin(th) * Math.cos(ph);
-                    double y = c[0].y + rr * Math.cos(th);
-                    double z = c[0].z + rr * Math.sin(th) * Math.sin(ph);
-                    lv.sendParticles(j % 5 == 0 ? FOAM : (j % 2 == 0 ? CYAN : DEEP), x, y, z, 1, 0, 0, 0, 0);
-                }
-                lv.sendParticles(ParticleTypes.BUBBLE, c[0].x, c[0].y, c[0].z, 5, rr * 0.5, rr * 0.5, rr * 0.5, 0.03);
+                GambitSpells.fx(lv, c[0], GambitFxPacket.TIDE_ORB, c[0], Vec3.ZERO, (float) rr, 0, 1, orbId);
                 if (t % 6 == 0) {
                     sound(lv, c[0], SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, 1.2f, 0.6f);
                 }
@@ -196,11 +172,8 @@ public final class TideSpells {
             Vec3 b = c[0];
             sound(lv, b, SoundEvents.GENERIC_EXPLODE, 1.6f, 0.7f);
             sound(lv, b, SoundEvents.GENERIC_SPLASH, 2.0f, 0.5f);
-            lv.sendParticles(ParticleTypes.SPLASH, b.x, b.y, b.z, 300, 3, 3, 3, 0.6);
-            lv.sendParticles(ParticleTypes.BUBBLE_POP, b.x, b.y, b.z, 80, 3, 3, 3, 0.3);
-            for (int r = 2; r <= 10; r += 2) {
-                ring(lv, b, r, 14 + r * 4, FOAM, 0);
-            }
+            GambitSpells.fx(lv, b, GambitFxPacket.TIDE_ORB, b, Vec3.ZERO, (float) radius, 0, -1, orbId);
+            lv.sendParticles(ParticleTypes.SPLASH, b.x, b.y, b.z, 120, 3, 3, 3, 0.6);
             for (LivingEntity e : GambitSpells.enemies(lv, p, b, 8)) {
                 GambitSpells.hurt(p, e, 16f);
                 Vec3 kb = e.position().subtract(b).normalize();
@@ -216,6 +189,7 @@ public final class TideSpells {
         ServerLevel lv = lv(p);
         sound(lv, p.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 1.9f);
         final int total = 200;
+        GambitSpells.fx(lv, p.position(), GambitFxPacket.TIDE_CROWN, p.position(), Vec3.ZERO, 0, 0, total, p.getId());
         for (int k = 0; k < total; k++) {
             final int t = k;
             GambitSpells.later(k, () -> {
@@ -224,14 +198,6 @@ public final class TideSpells {
                 }
                 Vec3 c = p.position().add(0, 2.35, 0);
                 double spin = t * 0.17;
-                for (int i = 0; i < 8; i++) {
-                    double a = spin + i * Math.PI / 4;
-                    double y = 0.15 * Math.sin(t * 0.2 + i);
-                    lv.sendParticles(i % 2 == 0 ? CYAN : FOAM, c.x + Math.cos(a) * 1.5, c.y + y, c.z + Math.sin(a) * 1.5, 1, 0, 0, 0, 0);
-                }
-                if (t % 3 == 0) {
-                    lv.sendParticles(GOLD, c.x, c.y + 0.3, c.z, 1, 0.5, 0.05, 0.5, 0);
-                }
                 if (t % 9 == 4) {
                     LivingEntity best = null;
                     double bd = 20 * 20;
@@ -246,11 +212,17 @@ public final class TideSpells {
                         double a = spin + (t / 9 % 8) * Math.PI / 4;
                         Vec3 from = new Vec3(c.x + Math.cos(a) * 1.5, c.y, c.z + Math.sin(a) * 1.5);
                         Vec3 to = best.position().add(0, best.getBbHeight() * 0.55, 0);
-                        MagicUtil.line(lv, from, to, CYAN, 0.35);
-                        lv.sendParticles(ParticleTypes.SPLASH, to.x, to.y, to.z, 14, 0.3, 0.3, 0.3, 0.15);
-                        GambitSpells.hurt(p, best, 5.5f);
-                        WaterSpells.soak(p, best, WaterSpells.SOAK_TICKS);
-                        sound(lv, to, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.0f, 1.4f);
+                        Vec3 bolt = to.subtract(from);
+                        GambitSpells.fx(lv, from, GambitFxPacket.WATER_LANCE, from, bolt, 0.42f, 0, (int) Math.ceil(bolt.length() / 2.6) + 1, 0);
+                        final LivingEntity hit = best;
+                        GambitSpells.later((int) Math.ceil(bolt.length() / 2.6), () -> {
+                            if (hit.isAlive()) {
+                                GambitSpells.hurt(p, hit, 5.5f);
+                                WaterSpells.soak(p, hit, WaterSpells.SOAK_TICKS);
+                                lv.sendParticles(ParticleTypes.SPLASH, hit.getX(), hit.getY() + hit.getBbHeight() * 0.55, hit.getZ(), 14, 0.3, 0.3, 0.3, 0.15);
+                                sound(lv, hit.position(), SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.0f, 1.4f);
+                            }
+                        });
                     }
                 }
                 if (t % 40 == 20) {
@@ -272,21 +244,12 @@ public final class TideSpells {
         sound(lv, p.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 1.4f, 0.5f);
         sound(lv, p.position(), SoundEvents.GENERIC_SPLASH, 2.0f, 0.4f);
         final Set<UUID> done = new HashSet<>();
+        GambitSpells.fx(lv, start, GambitFxPacket.WATER_WAVE, GambitSpells.ground(lv, start), dir, 9.6f, 1.3f, 34, 50);
         for (int i = 0; i < 34; i++) {
             final int k = i;
             GambitSpells.later(i, () -> {
                 Vec3 c = start.add(dir.scale(k * 1.3));
                 Vec3 g = GambitSpells.ground(lv, c);
-                for (double w = -9; w <= 9; w += 0.75) {
-                    Vec3 q = g.add(side.scale(w));
-                    double crest = 4.6 * Math.cos(w / 9 * Math.PI / 2) + 0.4;
-                    lv.sendParticles(DEEP, q.x, q.y + crest * 0.3, q.z, 3, 0.12, crest * 0.25, 0.12, 0);
-                    lv.sendParticles(CYAN, q.x, q.y + crest * 0.65, q.z, 2, 0.12, crest * 0.2, 0.12, 0);
-                    lv.sendParticles(FOAM, q.x, q.y + crest, q.z, 2, 0.15, 0.1, 0.15, 0);
-                    if (Math.random() < 0.35) {
-                        lv.sendParticles(ParticleTypes.SPLASH, q.x, q.y + crest, q.z, 4, 0.3, 0.2, 0.3, 0.15);
-                    }
-                }
                 for (LivingEntity e : GambitSpells.enemies(lv, p, g.add(0, 1, 0), 11)) {
                     Vec3 rel = e.position().subtract(g);
                     if (Math.abs(rel.dot(side)) <= 9.6 && Math.abs(rel.dot(dir)) <= 2.2 && done.add(e.getUUID())) {
@@ -311,11 +274,7 @@ public final class TideSpells {
         WaterSpells.soak(p, p, 400);
         sound(lv, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, 1.2f);
         sound(lv, p.position(), SoundEvents.GLASS_PLACE, 1.6f, 0.6f);
-        for (int i = 0; i < 40; i++) {
-            double th = Math.acos(1 - 2 * Math.random());
-            double ph = Math.random() * Math.PI * 2;
-            lv.sendParticles(FOAM, p.getX() + 1.3 * Math.sin(th) * Math.cos(ph), p.getY() + 1 + 1.3 * Math.cos(th), p.getZ() + 1.3 * Math.sin(th) * Math.sin(ph), 1, 0, 0, 0, 0);
-        }
+        GambitSpells.fx(lv, p.position(), GambitFxPacket.TIDE_SCALES, p.position(), Vec3.ZERO, 0, 0, 400, p.getId());
         lv.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 30, 0.6, 0.9, 0.6, 0.1);
         return def.cooldown;
     }
@@ -460,124 +419,9 @@ public final class TideSpells {
         }
     }
 
-    // ------------------------------------------------------------------ Ultimate: Dragón del Diluvio Celeste
-    private static Vec3 dragonHead(Vec3 c, double baseY, int k, int total) {
-        double prog = k / (double) total;
-        double th = k * 0.07;
-        double r = 7 + 11 * Math.sin(prog * Math.PI);
-        return new Vec3(c.x + Math.cos(th) * r, baseY + 8.5 + 3.5 * Math.sin(k * 0.17), c.z + Math.sin(th) * r);
-    }
-
+    // ------------------------------------------------------------------ Ultimate: Hidra del Diluvio Primordial
     private static int diluvio(ServerPlayer p, PlayerMagic m, SpellDef def) {
-        ServerLevel lv = lv(p);
-        Vec3 lk = p.getLookAngle();
-        final Vec3 c = p.position().add(new Vec3(lk.x, 0, lk.z).normalize().scale(20));
-        final double baseY = GambitSpells.ground(lv, c).y;
-        final java.util.ArrayList<Vec3> trail = new java.util.ArrayList<>();
-        final Map<UUID, Integer> lastHit = new HashMap<>();
-        MagicUtil.msg(p, "\u00A7b\u00A7l\u00A1DRAG\u00D3N DEL DILUVIO CELESTE!");
-        sound(lv, p.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 2.0f, 0.5f);
-        sound(lv, p.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 2.0f, 0.7f);
-        final int total = 150;
-        GambitSpells.fx(lv, c, GambitFxPacket.DRAGON, new Vec3(c.x, baseY, c.z), Vec3.ZERO, 0, 0, total, 1);
-        for (int t = 0; t < total; t++) {
-            final int k = t;
-            GambitSpells.later(t, () -> {
-                Vec3 head = dragonHead(c, baseY, k, total);
-                trail.add(head);
-                int n = trail.size();
-                for (int j = 0; j < 55; j++) {
-                    double a = Math.random() * Math.PI * 2;
-                    double rr = Math.random() * 26;
-                    lv.sendParticles(ParticleTypes.FALLING_WATER, c.x + Math.cos(a) * rr, baseY + 16, c.z + Math.sin(a) * rr, 1, 0, 0, 0, 0);
-                }
-                if (k % 3 == 0) {
-                    lv.sendParticles(ParticleTypes.SPLASH, c.x, baseY + 0.2, c.z, 80, 12, 0.1, 12, 0.2);
-                }
-                if (k % 2 == 0) {
-                    lv.sendParticles(ParticleTypes.SPLASH, head.x, head.y, head.z, 14, 3.5, 2.5, 3.5, 0.05);
-                    lv.sendParticles(FOAM, head.x, head.y, head.z, 5, 3, 2, 3, 0);
-                    lv.sendParticles(GOLD, head.x, head.y, head.z, 3, 2.5, 2, 2.5, 0);
-                }
-                if (k % 6 == 0) {
-                    sound(lv, head, SoundEvents.GENERIC_SPLASH, 2.0f, 0.4f + (float) Math.random() * 0.3f);
-                }
-                if (k % 30 == 0) {
-                    // descarga de rayos de agua: un géiser en cada enemigo cercano
-                    for (LivingEntity e : GambitSpells.enemies(lv, p, c, 20)) {
-                        Vec3 g = GambitSpells.ground(lv, e.position());
-                        for (double h = 0; h < 9; h += 0.6) {
-                            lv.sendParticles(h > 6 ? FOAM : CYAN, g.x, g.y + h, g.z, 2, 0.35, 0.05, 0.35, 0);
-                        }
-                        lv.sendParticles(ParticleTypes.SPLASH, g.x, g.y + 1, g.z, 40, 0.8, 0.5, 0.8, 0.4);
-                        GambitSpells.hurt(p, e, 25f);
-                        e.push(0, 1.0, 0);
-                        e.hurtMarked = true;
-                        sound(lv, g, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.6f, 0.6f);
-                    }
-                }
-                for (int i = Math.max(0, n - 6); i < n; i += 2) {
-                    Vec3 q = trail.get(i);
-                    for (LivingEntity e : GambitSpells.enemies(lv, p, q, 6.0)) {
-                        Integer last = lastHit.get(e.getUUID());
-                        if (last == null || k - last >= 18) {
-                            lastHit.put(e.getUUID(), k);
-                            GambitSpells.hurt(p, e, 45f);
-                            WaterSpells.soak(p, e, WaterSpells.SOAK_TICKS * 2);
-                            Vec3 kb = e.position().subtract(q).normalize();
-                            e.push(kb.x * 1.4, 0.8, kb.z * 1.4);
-                            e.hurtMarked = true;
-                        }
-                    }
-                }
-                if (k % 20 == 0) {
-                    for (ServerPlayer a : GambitSpells.allies(lv, p, c, 26)) {
-                        a.heal(3.0f);
-                        WaterSpells.soak(p, a, 120);
-                    }
-                }
-            });
-        }
-        // arcoíris sobre el campo de batalla al terminar
-        GambitSpells.later(total - 40, () -> {
-            float[][] cols = {{1f, 0.2f, 0.25f}, {1f, 0.6f, 0.15f}, {1f, 0.95f, 0.3f}, {0.3f, 0.95f, 0.4f}, {0.3f, 0.6f, 1f}, {0.45f, 0.35f, 0.95f}, {0.8f, 0.4f, 1f}};
-            Vec3 lk2 = new Vec3(lk.x, 0, lk.z).normalize();
-            Vec3 sd = new Vec3(-lk2.z, 0, lk2.x);
-            for (int i = 0; i < cols.length; i++) {
-                ParticleOptions col = MagicUtil.dust(cols[i][0], cols[i][1], cols[i][2], 1.6f);
-                double r = 24 - i * 1.1;
-                for (int s = 0; s <= 70; s++) {
-                    double a = Math.PI * s / 70.0;
-                    Vec3 q = new Vec3(c.x, baseY, c.z).add(sd.scale(Math.cos(a) * r)).add(0, Math.sin(a) * r * 0.75, 0);
-                    lv.sendParticles(col, q.x, q.y, q.z, 2, 0.15, 0.15, 0.15, 0);
-                }
-            }
-        });
-        GambitSpells.later(total, () -> {
-            sound(lv, c, SoundEvents.GENERIC_EXPLODE, 2.5f, 0.5f);
-            sound(lv, c, SoundEvents.ELDER_GUARDIAN_DEATH, 2.0f, 0.6f);
-            for (int rr = 2; rr <= 20; rr += 2) {
-                final int rad = rr;
-                GambitSpells.later(rr / 2, () -> {
-                    ring(lv, new Vec3(c.x, baseY, c.z), rad, 16 + rad * 5, FOAM, 0.4);
-                    ring(lv, new Vec3(c.x, baseY, c.z), rad, 16 + rad * 5, CYAN, 1.4);
-                    ring(lv, new Vec3(c.x, baseY, c.z), rad, 12 + rad * 3, DEEP, 2.4);
-                });
-            }
-            lv.sendParticles(ParticleTypes.SPLASH, c.x, baseY + 1, c.z, 500, 10, 2, 10, 0.7);
-            lv.sendParticles(ParticleTypes.END_ROD, c.x, baseY + 3, c.z, 120, 8, 4, 8, 0.2);
-            for (LivingEntity e : GambitSpells.enemies(lv, p, c, 20)) {
-                GambitSpells.hurt(p, e, 70f);
-                Vec3 kb = e.position().subtract(c).normalize();
-                e.push(kb.x * 2.4, 1.0, kb.z * 2.4);
-                e.hurtMarked = true;
-            }
-            for (ServerPlayer a : GambitSpells.allies(lv, p, c, 20)) {
-                a.heal(14f);
-                a.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 240, 1));
-                a.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 2));
-            }
-        });
+        HydraUltimate.start(p);
         return def.cooldown;
     }
 
